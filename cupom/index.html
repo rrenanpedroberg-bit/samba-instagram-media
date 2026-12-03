@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-ap
 img.logo{display:block;width:180px;height:auto;margin:6px auto 4px}
 h1{font-size:20px;text-align:center;margin:4px 0 18px;color:var(--mute);font-weight:600}
 label{display:block;font-weight:600;margin:14px 0 6px}
-input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:600 22px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:600 22px system-ui,sans-serif;letter-spacing:.02em}
 input:focus-visible,button:focus-visible{outline:3px solid #f0c873;outline-offset:2px}
 button{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:700 18px system-ui,sans-serif;min-height:56px;margin-top:14px;cursor:pointer;background:var(--gold);color:#1a1408}
 button.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
@@ -23,6 +23,7 @@ button:disabled{opacity:.45}
 .res.ok{border-color:var(--ok);background:#0f2a1a}.res.bad{border-color:var(--bad);background:#2a1010}.res.done{border-color:var(--gold);background:#2a2110}
 .res .big{font-size:26px;font-weight:800;margin-bottom:6px}
 .res p{margin:4px 0;color:var(--mute)}
+.list{margin-top:14px;display:grid;gap:8px}.list button{margin:0;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}.list small{display:block;color:var(--mute);font-weight:400}
 .rule{font-size:14px;color:var(--mute);margin-top:16px;text-align:center}
 [hidden]{display:none!important}
 </style>
@@ -40,9 +41,10 @@ button:disabled{opacity:.45}
   </section>
 
   <section id="s-code" hidden>
-    <label for="code">Código do cliente</label>
-    <input id="code" autocomplete="off" placeholder="SAMBA-XXXX" autocapitalize="characters">
-    <button id="check">Conferir</button>
+    <label for="code">Código, telefone ou nome</label>
+    <input id="code" autocomplete="off" placeholder="SAMBA-XXXX · 305… · Maria">
+    <button id="check">Procurar</button>
+    <div id="list" class="list" hidden></div>
     <div id="res" class="res" hidden></div>
     <button id="use" hidden>Usar cupom</button>
     <button id="again" class="ghost" hidden>Conferir outro código</button>
@@ -64,16 +66,34 @@ $('enter').onclick=async()=>{$('pinerr').hidden=true;if(await tryPin($('pin').va
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
 let current='';
+const ST={valid:'✅ Válido',used:'Já usado',expired:'Vencido'};
+function showOne(d){
+  current=d.code;$('use').hidden=true;
+  if(d.status==='valid'){showRes('ok','<div class="big">✅ Válido</div><p>'+esc(d.name)+' · final '+esc(d.phone_end||'')+'</p><p>'+esc(d.code)+' · vale até '+fmt(d.expires_at)+'</p>');$('use').hidden=false;}
+  else if(d.status==='used')showRes('bad','<div class="big">Já usado</div><p>'+esc(d.name)+'</p><p>Usado em '+fmtT(d.redeemed_at)+'</p>');
+  else if(d.status==='expired')showRes('bad','<div class="big">Vencido</div><p>'+esc(d.name)+'</p><p>Venceu em '+fmt(d.expires_at)+'</p>');
+  else showRes('bad','<div class="big">Código não existe</div><p>Confira se digitou certo, ou procure pelo telefone.</p>');
+}
 $('check').onclick=async()=>{
-  let c=$('code').value.trim().toUpperCase().replace(/\s/g,'');if(!c)return;if(!c.startsWith('SAMBA'))c='SAMBA-'+c;
-  current=c;$('use').hidden=true;$('again').hidden=true;$('check').disabled=true;
+  const q=$('code').value.trim();if(!q)return;
+  $('use').hidden=true;$('again').hidden=true;$('list').hidden=true;$('res').hidden=true;$('check').disabled=true;
   try{
-    const [st,d]=await call('/check',{code:c});
-    if(st===401){location.reload();return}
-    if(d.status==='valid'){showRes('ok','<div class="big">✅ Válido</div><p>'+esc(d.name)+'</p><p>Vale até '+fmt(d.expires_at)+'</p>');$('use').hidden=false;}
-    else if(d.status==='used')showRes('bad','<div class="big">Já usado</div><p>'+esc(d.name)+'</p><p>Usado em '+fmtT(d.redeemed_at)+'</p>');
-    else if(d.status==='expired')showRes('bad','<div class="big">Vencido</div><p>'+esc(d.name)+'</p><p>Venceu em '+fmt(d.expires_at)+'</p>');
-    else showRes('bad','<div class="big">Código não existe</div><p>Confira se digitou certo.</p>');
+    const isCode=/^samba/i.test(q)||(/^[A-Za-z0-9]{4}$/.test(q)&&/\d/.test(q)&&/[A-Za-z]/.test(q));
+    if(isCode){
+      const [st,d]=await call('/check',{code:/^samba/i.test(q)?q:'SAMBA-'+q});
+      if(st===401){location.reload();return}
+      showOne(d);
+    }else{
+      const [st,d]=await call('/find',{q});
+      if(st===401){location.reload();return}
+      if(!d.rows.length)showRes('bad','<div class="big">Ninguém encontrado</div><p>Tente o telefone completo ou o código.</p>');
+      else if(d.rows.length===1)showOne(d.rows[0]);
+      else{
+        const L=$('list');L.innerHTML='';
+        d.rows.forEach(r=>{const b=document.createElement('button');b.innerHTML=esc(r.name)+' · final '+esc(r.phone_end)+'<small>'+esc(r.code)+' · '+(ST[r.status]||r.status)+'</small>';b.onclick=()=>{L.hidden=true;showOne(r);};L.appendChild(b);});
+        L.hidden=false;
+      }
+    }
   }catch(e){showRes('bad','<div class="big">Sem conexão</div><p>Tente de novo.</p>');}
   $('check').disabled=false;$('again').hidden=false;
 };
@@ -85,7 +105,7 @@ $('use').onclick=async()=>{
   }catch(e){showRes('bad','<div class="big">Sem conexão</div><p>Tente de novo.</p>');}
   $('use').disabled=false;
 };
-$('again').onclick=()=>{$('code').value='';$('res').hidden=true;$('use').hidden=true;$('again').hidden=true;$('code').focus();};
+$('again').onclick=()=>{$('code').value='';$('res').hidden=true;$('list').hidden=true;$('use').hidden=true;$('again').hidden=true;$('code').focus();};
 if(PIN){tryPin(PIN).then(ok=>{if(ok){$('s-pin').hidden=true;$('s-code').hidden=false;}});}
 }
 </script>
