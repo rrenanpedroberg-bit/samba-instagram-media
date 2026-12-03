@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Samba · Cupom</title>
+<link rel="icon" href="/img/favicon.png">
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--line:#33302a;--gold:#d4a24c;--ink:#f6efe3;--mute:#b9ae9c;--ok:#1f8a4c;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:460px;margin:0 auto;padding:20px 18px 40px}
+img.logo{display:block;width:180px;height:auto;margin:6px auto 4px}
+h1{font-size:20px;text-align:center;margin:4px 0 18px;color:var(--mute);font-weight:600}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:600 22px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+input:focus-visible,button:focus-visible{outline:3px solid #f0c873;outline-offset:2px}
+button{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:700 18px system-ui,sans-serif;min-height:56px;margin-top:14px;cursor:pointer;background:var(--gold);color:#1a1408}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.45}
+.res{margin-top:18px;border-radius:18px;padding:20px;text-align:center;border:2px solid var(--line)}
+.res.ok{border-color:var(--ok);background:#0f2a1a}.res.bad{border-color:var(--bad);background:#2a1010}.res.done{border-color:var(--gold);background:#2a2110}
+.res .big{font-size:26px;font-weight:800;margin-bottom:6px}
+.res p{margin:4px 0;color:var(--mute)}
+.rule{font-size:14px;color:var(--mute);margin-top:16px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="/img/logo.png" alt="Samba Brazil">
+  <h1>Cupom de entrada grátis</h1>
+
+  <section id="s-pin">
+    <label for="pin">PIN da equipe</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+    <button id="enter">Entrar</button>
+    <div class="res bad" id="pinerr" hidden><div class="big">PIN errado</div></div>
+  </section>
+
+  <section id="s-code" hidden>
+    <label for="code">Código do cliente</label>
+    <input id="code" autocomplete="off" placeholder="SAMBA-XXXX" autocapitalize="characters">
+    <button id="check">Conferir</button>
+    <div id="res" class="res" hidden></div>
+    <button id="use" hidden>Usar cupom</button>
+    <button id="again" class="ghost" hidden>Conferir outro código</button>
+    <p class="rule">Qualquer entrada de até $16 · 1 por mesa · precisa pedir ao menos um prato principal · não vale com o Executivo nem outras promoções.</p>
+  </section>
+</div>
+<script>
+{
+const API='https://samba-cupons.rrenanpedroberg.workers.dev';
+const $=id=>document.getElementById(id);
+let PIN='';try{PIN=sessionStorage.getItem('samba_pin')||''}catch(e){}
+const fmt=s=>new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const fmtT=s=>new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,...body})});return [r.status,await r.json()];}
+function showRes(cls,html){const r=$('res');r.className='res '+cls;r.innerHTML=html;r.hidden=false;}
+async function tryPin(p){PIN=p;const [st]=await call('/check',{code:'SAMBA-TEST'});if(st===401){PIN='';return false}try{sessionStorage.setItem('samba_pin',p)}catch(e){};return true;}
+$('enter').onclick=async()=>{$('pinerr').hidden=true;if(await tryPin($('pin').value.trim())){$('s-pin').hidden=true;$('s-code').hidden=false;$('code').focus();}else $('pinerr').hidden=false;};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
+let current='';
+$('check').onclick=async()=>{
+  let c=$('code').value.trim().toUpperCase().replace(/\s/g,'');if(!c)return;if(!c.startsWith('SAMBA'))c='SAMBA-'+c;
+  current=c;$('use').hidden=true;$('again').hidden=true;$('check').disabled=true;
+  try{
+    const [st,d]=await call('/check',{code:c});
+    if(st===401){location.reload();return}
+    if(d.status==='valid'){showRes('ok','<div class="big">✅ Válido</div><p>'+esc(d.name)+'</p><p>Vale até '+fmt(d.expires_at)+'</p>');$('use').hidden=false;}
+    else if(d.status==='used')showRes('bad','<div class="big">Já usado</div><p>'+esc(d.name)+'</p><p>Usado em '+fmtT(d.redeemed_at)+'</p>');
+    else if(d.status==='expired')showRes('bad','<div class="big">Vencido</div><p>'+esc(d.name)+'</p><p>Venceu em '+fmt(d.expires_at)+'</p>');
+    else showRes('bad','<div class="big">Código não existe</div><p>Confira se digitou certo.</p>');
+  }catch(e){showRes('bad','<div class="big">Sem conexão</div><p>Tente de novo.</p>');}
+  $('check').disabled=false;$('again').hidden=false;
+};
+$('use').onclick=async()=>{
+  $('use').disabled=true;
+  try{const [,d]=await call('/redeem',{code:current});
+    if(d.status==='redeemed'){showRes('done','<div class="big">🎉 Cupom usado</div><p>'+esc(d.name)+'</p><p>Agora lance a entrada grátis no Clover.</p>');$('use').hidden=true;}
+    else showRes('bad','<div class="big">Não deu para usar</div><p>Status: '+esc(d.status)+'</p>');
+  }catch(e){showRes('bad','<div class="big">Sem conexão</div><p>Tente de novo.</p>');}
+  $('use').disabled=false;
+};
+$('again').onclick=()=>{$('code').value='';$('res').hidden=true;$('use').hidden=true;$('again').hidden=true;$('code').focus();};
+if(PIN){tryPin(PIN).then(ok=>{if(ok){$('s-pin').hidden=true;$('s-code').hidden=false;}});}
+}
+</script>
+</body>
+</html>
