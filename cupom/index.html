@@ -50,7 +50,7 @@ button:disabled{opacity:.45}
     <div id="rw" class="list" hidden></div>
     <button id="use" hidden>Usar cupom</button>
     <button id="again" class="ghost" hidden>Conferir outro código</button>
-    <p class="rule"><b>Appetizer:</b> qualquer entrada de até $16 · 1 por mesa · precisa pedir ao menos um prato principal · não vale com o Executivo nem outras promoções.<br><b>Indicação:</b> 10% off na conta de quem indicou. <b>Aniversário:</b> qualquer sobremesa grátis.</p>
+    <p class="rule"><b>Appetizer:</b> vale a partir do dia seguinte ao cadastro · qualquer entrada de até $16 · 1 cupom por mesa por visita · precisa pedir ao menos um prato principal · não vale com o Executivo nem outras promoções.<br><b>Indicação:</b> 10% off na conta de quem indicou (1 ativo por vez, até 3 por mês). <b>Aniversário:</b> qualquer sobremesa grátis.</p>
   </section>
 </div>
 <script>
@@ -68,7 +68,7 @@ $('enter').onclick=async()=>{$('pinerr').hidden=true;if(await tryPin($('pin').va
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
 let current='';
-const ST={valid:'✅ Válido',used:'Já usado',expired:'Vencido'};
+const ST={valid:'✅ Válido',used:'Já usado',expired:'Vencido',not_yet:'Vale a partir de amanhã'};
 function showRewards(d){
   const W=$('rw');W.innerHTML='';const list=d.rewards||[];W.hidden=!list.length;
   list.forEach(x=>{const b=document.createElement('button');b.className='rwb';b.innerHTML='🎁 '+esc(x.label)+'<small>Vale até '+fmt(x.expires_at)+' · toque para usar</small>';
@@ -78,6 +78,7 @@ function showRewards(d){
 function showOne(d){
   current=d.code;$('use').hidden=true;showRewards(d);
   if(d.status==='valid'){showRes('ok','<div class="big">✅ Válido</div><p>'+esc(d.name)+' · final '+esc(d.phone_end||'')+'</p><p>'+esc(d.code)+' · vale até '+fmt(d.expires_at)+'</p>'+(d.ref_name?'<p>Indicado por '+esc(d.ref_name)+'</p>':''));$('use').hidden=false;}
+  else if(d.status==='not_yet')showRes('bad','<div class="big">Ainda não vale</div><p>'+esc(d.name)+'</p><p>Cadastrou hoje: vale a partir de '+fmt(d.valid_from)+'. Cupom é para a próxima visita.</p>');
   else if(d.status==='used')showRes('bad','<div class="big">Já usado</div><p>'+esc(d.name)+'</p><p>Usado em '+fmtT(d.redeemed_at)+'</p>');
   else if(d.status==='expired')showRes('bad','<div class="big">Vencido</div><p>'+esc(d.name)+'</p><p>Venceu em '+fmt(d.expires_at)+'</p>');
   else showRes('bad','<div class="big">Código não existe</div><p>Confira se digitou certo, ou procure pelo telefone.</p>');
