@@ -234,7 +234,7 @@ $('f').addEventListener('submit',async e=>{
   $('err').textContent='';$('getbtn').disabled=true;
   const table=(location.hash.match(/mesa-(\d+)/)||[])[1]||null;
   try{
-    const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email,bday:$('bday').value,consent:true,table,lang})});
+    const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref')})});
     const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
     store.set('samba_signup',{name,code:d.code,until:new Date(d.expires_at).getTime(),status:d.status});
     showCode();show('s-code');
