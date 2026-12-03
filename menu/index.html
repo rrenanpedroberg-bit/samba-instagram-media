@@ -60,6 +60,8 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:22px 0 10px;scroll
 .review{margin-top:28px;text-align:center;background:var(--card);border-radius:18px;padding:20px}
 .review a{color:var(--gold2)}
 .foot{font-size:12px;color:var(--mute);text-align:center;margin-top:26px}
+#nextbar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#121212 35%)}
+#nextbar .nextgo{display:flex;justify-content:center;width:100%;font-size:17px;min-height:56px;box-shadow:0 6px 24px #0008}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.screen{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 </style>
@@ -112,6 +114,7 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:22px 0 10px;scroll
   </section>
 
   <p class="foot" data-t="foot"></p>
+  <div id="nextbar" hidden></div>
 </div>
 <script>
 {
@@ -193,7 +196,14 @@ function wireAR(){
   links.forEach((a,i)=>a.addEventListener('message',e=>{
     if(e.data!=='_apple_ar_quicklook_button_tapped')return;
     const n=links[(i+1)%links.length];
-    setTimeout(()=>{n.scrollIntoView({block:'center'});n.click();},300);
+    n.scrollIntoView({block:'center'});
+    const bar=$('nextbar');bar.innerHTML='';
+    const c=n.cloneNode(true);c.className='ar nextgo';
+    const nm=n.closest('.star').querySelector('.row span').textContent;
+    c.lastChild.textContent=' '+T[lang].next.replace(' →','')+': '+nm;
+    bar.appendChild(c);bar.hidden=false;
+    c.addEventListener('click',()=>{bar.hidden=true;});
+    c.addEventListener('message',ev=>{const k=links.indexOf(n);links[k].dispatchEvent(new MessageEvent('message',{data:ev.data}));});
   },false));
 }
 function renderMenu(){
