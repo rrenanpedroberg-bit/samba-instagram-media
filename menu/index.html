@@ -179,6 +179,7 @@ const M=[
 [13,'Beers','$7','Heineken · Corona · Stella · Brahma · Blue Moon · Bud Light','',''],
 [13,'Wine','Glass $8 · Bottle $28','','',''],
 ];
+const ARV='20261203b';
 const AR3={'@torresmo':'/ar/torresmo.usdz','@bife':'/ar/bife.usdz','@bisteca':'/ar/bisteca.usdz'};
 const IMG={'@torresmo':'torresmo.jpg','@bife':'bife.jpg','@bisteca':'bisteca.jpg'};
 let lang='en';
@@ -192,7 +193,7 @@ function renderMenu(){
   $('tabs').innerHTML=t.cats.map((c,i)=>'<button data-i="'+i+'"'+(i===0?' class="on"':'')+'>'+esc(c)+'</button>').join('');
   $('menu').innerHTML=t.cats.map((c,i)=>{
     const items=M.filter(m=>m[0]===i).map(m=>{
-      const img=m[4]?(IMG[m[4]]||'p/'+m[4]+'.jpg'):'',ar=m[5]?(AR3[m[5]]||'/ar/'+m[5]+'.usdz'):'';
+      const img=m[4]?(IMG[m[4]]||'p/'+m[4]+'.jpg'):'',ar=m[5]?(AR3[m[5]]||'/ar/'+m[5]+'.usdz')+'?v='+ARV:'';
       let h='<div class="item"><div class="n">'+esc(m[1])+(ar?'<span class="badge">3D</span>':'')+'</div><div class="p">'+esc(m[2])+'</div>'+(m[3]?'<div class="d">'+esc(m[3])+'</div>':'');
       if(img)h+='<div class="star"><img src="'+img+'" alt="'+esc(m[1])+'" loading="lazy">'+(ar?'<div class="row"><span>'+esc(m[1])+'</span><a class="ar" rel="ar" href="'+ar+'"><img src="'+img+'" alt="" style="display:none">'+arIcon+esc(t.ar)+'</a></div>':'')+'</div>';
       return h+'</div>';}).join('');
