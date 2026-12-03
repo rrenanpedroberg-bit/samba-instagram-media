@@ -24,6 +24,7 @@ button:disabled{opacity:.45}
 .res .big{font-size:26px;font-weight:800;margin-bottom:6px}
 .res p{margin:4px 0;color:var(--mute)}
 .list{margin-top:14px;display:grid;gap:8px}.list button{margin:0;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}.list small{display:block;color:var(--mute);font-weight:400}
+.rwb{background:#2a2110!important;border-color:var(--gold)!important}
 .rule{font-size:14px;color:var(--mute);margin-top:16px;text-align:center}
 [hidden]{display:none!important}
 </style>
@@ -31,7 +32,7 @@ button:disabled{opacity:.45}
 <body>
 <div class="wrap">
   <img class="logo" src="/img/logo.png" alt="Samba Brazil">
-  <h1>Cupom de entrada grátis</h1>
+  <h1>Cupons e prêmios</h1>
 
   <section id="s-pin">
     <label for="pin">PIN da equipe</label>
@@ -46,9 +47,10 @@ button:disabled{opacity:.45}
     <button id="check">Procurar</button>
     <div id="list" class="list" hidden></div>
     <div id="res" class="res" hidden></div>
+    <div id="rw" class="list" hidden></div>
     <button id="use" hidden>Usar cupom</button>
     <button id="again" class="ghost" hidden>Conferir outro código</button>
-    <p class="rule">Qualquer entrada de até $16 · 1 por mesa · precisa pedir ao menos um prato principal · não vale com o Executivo nem outras promoções.</p>
+    <p class="rule"><b>Appetizer:</b> qualquer entrada de até $16 · 1 por mesa · precisa pedir ao menos um prato principal · não vale com o Executivo nem outras promoções.<br><b>Indicação:</b> 10% off na conta de quem indicou. <b>Aniversário:</b> qualquer sobremesa grátis.</p>
   </section>
 </div>
 <script>
@@ -67,16 +69,22 @@ $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click()});
 let current='';
 const ST={valid:'✅ Válido',used:'Já usado',expired:'Vencido'};
+function showRewards(d){
+  const W=$('rw');W.innerHTML='';const list=d.rewards||[];W.hidden=!list.length;
+  list.forEach(x=>{const b=document.createElement('button');b.className='rwb';b.innerHTML='🎁 '+esc(x.label)+'<small>Vale até '+fmt(x.expires_at)+' · toque para usar</small>';
+    b.onclick=async()=>{if(!confirm('Usar agora: '+x.label+'?'))return;b.disabled=true;try{const [,r]=await call('/use_reward',{id:x.id});b.innerHTML=r.ok?'✔ Usado: '+esc(x.label)+'<small>Lance no Clover</small>':'Não deu para usar<small>Já usado ou vencido</small>';}catch(e){b.disabled=false;}};
+    W.appendChild(b);});
+}
 function showOne(d){
-  current=d.code;$('use').hidden=true;
-  if(d.status==='valid'){showRes('ok','<div class="big">✅ Válido</div><p>'+esc(d.name)+' · final '+esc(d.phone_end||'')+'</p><p>'+esc(d.code)+' · vale até '+fmt(d.expires_at)+'</p>');$('use').hidden=false;}
+  current=d.code;$('use').hidden=true;showRewards(d);
+  if(d.status==='valid'){showRes('ok','<div class="big">✅ Válido</div><p>'+esc(d.name)+' · final '+esc(d.phone_end||'')+'</p><p>'+esc(d.code)+' · vale até '+fmt(d.expires_at)+'</p>'+(d.ref_name?'<p>Indicado por '+esc(d.ref_name)+'</p>':''));$('use').hidden=false;}
   else if(d.status==='used')showRes('bad','<div class="big">Já usado</div><p>'+esc(d.name)+'</p><p>Usado em '+fmtT(d.redeemed_at)+'</p>');
   else if(d.status==='expired')showRes('bad','<div class="big">Vencido</div><p>'+esc(d.name)+'</p><p>Venceu em '+fmt(d.expires_at)+'</p>');
   else showRes('bad','<div class="big">Código não existe</div><p>Confira se digitou certo, ou procure pelo telefone.</p>');
 }
 $('check').onclick=async()=>{
   const q=$('code').value.trim();if(!q)return;
-  $('use').hidden=true;$('again').hidden=true;$('list').hidden=true;$('res').hidden=true;$('check').disabled=true;
+  $('use').hidden=true;$('again').hidden=true;$('list').hidden=true;$('res').hidden=true;$('rw').hidden=true;$('check').disabled=true;
   try{
     const isCode=/^samba/i.test(q)||(/^[A-Za-z0-9]{4}$/.test(q)&&/\d/.test(q)&&/[A-Za-z]/.test(q));
     if(isCode){
@@ -100,12 +108,12 @@ $('check').onclick=async()=>{
 $('use').onclick=async()=>{
   $('use').disabled=true;
   try{const [,d]=await call('/redeem',{code:current});
-    if(d.status==='redeemed'){showRes('done','<div class="big">🎉 Cupom usado</div><p>'+esc(d.name)+'</p><p>Agora lance a entrada grátis no Clover.</p>');$('use').hidden=true;}
+    if(d.status==='redeemed'){showRes('done','<div class="big">🎉 Cupom usado</div><p>'+esc(d.name)+'</p><p>Agora lance a entrada grátis no Clover.</p>'+(d.referrer?'<p>'+esc(d.referrer)+' ganhou 10% off na próxima visita por ter indicado.</p>':''));$('use').hidden=true;}
     else showRes('bad','<div class="big">Não deu para usar</div><p>Status: '+esc(d.status)+'</p>');
   }catch(e){showRes('bad','<div class="big">Sem conexão</div><p>Tente de novo.</p>');}
   $('use').disabled=false;
 };
-$('again').onclick=()=>{$('code').value='';$('res').hidden=true;$('list').hidden=true;$('use').hidden=true;$('again').hidden=true;$('code').focus();};
+$('again').onclick=()=>{$('code').value='';$('res').hidden=true;$('list').hidden=true;$('rw').hidden=true;$('use').hidden=true;$('again').hidden=true;$('code').focus();};
 if(PIN){tryPin(PIN).then(ok=>{if(ok){$('s-pin').hidden=true;$('s-code').hidden=false;}});}
 }
 </script>
