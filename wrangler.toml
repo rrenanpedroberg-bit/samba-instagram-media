@@ -12,3 +12,6 @@ database_id = "a21908a2-4a7d-452f-8d61-4ab0adb57447"
 type = "Text"
 globs = ["**/*.html"]
 fallthrough = true
+
+[triggers]
+crons = ["*/15 * * * *"]

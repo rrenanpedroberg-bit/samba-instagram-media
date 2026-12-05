@@ -12,11 +12,12 @@
 :root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--card2:#24221f;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c;--green:#3fb771;--red:#e0705f;--blue:#6fa8dc}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--gold2)}
 a.tab,a.btn{text-decoration:none}
 td.tel{white-space:nowrap}
 .hide{display:none!important}
+body.garcom .tab.dono{display:none}
 /* login */
 #login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .lbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
@@ -103,6 +104,51 @@ td.mute{color:var(--mute)}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:13.5px;margin:16px 0}
 .kv dt{color:var(--mute)} .kv dd{margin:0;word-break:break-word}
 .x{float:right;background:none;border:0;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
+/* garçom */
+.scan{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:1/1;max-width:420px}
+.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.scan .mira{position:absolute;inset:18%;border:3px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scan .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.gwrap{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:18px;align-items:start}
+.res{border-radius:16px;padding:18px;border:1px solid var(--line);background:var(--card)}
+.res.ok{border-color:#2b5a3d;background:#15241a}
+.res.bad{border-color:#5e332c;background:#2a1714}
+.res.done{border-color:#2d4a63;background:#142231}
+.res .big{font-size:22px;font-weight:700;margin-bottom:4px}
+.res p{margin:4px 0;color:var(--mute)}
+.res .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pick{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.pick small{display:block;color:var(--mute);margin-top:2px}
+.btn.green{background:var(--green);color:#06140c}
+.btn.big{padding:14px 18px;font-size:16px}
+/* automações / campanhas */
+.auto{display:flex;flex-direction:column;gap:12px}
+.arow{display:flex;gap:14px;align-items:flex-start}
+.arow .txt{flex:1;min-width:0}
+.arow h3{margin:0 0 2px;font-size:15px}
+.arow p{margin:0;color:var(--mute);font-size:13px}
+.sw{position:relative;width:46px;height:28px;flex:none;cursor:pointer}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#3a3631;border-radius:999px;transition:.2s}
+.sw span:before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span:before{transform:translateX(18px)}
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.langs label{font-size:12px;color:var(--mute)}
+textarea.inp{min-height:96px;resize:vertical;font-size:13.5px;line-height:1.45}
+.count{font-size:11.5px;color:var(--mute);text-align:right;margin-top:3px}
+.count.warn{color:var(--gold2)}
+.status{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:13.5px;margin-bottom:14px}
+.status.ok{border-color:#2b5a3d;color:#bfe8cf}
+.status.wait{border-color:#5c4a26;color:#f0dcae}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.form{display:grid;gap:12px}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label.l{font-size:12.5px;color:var(--mute);display:block;margin-bottom:5px}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.tpl{display:flex;gap:8px;flex-wrap:wrap}
+details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top:10px}
+.muted{color:var(--mute);font-size:13px}
 /* mobile */
 @media (max-width:860px){
   #app{display:block}
@@ -113,7 +159,7 @@ td.mute{color:var(--mute)}
   main{padding:20px 16px 96px}
   h1{font-size:24px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .two,.three,.groups,.offers{grid-template-columns:1fr}
+  .two,.three,.groups,.offers,.gwrap,.langs,.form .row2{grid-template-columns:1fr}
   .kpi .val{font-size:26px}
   .hide-m{display:none}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
@@ -131,7 +177,7 @@ td.mute{color:var(--mute)}
     <p class="brand">Samba Brazil</p>
     <p class="sub">Painel do restaurante</p>
     <form id="lform">
-      <input class="inp" id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+      <input class="inp" id="senha" type="password" placeholder="Senha do dono ou PIN do garçom" autocomplete="current-password" required>
       <button class="btn" style="width:100%;margin-top:12px" id="lbtn">Entrar</button>
       <div class="err" id="lerr"></div>
     </form>
@@ -142,11 +188,12 @@ td.mute{color:var(--mute)}
   <nav>
     <p class="brand">Samba Brazil</p>
     <p class="sub">Painel do restaurante</p>
-    <button class="tab on" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
-    <button class="tab" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>Clientes</button>
-    <button class="tab" data-v="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Grupos</button>
-    <button class="tab" data-v="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>Campanhas</button>
-    <a class="tab" href="https://sambabrazilmiami.com/cupom/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Dar baixa</a>
+    <button class="tab dono on" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+    <button class="tab dono" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>Clientes</button>
+    <button class="tab dono" data-v="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Grupos</button>
+    <button class="tab dono" data-v="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>Campanhas</button>
+    <button class="tab dono" data-v="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Automações</button>
+    <button class="tab" data-v="garcom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>Dar baixa</button>
     <div class="fim"><button class="tab" id="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>Sair</button></div>
   </nav>
 
@@ -199,9 +246,78 @@ td.mute{color:var(--mute)}
 
     <!-- CAMPANHAS -->
     <section id="v-campanhas" class="hide">
-      <h1>Campanhas <span class="soon">próxima etapa</span></h1>
-      <p class="h1sub">Ofertas prontas em português, inglês e espanhol. O envio por e-mail entra na próxima etapa; o SMS liga quando o Twilio aprovar a campanha.</p>
-      <div class="grid offers" id="ofertas"></div>
+      <h1>Campanhas</h1>
+      <p class="h1sub">Escolha uma oferta pronta, o grupo e o canal. Cada cliente recebe na língua dele.</p>
+      <div id="camp-status"></div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Ofertas prontas</h2>
+        <div class="tpl" id="tpls"></div>
+      </div>
+      <div class="card">
+        <div class="form">
+          <div class="row2">
+            <div><label class="l" for="c-titulo">Nome da campanha</label><input class="inp" id="c-titulo" placeholder="Ex.: Feijoada de sábado"></div>
+            <div class="row2">
+              <div><label class="l" for="c-canal">Canal</label><select class="inp" id="c-canal"><option value="email">E-mail</option><option value="sms">SMS</option></select></div>
+              <div><label class="l" for="c-grupo">Para quem</label><select class="inp" id="c-grupo"></select></div>
+            </div>
+          </div>
+          <div id="c-assunto-box">
+            <label class="l">Assunto do e-mail</label>
+            <div class="langs" id="c-assunto"></div>
+          </div>
+          <div>
+            <label class="l">Mensagem — use {nome}, {codigo} e {link} para personalizar</label>
+            <div class="langs" id="c-txt"></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <button class="btn" id="c-enviar" disabled>Enviar</button>
+            <span class="muted" id="c-conta"></span>
+          </div>
+          <div class="muted" id="c-res"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Campanhas enviadas</h2>
+        <div class="tablewrap"><table><thead><tr><th>Data</th><th>Campanha</th><th>Canal</th><th>Enviados</th><th class="hide-m">Falhas</th><th class="hide-m">Pulados</th><th>Status</th></tr></thead><tbody id="c-hist"></tbody></table></div>
+        <div class="empty" id="c-hist-vazio">Nenhuma campanha ainda.</div>
+      </div>
+    </section>
+
+    <!-- AUTOMAÇÕES -->
+    <section id="v-auto" class="hide">
+      <h1>Automações</h1>
+      <p class="h1sub">Mensagens que saem sozinhas. Ligue, desligue e mude o texto quando quiser.</p>
+      <div id="auto-status"></div>
+      <div class="auto" id="autos"></div>
+      <div class="card" style="margin-top:14px">
+        <h2>E-mails automáticos (sistema de cupons)</h2>
+        <p class="muted" style="margin:0">Já estão ligados e funcionando: boas-vindas com o código, lembrete na metade do prazo, aviso no último dia, aniversário e aviso de prêmio por indicação. Para mudar esses textos, fale com o Claude.</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Regras que o sistema garante</h2>
+        <p class="muted" style="margin:0">SMS só para quem marcou a caixinha · no máximo 3 por pessoa por mês (contando todos) · só entre 8h e 21h · quem responde STOP sai na hora · e-mail sempre com link para cancelar.</p>
+      </div>
+    </section>
+
+    <!-- GARÇOM -->
+    <section id="v-garcom" class="hide">
+      <h1>Dar baixa</h1>
+      <p class="h1sub">Aponte a câmera para o QR do cliente ou busque pelo nome, telefone ou código.</p>
+      <div class="gwrap">
+        <div>
+          <div class="scan hide" id="scan"><video id="video" playsinline muted></video><div class="mira"></div><div class="msg" id="scanmsg">Procurando QR…</div></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn big" id="abrircam">Abrir câmera</button>
+            <button class="btn ghost big hide" id="fecharcam">Fechar câmera</button>
+          </div>
+          <form id="gform" style="display:flex;gap:8px;margin-top:12px">
+            <input class="inp" id="gq" placeholder="Nome, telefone ou código" autocomplete="off" autocapitalize="characters">
+            <button class="btn" id="gbtn">Buscar</button>
+          </form>
+        </div>
+        <div><div id="gres"></div></div>
+      </div>
     </section>
   </main>
 </div>
@@ -251,6 +367,7 @@ function proxAniv(b, hojeStr) {
 function enriquecer(data) {
   const agora = Date.now(), hoje = diaNY(agora), mes = hoje.slice(5, 7);
   const porCodigo = {}; data.clientes.forEach(c => porCodigo[c.code] = c);
+  const vis = {}; (data.visitas || []).forEach(v => { (vis[v.phone] = vis[v.phone] || []).push(v.at); });
   const indicados = {}; data.clientes.forEach(c => { if (c.ref_by) indicados[c.ref_by] = (indicados[c.ref_by] || 0) + 1; });
   data.clientes.forEach(c => {
     c.st = statusCupom(c, agora);
@@ -260,6 +377,8 @@ function enriquecer(data) {
     c.indicou = indicados[c.code] || 0;
     c.indicador = c.ref_by ? porCodigo[c.ref_by] : null;
     c.venceDias = (new Date(c.expires_at) - agora) / 864e5;
+    c.visitas = (vis[c.phone] || []).length;
+    c.ultimaVisita = (vis[c.phone] || [])[0] || null;
   });
   data.hoje = hoje;
   return data;
@@ -275,6 +394,8 @@ const GRUPOS = [
   { id: 'aniv', nome: 'Aniversário no mês', f: c => c.anivMes, desc: 'Fazem aniversário este mês e ganham sobremesa.' },
   { id: 'indicaram', nome: 'Trouxeram amigos', f: c => c.indicou > 0, desc: 'Seus divulgadores: indicaram pelo menos um amigo.' },
   { id: 'sms', nome: 'Aceitam SMS', f: c => !!c.consent, desc: 'Marcaram a caixinha. Podem receber até 3 SMS por mês.' },
+  { id: 'voltaram', nome: 'Voltaram', f: c => c.visitas > 0, desc: 'Visitas registradas pelo garçom (cupom, prêmio ou visita).' },
+  { id: 'frequentes', nome: 'Frequentes (3+)', f: c => c.visitas >= 3, desc: 'Vieram 3 vezes ou mais. Seus melhores clientes.' },
   { id: 'email', nome: 'Têm e-mail', f: c => !!c.email, desc: 'Podem receber campanhas por e-mail.' },
 ];
 
@@ -309,7 +430,7 @@ function renderInicio() {
   const dif = semana - antes;
   $('kpis').innerHTML =
     kpi('Clientes cadastrados', C.length, `<span class="up">+${semana} esta semana</span> · ${antes} na anterior`) +
-    kpi('Voltaram com o cupom', usados, elegiveis ? `${taxa}% dos cupons que já fecharam` : 'Nenhum cupom fechou ainda') +
+    kpi('Voltaram ao restaurante', C.filter(c => c.visitas > 0).length, `${(D.visitas || []).filter(v => Date.now() - new Date(v.at) < 30 * 864e5).length} visitas em 30 dias · ${usados} usaram o cupom`) +
     kpi('Cupons valendo agora', ativos, 'Ainda podem voltar para usar') +
     kpi('Aniversariantes do mês', anivMes, `${indic} ${indic === 1 ? 'cliente veio' : 'clientes vieram'} por indicação`);
 
@@ -371,19 +492,226 @@ function renderClientes() {
 function renderGrupos() {
   $('gcards').innerHTML = GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
     <div class="big">${D.clientes.filter(g.f).length}</div><p>${esc(g.desc)}</p>
-    <div class="acts"><button class="btn ghost sm" data-ver="${g.id}">Ver clientes</button><button class="btn sm" disabled title="Próxima etapa">Criar campanha</button></div></div>`).join('');
+    <div class="acts"><button class="btn ghost sm" data-ver="${g.id}">Ver clientes</button><button class="btn sm" data-camp="${g.id}">Criar campanha</button></div></div>`).join('');
 }
+// ---------- campanhas ----------
+const LINGS = [['pt', 'Português'], ['en', 'Inglês'], ['es', 'Espanhol']];
 const OFERTAS = [
-  ['Sentimos sua falta', 'Cupom venceu ou sumiram há 60+ dias', 'Samba Brazil: We miss you, [Name]! Come back this week and get 15% off your bill with code [CODE]. Reply STOP to opt out.'],
-  ['Dia fraco', 'Todos que aceitam SMS', 'Samba Brazil: Tonight only, free dessert with any main dish. See you at 7438 Collins Ave! Reply STOP to opt out.'],
-  ['Feijoada de sábado', 'Todos', 'Samba Brazil: Feijoada is ready this Saturday and Sunday! Book your table: sambabrazilmiami.com/menu. Reply STOP to opt out.'],
-  ['Aniversariantes do mês', 'Aniversário no mês', 'Samba Brazil: Happy birthday month, [Name]! Your free dessert is waiting. Show this text to your server. Reply STOP to opt out.'],
-  ['Traga um amigo', 'Quem já usou o cupom', 'Samba Brazil: Share your link and your friend gets a free appetizer. You get 10% off when they visit: [LINK]. Reply STOP to opt out.'],
-  ['Prato novo em 3D', 'Todos', 'Samba Brazil: New on the menu! See it on your table in 3D: sambabrazilmiami.com/menu. Reply STOP to opt out.'],
+  { t: 'Sentimos sua falta', g: 'vencido', a: { pt: 'Sentimos sua falta, {nome}!', en: 'We miss you, {nome}!', es: '¡Te extrañamos, {nome}!' },
+    m: { pt: 'Samba Brazil: Sentimos sua falta, {nome}! Volte esta semana e ganhe 10% off na conta, é só mostrar esta mensagem. Responda STOP para sair.',
+         en: 'Samba Brazil: We miss you, {nome}! Come back this week for 10% off your bill, just show this message. Reply STOP to opt out.',
+         es: 'Samba Brazil: ¡Te extrañamos, {nome}! Vuelve esta semana y obtén 10% de descuento, solo muestra este mensaje. Responde STOP para salir.' } },
+  { t: 'Dia fraco', g: 'todos', a: { pt: 'Só hoje: sobremesa grátis', en: 'Tonight only: free dessert', es: 'Solo hoy: postre gratis' },
+    m: { pt: 'Samba Brazil: Só hoje, sobremesa grátis com qualquer prato principal. Te esperamos na 7438 Collins Ave! Responda STOP para sair.',
+         en: 'Samba Brazil: Tonight only, free dessert with any main dish. See you at 7438 Collins Ave! Reply STOP to opt out.',
+         es: 'Samba Brazil: Solo hoy, postre gratis con cualquier plato principal. ¡Te esperamos en 7438 Collins Ave! Responde STOP para salir.' } },
+  { t: 'Feijoada', g: 'todos', a: { pt: 'Tem feijoada neste fim de semana', en: 'Feijoada this weekend', es: 'Feijoada este fin de semana' },
+    m: { pt: 'Samba Brazil: Tem feijoada neste sábado e domingo! Veja o cardápio: sambabrazilmiami.com/menu Responda STOP para sair.',
+         en: 'Samba Brazil: Feijoada is ready this Saturday and Sunday! See the menu: sambabrazilmiami.com/menu Reply STOP to opt out.',
+         es: 'Samba Brazil: ¡Hay feijoada este sábado y domingo! Mira el menú: sambabrazilmiami.com/menu Responde STOP para salir.' } },
+  { t: 'Aniversariantes', g: 'aniv', a: { pt: 'Sua sobremesa de aniversário', en: 'Your birthday dessert', es: 'Tu postre de cumpleaños' },
+    m: { pt: 'Samba Brazil: Feliz mês do seu aniversário, {nome}! Sua sobremesa grátis te espera. Mostre esta mensagem ao garçom. Responda STOP para sair.',
+         en: 'Samba Brazil: Happy birthday month, {nome}! Your free dessert is waiting. Show this message to your server. Reply STOP to opt out.',
+         es: 'Samba Brazil: ¡Feliz mes de cumpleaños, {nome}! Tu postre gratis te espera. Muestra este mensaje a tu mesero. Responde STOP para salir.' } },
+  { t: 'Lembrete do cupom', g: 'ativo', a: { pt: 'Sua entrada grátis está esperando', en: 'Your free appetizer is waiting', es: 'Tu entrada gratis te espera' },
+    m: { pt: 'Samba Brazil: {nome}, sua entrada grátis ({codigo}) ainda está valendo! Mostre o QR ao garçom: {link} Responda STOP para sair.',
+         en: 'Samba Brazil: {nome}, your free appetizer ({codigo}) is still valid! Show this QR to your server: {link} Reply STOP to opt out.',
+         es: 'Samba Brazil: {nome}, ¡tu entrada gratis ({codigo}) sigue válida! Muestra el QR a tu mesero: {link} Responde STOP para salir.' } },
+  { t: 'Prato novo em 3D', g: 'todos', a: { pt: 'Novidade no cardápio', en: 'New on the menu', es: 'Nuevo en el menú' },
+    m: { pt: 'Samba Brazil: Novidade no cardápio! Veja o prato na sua mesa em 3D: sambabrazilmiami.com/menu Responda STOP para sair.',
+         en: 'Samba Brazil: New on the menu! See the dish on your table in 3D: sambabrazilmiami.com/menu Reply STOP to opt out.',
+         es: 'Samba Brazil: ¡Nuevo en el menú! Mira el plato en tu mesa en 3D: sambabrazilmiami.com/menu Responde STOP para salir.' } },
 ];
-function renderCampanhas() {
-  $('ofertas').innerHTML = OFERTAS.map(([t, p, ex]) => `<div class="card offer"><h3>${esc(t)}</h3><p>Para: ${esc(p)}</p><div class="ex">${esc(ex)}</div></div>`).join('');
+const GRUPOS_CAMP = [['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
+function campos(el, pref, rows) {
+  $(el).innerHTML = LINGS.map(([l, n]) => `<div><label for="${pref}-${l}">${n}</label>${rows ? `<textarea class="inp" id="${pref}-${l}"></textarea><div class="count" id="${pref}-${l}-n"></div>` : `<input class="inp" id="${pref}-${l}">`}</div>`).join('');
 }
+function contarSms() {
+  const sms = $('c-canal').value === 'sms';
+  LINGS.forEach(([l]) => {
+    const v = $('c-txt-' + l).value.replace(/\{nome\}/g, 'Valentina').replace(/\{codigo\}/g, 'SAMBA-K7QX').replace(/\{link\}/g, 'sambabrazilmiami.com/c/?K7QX');
+    const gsm = /^[\x0A\x0D\x20-\x7E£¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉÄÖÑÜ§¿äöñüà¡]*$/.test(v);
+    const lim = gsm ? 160 : 70, partes = v.length <= lim ? 1 : Math.ceil(v.length / (gsm ? 153 : 67));
+    const n = $('c-txt-' + l + '-n');
+    n.textContent = sms ? `${v.length} caracteres · ${partes} SMS${partes > 1 ? ' (custa ' + partes + 'x)' : ''}${gsm ? '' : ' · acento ou emoji reduz o limite'}` : `${v.length} caracteres`;
+    n.classList.toggle('warn', sms && partes > 1);
+  });
+}
+let contaT = null;
+async function contarPublico() {
+  clearTimeout(contaT);
+  contaT = setTimeout(async () => {
+    const canal = $('c-canal').value;
+    $('c-assunto-box').classList.toggle('hide', canal === 'sms');
+    contarSms();
+    try {
+      const r = await fetch('/api/campanha/contar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ canal, grupo: $('c-grupo').value }) });
+      const j = await r.json();
+      const ok = j.canais && j.canais[canal];
+      $('c-conta').textContent = `${j.total} ${j.total === 1 ? 'pessoa vai' : 'pessoas vão'} receber` + (canal === 'sms' ? ' (só quem aceitou SMS; limite de 3 por mês)' : ' (só quem tem e-mail)');
+      $('c-enviar').disabled = !ok || !j.total;
+      $('c-enviar').textContent = ok ? 'Enviar' : canal === 'sms' ? 'SMS liga quando o Twilio aprovar' : 'Falta a chave do Resend';
+    } catch (e) {}
+  }, 250);
+}
+function usarOferta(o) {
+  $('c-titulo').value = o.t; $('c-grupo').value = o.g;
+  LINGS.forEach(([l]) => { $('c-assunto-' + l).value = o.a[l]; $('c-txt-' + l).value = o.m[l]; });
+  contarPublico();
+}
+function renderCampanhas() {
+  const cn = D.canais || {};
+  $('camp-status').innerHTML = `<div class="status ${cn.email ? 'ok' : 'wait'}"><span class="dot"></span>E-mail: ${cn.email ? 'pronto para enviar' : 'falta adicionar a chave RESEND_API_KEY no Cloudflare'}</div>
+    <div class="status ${cn.sms ? 'ok' : 'wait'}"><span class="dot"></span>SMS: ${cn.sms ? 'pronto para enviar' : 'aguardando aprovação do Twilio (tudo já preparado)'}</div>`;
+  if (!$('c-txt-pt')) {
+    campos('c-assunto', 'c-assunto', false); campos('c-txt', 'c-txt', true);
+    $('c-grupo').innerHTML = GRUPOS_CAMP.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+    $('tpls').innerHTML = OFERTAS.map((o, i) => `<button class="chip" data-o="${i}">${esc(o.t)}</button>`).join('');
+    usarOferta(OFERTAS[0]);
+  }
+  const H = D.campanhas || [];
+  $('c-hist-vazio').hidden = H.length > 0;
+  $('c-hist').innerHTML = H.map(c => `<tr style="cursor:default"><td class="mute">${esc(fmtData(c.created_at))}</td><td>${esc(c.title)}</td><td>${c.channel === 'sms' ? 'SMS' : 'E-mail'}</td>
+    <td>${c.sent}/${c.total}</td><td class="mute hide-m">${c.failed}</td><td class="mute hide-m">${c.skipped}</td><td><span class="pill ${c.status === 'enviada' ? 'usado' : 'aguardando'}">${esc(c.status)}</span></td></tr>`).join('');
+}
+
+// ---------- automações ----------
+const AUTOS = [
+  ['sms_welcome', 'SMS de boas-vindas', 'Logo depois do cadastro, com o código e o link do QR.'],
+  ['sms_reminder', 'Lembrete antes do cupom vencer', 'Para quem ainda não usou a entrada grátis.', 'dias antes de vencer'],
+  ['sms_birthday', 'Feliz aniversário', 'No dia do aniversário, com a sobremesa grátis.'],
+  ['sms_missyou', 'Sentimos sua falta', 'Para quem deixou o cupom vencer sem voltar.', 'dias depois de vencer'],
+];
+let autoT = null;
+function salvarAutoDepois() {
+  clearTimeout(autoT);
+  autoT = setTimeout(async () => {
+    const body = {};
+    AUTOS.forEach(([k, , , dl]) => {
+      body[k] = { on: $('a-on-' + k).checked, txt: {} };
+      if (dl) body[k].dias = Number($('a-dias-' + k).value);
+      LINGS.forEach(([l]) => body[k].txt[l] = $('a-' + k + '-' + l).value);
+    });
+    const r = await fetch('/api/auto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    $('auto-salvo').textContent = r.ok ? 'Salvo ✓' : 'Não salvou, tente de novo';
+    setTimeout(() => { $('auto-salvo').textContent = ''; }, 2500);
+  }, 600);
+}
+function renderAuto() {
+  const A = D.auto || {}, cn = D.canais || {};
+  $('auto-status').innerHTML = `<div class="status ${cn.sms ? 'ok' : 'wait'}"><span class="dot"></span>${cn.sms ? 'SMS ligado: as automações abaixo estão enviando.' : 'SMS aguardando o Twilio aprovar. Deixe tudo configurado: quando liberar, começa sozinho.'} <span id="auto-salvo" style="margin-left:auto;color:var(--green)"></span></div>`;
+  const enviados = k => (D.envios || []).filter(e => e.auto === k && e.status === 'sent').length;
+  $('autos').innerHTML = AUTOS.map(([k, t, d, dl]) => `<div class="card"><div class="arow">
+      <div class="txt"><h3>${t}</h3><p>${d}${dl ? ` <input class="inp" type="number" min="1" max="90" id="a-dias-${k}" style="width:64px;padding:4px 8px;display:inline-block"> ${dl}` : ''}</p>
+      <p style="margin-top:4px">${enviados(k)} enviados nos últimos 60 dias</p></div>
+      <label class="sw" title="Ligar/desligar"><input type="checkbox" id="a-on-${k}"><span></span></label></div>
+      <details class="more"><summary>Editar mensagem</summary><div class="langs">${LINGS.map(([l, n]) => `<div><label for="a-${k}-${l}">${n}</label><textarea class="inp" id="a-${k}-${l}"></textarea></div>`).join('')}</div>
+      <p class="muted" style="margin-top:8px">Use {nome}, {codigo}, {link}${dl === 'dias antes de vencer' ? ' e {dias}' : ''}.</p></details></div>`).join('');
+  AUTOS.forEach(([k, , , dl]) => {
+    const a = A[k] || {};
+    $('a-on-' + k).checked = !!a.on;
+    if (dl) $('a-dias-' + k).value = a.dias;
+    LINGS.forEach(([l]) => $('a-' + k + '-' + l).value = (a.txt || {})[l] || '');
+  });
+  $('autos').oninput = salvarAutoDepois; $('autos').onchange = salvarAutoDepois;
+}
+
+// ---------- garçom ----------
+const STG = { valid: ['ok', '✅ Cupom válido'], not_yet: ['bad', 'Ainda não vale'], used: ['bad', 'Cupom já usado'], expired: ['bad', 'Cupom vencido'] };
+let stream = null, lendo = false, ultimoLido = '', jsqrPronto = null;
+const extrairCodigo = t => { const m = String(t).toUpperCase().match(/SAMBA-([A-Z0-9]{4})/) || String(t).match(/\/c\/\?([A-Za-z0-9]{4})/); return m ? 'SAMBA-' + m[1].toUpperCase() : null; };
+function carregarJsQR() {
+  if (!jsqrPronto) jsqrPronto = new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+  return jsqrPronto;
+}
+async function abrirCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+  } catch (e) { gres('bad', '<div class="big">Câmera bloqueada</div><p>Libere a câmera para este site nas configurações do navegador, ou busque pelo nome.</p>'); return; }
+  const v = $('video'); v.srcObject = stream; await v.play();
+  $('scan').classList.remove('hide'); $('abrircam').classList.add('hide'); $('fecharcam').classList.remove('hide');
+  lendo = true; ultimoLido = '';
+  const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+  if (!det) await carregarJsQR();
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  const passo = async () => {
+    if (!lendo) return;
+    try {
+      let txt = null;
+      if (det) { const r = await det.detect(v); if (r[0]) txt = r[0].rawValue; }
+      else if (v.videoWidth) {
+        const w = 480, h = Math.round(v.videoHeight / v.videoWidth * w); cv.width = w; cv.height = h; ctx.drawImage(v, 0, 0, w, h);
+        const r = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); if (r) txt = r.data;
+      }
+      const code = txt && extrairCodigo(txt);
+      if (code && code !== ultimoLido) { ultimoLido = code; if (navigator.vibrate) navigator.vibrate(60); fecharCamera(); $('gq').value = code; buscar(code); return; }
+      if (txt && !code) $('scanmsg').textContent = 'Esse QR não é de um cupom do Samba';
+    } catch (e) {}
+    setTimeout(passo, 180);
+  };
+  passo();
+}
+function fecharCamera() {
+  lendo = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+  $('scan').classList.add('hide'); $('abrircam').classList.remove('hide'); $('fecharcam').classList.add('hide'); $('scanmsg').textContent = 'Procurando QR…';
+}
+function gres(cls, html) { $('gres').innerHTML = `<div class="res ${cls}">${html}</div>`; }
+async function gpost(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 401) { location.reload(); throw new Error('login'); }
+  return [r.status, await r.json().catch(() => ({}))];
+}
+const fmtCurta = s => s ? new Date(s).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit' }) : '';
+function mostrarCliente(d) {
+  const [cls, tit] = STG[d.status] || ['bad', 'Código não existe'];
+  let info = `<p><b style="color:var(--ink)">${esc(d.name)}</b> · final ${esc(d.phone_end || '')}</p><p>${esc(d.code)}</p>`;
+  if (d.status === 'valid') info += `<p>Vale até ${esc(fmtCurta(d.expires_at))}${d.ref_name ? ' · indicado por ' + esc(d.ref_name) : ''}</p>`;
+  if (d.status === 'not_yet') info += `<p>Cadastrou hoje: o cupom vale a partir de ${esc(fmtCurta(d.valid_from))}. É para a próxima visita.</p>`;
+  if (d.status === 'used') info += `<p>Usado em ${esc(fmtCurta(d.redeemed_at))}</p>`;
+  if (d.status === 'expired') info += `<p>Venceu em ${esc(fmtCurta(d.expires_at))}</p>`;
+  info += `<p>${d.visitas ? d.visitas + (d.visitas === 1 ? ' visita registrada' : ' visitas registradas') + (d.visitou_hoje ? ' · já contou hoje' : '') : 'Nenhuma visita registrada ainda'}</p>`;
+  const acts = [];
+  if (d.status === 'valid') acts.push(`<button class="btn green big" data-baixa="${esc(d.code)}">Dar baixa na entrada grátis</button>`);
+  (d.rewards || []).forEach(x => acts.push(`<button class="btn big" data-premio="${x.id}">🎁 Usar: ${esc(x.label)}</button>`));
+  if (!d.visitou_hoje) acts.push(`<button class="btn ghost big" data-visita="${esc(d.code)}">Só registrar visita</button>`);
+  gres(cls, `<div class="big">${tit}</div>${info}<div class="acts">${acts.join('')}</div>`);
+}
+async function buscar(q) {
+  q = (q || $('gq').value).trim(); if (!q) return;
+  gres('', '<p>Buscando…</p>');
+  try {
+    const [st, d] = await gpost('/api/g/buscar', { q });
+    if (st === 502 || st === 503) { gres('bad', '<div class="big">Sem conexão com o sistema de cupons</div><p>Tente de novo em instantes.</p>'); return; }
+    const rows = d.rows || [];
+    if (!rows.length) gres('bad', '<div class="big">Ninguém encontrado</div><p>Tente o telefone completo, o sobrenome ou o código.</p>');
+    else if (rows.length === 1) mostrarCliente(rows[0]);
+    else { window.__rows = rows; $('gres').innerHTML = rows.map((r, i) => `<button class="pick" data-pick="${i}">${esc(r.name)} · final ${esc(r.phone_end)}<small>${esc(r.code)} · ${esc((STG[r.status] || [, r.status])[1])}</small></button>`).join(''); }
+  } catch (e) { if (e.message !== 'login') gres('bad', '<div class="big">Sem conexão</div><p>Tente de novo.</p>'); }
+}
+$('gres').addEventListener('click', async e => {
+  const pick = e.target.closest('[data-pick]'); if (pick) { mostrarCliente(window.__rows[pick.dataset.pick]); return; }
+  const b = e.target.closest('[data-baixa],[data-premio],[data-visita]'); if (!b) return;
+  b.disabled = true;
+  try {
+    if (b.dataset.baixa) {
+      if (!confirm('Dar baixa na entrada grátis agora?')) { b.disabled = false; return; }
+      const [, d] = await gpost('/api/g/baixa', { code: b.dataset.baixa });
+      if (d.status === 'redeemed') gres('done', `<div class="big">🎉 Baixa feita</div><p>${esc(d.name || '')}</p><p>Agora lance a entrada grátis no Clover.</p>${d.referrer ? `<p>${esc(d.referrer)} ganhou 10% off na próxima visita por ter indicado.</p>` : ''}<p>Visita registrada.</p>`);
+      else gres('bad', `<div class="big">Não deu para dar baixa</div><p>${esc(d.status || 'erro')}</p>`);
+    } else if (b.dataset.premio) {
+      if (!confirm('Usar este prêmio agora?')) { b.disabled = false; return; }
+      const [, d] = await gpost('/api/g/premio', { id: Number(b.dataset.premio) });
+      b.textContent = d.ok ? '✔ Prêmio usado. Lance no Clover.' : 'Já usado ou vencido';
+    } else {
+      const [, d] = await gpost('/api/g/visita', { code: b.dataset.visita });
+      b.textContent = d.nova ? `✔ Visita registrada (${d.visitas} no total)` : 'Já contou visita hoje';
+    }
+  } catch (err) { b.disabled = false; }
+});
+$('abrircam').onclick = abrirCamera;
+$('fecharcam').onclick = fecharCamera;
+$('gform').onsubmit = e => { e.preventDefault(); buscar(); };
+
 function abrirCliente(id) {
   const c = D.clientes.find(x => x.id == id); if (!c) return;
   const prem = D.premios.filter(p => p.phone === c.phone);
@@ -402,6 +730,8 @@ function abrirCliente(id) {
       <dt>Veio por</dt><dd>${c.indicador ? esc(c.indicador.name) + ' (indicação)' : 'QR da mesa'}</dd>
       <dt>Indicou</dt><dd>${amigos.length ? amigos.map(a => esc(a.name)).join(', ') : 'Ninguém ainda'}</dd>
       <dt>Prêmios</dt><dd>${prem.length ? prem.map(p => esc(p.label) + (p.used_at ? ' (usado)' : '')).join('<br>') : '—'}</dd>
+      <dt>Visitas</dt><dd>${c.visitas ? c.visitas + (c.visitas === 1 ? ' visita' : ' visitas') + ' · última ' + esc(fmtDataAno(c.ultimaVisita)) : 'Nenhuma registrada'}</dd>
+      <dt>Cupom (link)</dt><dd><a href="https://sambabrazilmiami.com/c/?${esc(c.code.replace(/^SAMBA-/, ''))}" target="_blank" rel="noopener">Ver QR do cliente</a></dd>
       <dt>E-mails</dt><dd>${mails.length ? mails.map(m => esc(fmtData(m.created_at)) + ' · ' + esc(m.kind) + (m.ok ? '' : ' (falhou)')).join('<br>') : '—'}</dd>
     </dl>`;
   $('veil').classList.remove('hide'); $('drawer').classList.remove('hide');
@@ -410,6 +740,8 @@ function abrirCliente(id) {
 function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classList.add('hide'); }
 
 function mostrar(v) {
+  if (ROLE === 'g') v = 'garcom';
+  if (v !== 'garcom' && lendo) fecharCamera();
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== 'v-' + v));
   document.querySelectorAll('.tab[data-v]').forEach(t => t.classList.toggle('on', t.dataset.v === v));
   window.scrollTo(0, 0);
@@ -417,14 +749,19 @@ function mostrar(v) {
 }
 
 // ---------- dados ----------
+let ROLE = null;
 async function carregar() {
+  const q = await fetch('/api/quem', { credentials: 'same-origin' });
+  if (q.status === 401) { $('app').classList.add('hide'); $('login').classList.remove('hide'); $('senha').focus(); return; }
+  ROLE = (await q.json()).role;
+  document.body.classList.toggle('garcom', ROLE === 'g');
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  if (ROLE === 'g') { mostrar('garcom'); return; }
   const r = await fetch('/api/dados', { credentials: 'same-origin' });
-  if (r.status === 401) { $('app').classList.add('hide'); $('login').classList.remove('hide'); $('senha').focus(); return; }
   const j = await r.json();
   j.clientes.sort((a, b) => b.created_at.localeCompare(a.created_at));
   D = enriquecer(j);
-  $('login').classList.add('hide'); $('app').classList.remove('hide');
-  renderInicio(); renderClientes(); renderGrupos(); renderCampanhas();
+  renderInicio(); renderClientes(); renderGrupos(); renderCampanhas(); renderAuto();
 }
 
 // ---------- eventos ----------
@@ -442,8 +779,25 @@ document.querySelectorAll('.tab[data-v]').forEach(t => t.onclick = () => mostrar
 $('sair').onclick = async () => { await fetch('/api/sair', { method: 'POST' }); location.reload(); };
 $('busca').oninput = e => { busca = e.target.value; renderClientes(); };
 $('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; renderClientes(); } };
-$('gcards').onclick = e => { const b = e.target.closest('[data-ver]'); if (b) { filtro = b.dataset.ver; busca = ''; $('busca').value = ''; renderClientes(); mostrar('clientes'); } };
-document.addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (r && D) abrirCliente(r.dataset.id); });
+$('tpls').onclick = e => { const b = e.target.closest('[data-o]'); if (b) usarOferta(OFERTAS[b.dataset.o]); };
+['c-canal', 'c-grupo'].forEach(id => $(id).addEventListener('change', contarPublico));
+$('c-txt').addEventListener('input', contarSms);
+$('c-enviar').onclick = async () => {
+  const canal = $('c-canal').value, body = { canal, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {} };
+  LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
+  if (!confirm(`Enviar "${body.titulo}" por ${canal === 'sms' ? 'SMS' : 'e-mail'} agora? ${$('c-conta').textContent}.`)) return;
+  $('c-enviar').disabled = true; $('c-res').textContent = 'Enviando…';
+  const r = await fetch('/api/campanha/enviar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  $('c-res').textContent = r.ok ? `Pronto: ${j.total} mensagens na fila. Os envios saem em poucos minutos${canal === 'sms' ? ' (SMS só entre 8h e 21h)' : ''}.` : 'Não enviou: ' + (j.erro || r.status);
+  if (r.ok) setTimeout(carregar, 3000);
+  contarPublico();
+};
+$('gcards').onclick = e => {
+  const c = e.target.closest('[data-camp]');
+  if (c) { const g = GRUPOS_CAMP.find(x => x[0] === c.dataset.camp); if (g) $('c-grupo').value = g[0]; mostrar('campanhas'); contarPublico(); return; }
+  const b = e.target.closest('[data-ver]'); if (b) { filtro = b.dataset.ver; busca = ''; $('busca').value = ''; renderClientes(); mostrar('clientes'); } };
+document.addEventListener('click', e => { if (e.target.closest('#gres')) return; const r = e.target.closest('[data-id]'); if (r && D) abrirCliente(r.dataset.id); });
 $('veil').onclick = fecharCliente;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharCliente(); });
 try { const v = sessionStorage.getItem('painel_v'); if (v && $('v-' + v)) mostrar(v); } catch (e) {}
