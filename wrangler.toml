@@ -1,0 +1,14 @@
+name = "samba-painel"
+main = "src/worker.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "samba_clientes"
+database_id = "a21908a2-4a7d-452f-8d61-4ab0adb57447"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true

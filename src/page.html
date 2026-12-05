@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121212">
+<title>Painel Samba Brazil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--card2:#24221f;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c;--green:#3fb771;--red:#e0705f;--blue:#6fa8dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--gold2)}
+a.tab,a.btn{text-decoration:none}
+td.tel{white-space:nowrap}
+.hide{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.lbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.brand{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold2);margin:0}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 20px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
+.inp:focus{border-color:var(--gold)}
+.btn{background:var(--gold);color:#1a1307;border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+/* layout */
+#app{display:flex;min-height:100vh}
+nav{width:220px;flex:none;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+nav .brand{font-size:21px;padding:0 10px 2px}
+nav .sub{padding:0 10px;margin:0 0 18px}
+.tab{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:10px;padding:10px 12px;text-align:left;color:var(--mute);cursor:pointer;width:100%}
+.tab svg{width:19px;height:19px;flex:none}
+.tab.on{background:var(--card2);color:var(--ink)}
+.tab:hover{color:var(--ink)}
+nav .fim{margin-top:auto}
+main{flex:1;min-width:0;padding:26px 28px 90px;max-width:1180px}
+h1{font-family:'Playfair Display',serif;font-size:28px;margin:0 0 2px;font-weight:700}
+.h1sub{color:var(--mute);margin:0 0 22px;font-size:14px}
+h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi .lab{color:var(--mute);font-size:12.5px}
+.kpi .val{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .det{font-size:12.5px;color:var(--mute)}
+.up{color:var(--green)} .down{color:var(--red)}
+.two{grid-template-columns:1.6fr 1fr;margin-top:14px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.chart svg{width:100%;height:170px;display:block}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row .n{flex:1;min-width:0}
+.row .n b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n span{color:var(--mute);font-size:12.5px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:600;color:var(--gold2);flex:none;font-size:13px}
+.pill{font-size:11.5px;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.pill.ativo{color:var(--green);border-color:#2b5a3d}
+.pill.usado{color:var(--blue);border-color:#2d4a63}
+.pill.vencido{color:var(--red);border-color:#5e332c}
+.pill.aguardando{color:var(--gold2);border-color:#5c4a26}
+.empty{color:var(--mute);font-size:13.5px;padding:8px 0}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:10px;font-size:13px}
+.bar .t{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.bar .v{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+/* clientes */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools .inp{max-width:320px;padding:10px 13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1a1307;font-weight:600}
+.chip em{font-style:normal;opacity:.7;margin-left:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--mute);font-weight:500;text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--card2)}
+td.mute{color:var(--mute)}
+.tablewrap{overflow-x:auto}
+/* grupos */
+.groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grp .big{font-size:28px;font-weight:700;margin:6px 0 2px}
+.grp p{color:var(--mute);font-size:13px;margin:0 0 12px;min-height:38px}
+.grp .acts{display:flex;gap:8px;flex-wrap:wrap}
+/* ofertas */
+.offers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.offer h3{margin:0 0 4px;font-size:15px}
+.offer p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.offer .ex{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:12.5px;color:var(--ink)}
+.soon{display:inline-block;font-size:11px;color:var(--gold2);border:1px solid #5c4a26;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+/* drawer */
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);z-index:21;padding:22px 20px;overflow:auto}
+#drawer h3{font-family:'Playfair Display',serif;font-size:22px;margin:0}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:13.5px;margin:16px 0}
+.kv dt{color:var(--mute)} .kv dd{margin:0;word-break:break-word}
+.x{float:right;background:none;border:0;color:var(--mute);font-size:24px;cursor:pointer;line-height:1}
+/* mobile */
+@media (max-width:860px){
+  #app{display:block}
+  nav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);background:rgba(18,18,18,.96);backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10;gap:0}
+  nav .brand,nav .sub,nav .fim{display:none}
+  .tab{flex-direction:column;gap:3px;font-size:11px;padding:7px 2px;justify-content:center;text-align:center}
+  .tab.on{background:none;color:var(--gold2)}
+  main{padding:20px 16px 96px}
+  h1{font-size:24px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.three,.groups,.offers{grid-template-columns:1fr}
+  .kpi .val{font-size:26px}
+  .hide-m{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+  .chip{flex:none}
+  .tools{flex-wrap:nowrap}
+  .tools .inp{flex:1;max-width:none}
+  .tools .btn{flex:none}
+}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide">
+  <div class="lbox">
+    <p class="brand">Samba Brazil</p>
+    <p class="sub">Painel do restaurante</p>
+    <form id="lform">
+      <input class="inp" id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+      <button class="btn" style="width:100%;margin-top:12px" id="lbtn">Entrar</button>
+      <div class="err" id="lerr"></div>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <nav>
+    <p class="brand">Samba Brazil</p>
+    <p class="sub">Painel do restaurante</p>
+    <button class="tab on" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+    <button class="tab" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>Clientes</button>
+    <button class="tab" data-v="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Grupos</button>
+    <button class="tab" data-v="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>Campanhas</button>
+    <a class="tab" href="https://sambabrazilmiami.com/cupom/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Dar baixa</a>
+    <div class="fim"><button class="tab" id="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>Sair</button></div>
+  </nav>
+
+  <main>
+    <!-- INICIO -->
+    <section id="v-inicio">
+      <h1>Bom dia</h1>
+      <p class="h1sub" id="hoje"></p>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two">
+        <div class="card chart"><h2>Cadastros nos últimos 30 dias</h2><div id="graf"></div></div>
+        <div class="card"><h2>Cupons de entrada grátis</h2><div class="bars" id="funil"></div></div>
+      </div>
+      <div class="grid three">
+        <div class="card"><h2>Próximos aniversários</h2><div class="list" id="aniv"></div></div>
+        <div class="card"><h2>Cupons vencendo em 3 dias</h2><div class="list" id="vence"></div></div>
+        <div class="card"><h2>Últimos cadastros</h2><div class="list" id="ultimos"></div></div>
+      </div>
+      <div class="grid three">
+        <div class="card"><h2>Língua do cadastro</h2><div class="bars" id="linguas"></div></div>
+        <div class="card"><h2>Como falar com eles</h2><div class="bars" id="canais"></div></div>
+        <div class="card"><h2>E-mails automáticos</h2><div class="bars" id="mails"></div></div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="v-clientes" class="hide">
+      <h1>Clientes</h1>
+      <p class="h1sub" id="cli-sub"></p>
+      <div class="tools">
+        <input class="inp" id="busca" type="search" placeholder="Buscar nome, celular, e-mail ou cupom">
+        <a class="btn ghost sm" href="/api/planilha" id="csv">Planilha</a>
+      </div>
+      <div class="chips" id="filtros"></div>
+      <div class="card" style="padding:4px 8px">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Nome</th><th>Celular</th><th class="hide-m">E-mail</th><th class="hide-m">Cadastro</th><th>Cupom</th><th class="hide-m">Aniversário</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+        <div class="empty" id="semres" style="padding:14px 10px" hidden>Nenhum cliente nesse filtro.</div>
+      </div>
+    </section>
+
+    <!-- GRUPOS -->
+    <section id="v-grupos" class="hide">
+      <h1>Grupos</h1>
+      <p class="h1sub">Quem é quem na sua lista. Cada grupo vira o público de uma campanha.</p>
+      <div class="grid groups" id="gcards"></div>
+    </section>
+
+    <!-- CAMPANHAS -->
+    <section id="v-campanhas" class="hide">
+      <h1>Campanhas <span class="soon">próxima etapa</span></h1>
+      <p class="h1sub">Ofertas prontas em português, inglês e espanhol. O envio por e-mail entra na próxima etapa; o SMS liga quando o Twilio aprovar a campanha.</p>
+      <div class="grid offers" id="ofertas"></div>
+    </section>
+  </main>
+</div>
+
+<div id="veil" class="hide"></div>
+<aside id="drawer" class="hide"></aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ = 'America/New_York';
+let D = null, filtro = 'todos', busca = '';
+
+// ---------- datas ----------
+const diaNY = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ }); // YYYY-MM-DD
+const fmtData = d => d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short' }).replace('.', '') : '';
+const fmtDataAno = d => d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '') : '';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fmtAniv = b => { if (!b) return ''; const [, m, d] = b.split('-'); return `${+d} ${MESES[+m - 1]}`; };
+function fmtTel(p) {
+  if (!p) return '';
+  const d = p.replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') return `(${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7)}`;
+  if (d.length === 10 && !p.startsWith('+')) return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+  return p.startsWith('+') ? p : '+' + d;
+}
+const iniciais = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+
+// ---------- regras ----------
+function statusCupom(c, agora) {
+  if (c.redeemed_at) return 'usado';
+  const ini = new Date(c.valid_from || c.created_at).getTime(), fim = new Date(c.expires_at).getTime();
+  if (agora < ini) return 'aguardando';
+  if (agora <= fim) return 'ativo';
+  return 'vencido';
+}
+const NOME_ST = { usado: 'Usado', ativo: 'Ativo', vencido: 'Venceu', aguardando: 'Vale amanhã' };
+function proxAniv(b, hojeStr) {
+  if (!b) return null;
+  const [, m, d] = b.split('-').map(Number);
+  const [y] = hojeStr.split('-').map(Number);
+  const h = new Date(hojeStr + 'T12:00:00Z');
+  let a = new Date(Date.UTC(y, m - 1, d, 12));
+  if (a < h) a = new Date(Date.UTC(y + 1, m - 1, d, 12));
+  return Math.round((a - h) / 864e5);
+}
+function enriquecer(data) {
+  const agora = Date.now(), hoje = diaNY(agora), mes = hoje.slice(5, 7);
+  const porCodigo = {}; data.clientes.forEach(c => porCodigo[c.code] = c);
+  const indicados = {}; data.clientes.forEach(c => { if (c.ref_by) indicados[c.ref_by] = (indicados[c.ref_by] || 0) + 1; });
+  data.clientes.forEach(c => {
+    c.st = statusCupom(c, agora);
+    c.diasCad = (agora - new Date(c.created_at)) / 864e5;
+    c.anivDias = proxAniv(c.bday, hoje);
+    c.anivMes = c.bday && c.bday.slice(5, 7) === mes;
+    c.indicou = indicados[c.code] || 0;
+    c.indicador = c.ref_by ? porCodigo[c.ref_by] : null;
+    c.venceDias = (new Date(c.expires_at) - agora) / 864e5;
+  });
+  data.hoje = hoje;
+  return data;
+}
+
+// ---------- grupos ----------
+const GRUPOS = [
+  { id: 'todos', nome: 'Todos', f: () => true },
+  { id: 'novos', nome: 'Novos (30 dias)', f: c => c.diasCad <= 30, desc: 'Cadastraram nos últimos 30 dias. Bom público para "volte e conheça o resto do cardápio".' },
+  { id: 'ativo', nome: 'Cupom ativo', f: c => c.st === 'ativo' || c.st === 'aguardando', desc: 'Têm a entrada grátis valendo e ainda não usaram. Um lembrete traz eles de volta.' },
+  { id: 'usado', nome: 'Usaram o cupom', f: c => c.st === 'usado', desc: 'Voltaram ao restaurante para usar a entrada grátis.' },
+  { id: 'vencido', nome: 'Cupom venceu', f: c => c.st === 'vencido', desc: 'Cadastraram e não voltaram. Público do "sentimos sua falta".' },
+  { id: 'aniv', nome: 'Aniversário no mês', f: c => c.anivMes, desc: 'Fazem aniversário este mês e ganham sobremesa.' },
+  { id: 'indicaram', nome: 'Trouxeram amigos', f: c => c.indicou > 0, desc: 'Seus divulgadores: indicaram pelo menos um amigo.' },
+  { id: 'sms', nome: 'Aceitam SMS', f: c => !!c.consent, desc: 'Marcaram a caixinha. Podem receber até 3 SMS por mês.' },
+  { id: 'email', nome: 'Têm e-mail', f: c => !!c.email, desc: 'Podem receber campanhas por e-mail.' },
+];
+
+// ---------- render ----------
+function kpi(lab, val, det, cls) {
+  return `<div class="card kpi"><div class="lab">${esc(lab)}</div><div class="val">${esc(val)}</div><div class="det ${cls || ''}">${det}</div></div>`;
+}
+function barras(el, itens) {
+  const max = Math.max(1, ...itens.map(i => i[1]));
+  $(el).innerHTML = itens.map(([n, v, cor]) => `<div class="bar"><span>${esc(n)}</span><div class="t"><i style="width:${(v / max * 100).toFixed(1)}%;${cor ? 'background:' + cor : ''}"></i></div><span class="v">${v}</span></div>`).join('');
+}
+function linhaCli(c, extra) {
+  return `<div class="row" data-id="${c.id}"><div class="av">${esc(iniciais(c.name))}</div><div class="n"><b>${esc(c.name)}</b><span>${extra}</span></div></div>`;
+}
+function lista(el, itens, vazio, fn) {
+  $(el).innerHTML = itens.length ? itens.map(fn).join('') : `<div class="empty">${vazio}</div>`;
+}
+
+function renderInicio() {
+  const C = D.clientes, agora = Date.now();
+  const h = new Date().toLocaleString('pt-BR', { timeZone: TZ, hour: 'numeric', hour12: false });
+  document.querySelector('#v-inicio h1').textContent = +h < 12 ? 'Bom dia' : +h < 18 ? 'Boa tarde' : 'Boa noite';
+  $('hoje').textContent = new Date().toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+
+  const semana = C.filter(c => c.diasCad <= 7).length, antes = C.filter(c => c.diasCad > 7 && c.diasCad <= 14).length;
+  const usados = C.filter(c => c.st === 'usado').length;
+  const elegiveis = C.filter(c => c.st === 'usado' || c.st === 'vencido').length;
+  const taxa = elegiveis ? Math.round(usados / elegiveis * 100) : 0;
+  const ativos = C.filter(c => c.st === 'ativo' || c.st === 'aguardando').length;
+  const anivMes = C.filter(c => c.anivMes).length;
+  const indic = C.filter(c => c.ref_by).length;
+  const dif = semana - antes;
+  $('kpis').innerHTML =
+    kpi('Clientes cadastrados', C.length, `<span class="up">+${semana} esta semana</span> · ${antes} na anterior`) +
+    kpi('Voltaram com o cupom', usados, elegiveis ? `${taxa}% dos cupons que já fecharam` : 'Nenhum cupom fechou ainda') +
+    kpi('Cupons valendo agora', ativos, 'Ainda podem voltar para usar') +
+    kpi('Aniversariantes do mês', anivMes, `${indic} ${indic === 1 ? 'cliente veio' : 'clientes vieram'} por indicação`);
+
+  // gráfico 30 dias
+  const dias = [];
+  for (let i = 29; i >= 0; i--) dias.push(diaNY(agora - i * 864e5));
+  const cont = Object.fromEntries(dias.map(d => [d, 0]));
+  C.forEach(c => { const d = diaNY(c.created_at); if (d in cont) cont[d]++; });
+  const vals = dias.map(d => cont[d]), max = Math.max(2, ...vals);
+  const W = 600, H = 170, pb = 22, pt = 8, bw = W / 30;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Cadastros por dia">`;
+  [0, .5, 1].forEach(f => { const y = pt + (H - pb - pt) * (1 - f); svg += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#33302a" stroke-width="1"/>`; });
+  vals.forEach((v, i) => {
+    const bh = (H - pb - pt) * v / max, x = i * bw + 2, y = H - pb - bh;
+    svg += `<rect x="${x}" y="${y}" width="${bw - 4}" height="${Math.max(bh, v ? 2 : 0)}" rx="2" fill="${i === 29 ? '#f0c873' : '#d4a24c'}"><title>${fmtData(dias[i] + 'T12:00:00Z')}: ${v}</title></rect>`;
+  });
+  [0, 14, 29].forEach(i => svg += `<text x="${i * bw + bw / 2}" y="${H - 6}" fill="#b9ae9c" font-size="11" text-anchor="${i === 0 ? 'start' : i === 29 ? 'end' : 'middle'}">${i === 29 ? 'hoje' : fmtData(dias[i] + 'T12:00:00Z')}</text>`);
+  svg += `<text x="${W - 2}" y="${pt + 10}" fill="#b9ae9c" font-size="11" text-anchor="end">${max}</text></svg>`;
+  $('graf').innerHTML = svg;
+
+  const st = s => C.filter(c => c.st === s).length;
+  barras('funil', [['Valendo', st('ativo') + st('aguardando'), '#3fb771'], ['Usados', st('usado'), '#6fa8dc'], ['Venceram', st('vencido'), '#e0705f']]);
+
+  lista('aniv', C.filter(c => c.anivDias != null && c.anivDias <= 14).sort((a, b) => a.anivDias - b.anivDias).slice(0, 6),
+    'Ninguém faz aniversário nos próximos 14 dias.', c => linhaCli(c, `${fmtAniv(c.bday)} · ${c.anivDias === 0 ? 'hoje' : c.anivDias === 1 ? 'amanhã' : 'em ' + c.anivDias + ' dias'}`));
+  lista('vence', C.filter(c => c.st === 'ativo' && c.venceDias <= 3).sort((a, b) => a.venceDias - b.venceDias).slice(0, 6),
+    'Nenhum cupom vence nos próximos 3 dias.', c => linhaCli(c, `${esc(c.code)} · vence ${fmtData(c.expires_at)}`));
+  lista('ultimos', C.slice(0, 6), 'Ainda não há cadastros.', c => linhaCli(c, `${fmtData(c.created_at)} · ${fmtTel(c.phone)}`));
+
+  const L = { pt: 'Português', en: 'Inglês', es: 'Espanhol' };
+  const lc = {}; C.forEach(c => { const k = L[c.lang] || 'Outra'; lc[k] = (lc[k] || 0) + 1; });
+  barras('linguas', Object.entries(lc).sort((a, b) => b[1] - a[1]));
+  barras('canais', [['Aceitam SMS', C.filter(c => c.consent).length], ['Têm e-mail', C.filter(c => c.email).length], ['Aniversário', C.filter(c => c.bday).length]]);
+  const M = D.emails, ok = M.filter(m => m.ok).length;
+  const K = { welcome: 'Boas-vindas', reminder: 'Lembrete', final: 'Último dia', birthday: 'Aniversário', referral: 'Indicação' };
+  const kc = {}; M.filter(m => m.ok).forEach(m => { const k = K[m.kind] || m.kind; kc[k] = (kc[k] || 0) + 1; });
+  const itens = Object.entries(kc).sort((a, b) => b[1] - a[1]);
+  if (M.length - ok) itens.push(['Falharam', M.length - ok, '#e0705f']);
+  if (itens.length) barras('mails', itens); else $('mails').innerHTML = '<div class="empty">Nenhum e-mail enviado ainda.</div>';
+}
+
+function renderFiltros() {
+  $('filtros').innerHTML = GRUPOS.map(g => `<button class="chip ${g.id === filtro ? 'on' : ''}" data-f="${g.id}">${esc(g.nome)}<em>${D.clientes.filter(g.f).length}</em></button>`).join('');
+}
+function renderClientes() {
+  renderFiltros();
+  const g = GRUPOS.find(x => x.id === filtro) || GRUPOS[0];
+  const q = busca.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rows = D.clientes.filter(g.f).filter(c => !q ||
+    (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) ||
+    (c.code || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)));
+  $('cli-sub').textContent = `${rows.length} de ${D.clientes.length} clientes`;
+  $('tbody').innerHTML = rows.map(c => `<tr data-id="${c.id}">
+    <td><b>${esc(c.name)}</b></td><td class="mute tel">${esc(fmtTel(c.phone))}</td>
+    <td class="mute hide-m">${esc(c.email || '—')}</td><td class="mute hide-m">${esc(fmtDataAno(c.created_at))}</td>
+    <td><span class="pill ${c.st}">${NOME_ST[c.st]}</span></td><td class="mute hide-m">${esc(fmtAniv(c.bday) || '—')}</td></tr>`).join('');
+  $('semres').hidden = rows.length > 0;
+}
+function renderGrupos() {
+  $('gcards').innerHTML = GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
+    <div class="big">${D.clientes.filter(g.f).length}</div><p>${esc(g.desc)}</p>
+    <div class="acts"><button class="btn ghost sm" data-ver="${g.id}">Ver clientes</button><button class="btn sm" disabled title="Próxima etapa">Criar campanha</button></div></div>`).join('');
+}
+const OFERTAS = [
+  ['Sentimos sua falta', 'Cupom venceu ou sumiram há 60+ dias', 'Samba Brazil: We miss you, [Name]! Come back this week and get 15% off your bill with code [CODE]. Reply STOP to opt out.'],
+  ['Dia fraco', 'Todos que aceitam SMS', 'Samba Brazil: Tonight only, free dessert with any main dish. See you at 7438 Collins Ave! Reply STOP to opt out.'],
+  ['Feijoada de sábado', 'Todos', 'Samba Brazil: Feijoada is ready this Saturday and Sunday! Book your table: sambabrazilmiami.com/menu. Reply STOP to opt out.'],
+  ['Aniversariantes do mês', 'Aniversário no mês', 'Samba Brazil: Happy birthday month, [Name]! Your free dessert is waiting. Show this text to your server. Reply STOP to opt out.'],
+  ['Traga um amigo', 'Quem já usou o cupom', 'Samba Brazil: Share your link and your friend gets a free appetizer. You get 10% off when they visit: [LINK]. Reply STOP to opt out.'],
+  ['Prato novo em 3D', 'Todos', 'Samba Brazil: New on the menu! See it on your table in 3D: sambabrazilmiami.com/menu. Reply STOP to opt out.'],
+];
+function renderCampanhas() {
+  $('ofertas').innerHTML = OFERTAS.map(([t, p, ex]) => `<div class="card offer"><h3>${esc(t)}</h3><p>Para: ${esc(p)}</p><div class="ex">${esc(ex)}</div></div>`).join('');
+}
+function abrirCliente(id) {
+  const c = D.clientes.find(x => x.id == id); if (!c) return;
+  const prem = D.premios.filter(p => p.phone === c.phone);
+  const mails = D.emails.filter(m => c.email && m.to_email === c.email);
+  const amigos = D.clientes.filter(x => x.ref_by === c.code);
+  $('drawer').innerHTML = `<button class="x" id="fechar" aria-label="Fechar">×</button>
+    <h3>${esc(c.name)}</h3><div style="margin-top:8px"><span class="pill ${c.st}">Cupom: ${NOME_ST[c.st]}</span></div>
+    <dl class="kv">
+      <dt>Celular</dt><dd><a href="tel:${esc(c.phone)}">${esc(fmtTel(c.phone))}</a></dd>
+      <dt>E-mail</dt><dd>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '—'}</dd>
+      <dt>Aniversário</dt><dd>${esc(fmtAniv(c.bday) || '—')}</dd>
+      <dt>Cadastro</dt><dd>${esc(fmtDataAno(c.created_at))}${c.table_no ? ' · mesa ' + esc(c.table_no) : ''}</dd>
+      <dt>Língua</dt><dd>${esc({ pt: 'Português', en: 'Inglês', es: 'Espanhol' }[c.lang] || c.lang || '—')}</dd>
+      <dt>Aceita SMS</dt><dd>${c.consent ? 'Sim' : 'Não'}</dd>
+      <dt>Cupom</dt><dd>${esc(c.code)}<br><span style="color:var(--mute)">${c.redeemed_at ? 'Usado em ' + esc(fmtDataAno(c.redeemed_at)) : 'Vale de ' + esc(fmtData(c.valid_from || c.created_at)) + ' até ' + esc(fmtData(c.expires_at))}</span></dd>
+      <dt>Veio por</dt><dd>${c.indicador ? esc(c.indicador.name) + ' (indicação)' : 'QR da mesa'}</dd>
+      <dt>Indicou</dt><dd>${amigos.length ? amigos.map(a => esc(a.name)).join(', ') : 'Ninguém ainda'}</dd>
+      <dt>Prêmios</dt><dd>${prem.length ? prem.map(p => esc(p.label) + (p.used_at ? ' (usado)' : '')).join('<br>') : '—'}</dd>
+      <dt>E-mails</dt><dd>${mails.length ? mails.map(m => esc(fmtData(m.created_at)) + ' · ' + esc(m.kind) + (m.ok ? '' : ' (falhou)')).join('<br>') : '—'}</dd>
+    </dl>`;
+  $('veil').classList.remove('hide'); $('drawer').classList.remove('hide');
+  $('fechar').onclick = fecharCliente;
+}
+function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classList.add('hide'); }
+
+function mostrar(v) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== 'v-' + v));
+  document.querySelectorAll('.tab[data-v]').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  window.scrollTo(0, 0);
+  try { sessionStorage.setItem('painel_v', v); } catch (e) {}
+}
+
+// ---------- dados ----------
+async function carregar() {
+  const r = await fetch('/api/dados', { credentials: 'same-origin' });
+  if (r.status === 401) { $('app').classList.add('hide'); $('login').classList.remove('hide'); $('senha').focus(); return; }
+  const j = await r.json();
+  j.clientes.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  D = enriquecer(j);
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  renderInicio(); renderClientes(); renderGrupos(); renderCampanhas();
+}
+
+// ---------- eventos ----------
+$('lform').onsubmit = async e => {
+  e.preventDefault(); $('lerr').textContent = ''; $('lbtn').disabled = true;
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: $('senha').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { $('senha').value = ''; await carregar(); }
+    else $('lerr').textContent = j.erro === 'espere' ? 'Muitas tentativas. Espere 10 minutos.' : j.erro === 'sem_senha' ? 'Senha do painel ainda não configurada.' : 'Senha errada.';
+  } catch (err) { $('lerr').textContent = 'Sem conexão. Tente de novo.'; }
+  $('lbtn').disabled = false;
+};
+document.querySelectorAll('.tab[data-v]').forEach(t => t.onclick = () => mostrar(t.dataset.v));
+$('sair').onclick = async () => { await fetch('/api/sair', { method: 'POST' }); location.reload(); };
+$('busca').oninput = e => { busca = e.target.value; renderClientes(); };
+$('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; renderClientes(); } };
+$('gcards').onclick = e => { const b = e.target.closest('[data-ver]'); if (b) { filtro = b.dataset.ver; busca = ''; $('busca').value = ''; renderClientes(); mostrar('clientes'); } };
+document.addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (r && D) abrirCliente(r.dataset.id); });
+$('veil').onclick = fecharCliente;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharCliente(); });
+try { const v = sessionStorage.getItem('painel_v'); if (v && $('v-' + v)) mostrar(v); } catch (e) {}
+carregar().catch(() => { $('login').classList.remove('hide'); });
+</script>
+</body>
+</html>
