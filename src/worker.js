@@ -260,18 +260,57 @@ async function enfileirar(env, itens) {
   }
   return n;
 }
-function emailHtml(env, corpo, to, lang, unsub) {
-  const sair = { en: 'Unsubscribe', pt: 'Cancelar inscrição', es: 'Darse de baja' }[lang] || 'Unsubscribe';
-  const paragrafos = esc(corpo).split(/\n{2,}/).map(p => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#2b2620">${p.replace(/\n/g, '<br>')}</p>`).join('');
-  return `<!doctype html><html><body style="margin:0;background:#f6f1e8;padding:24px 12px;font-family:Helvetica,Arial,sans-serif">
+const FOTOS = ['picanha', 'feijoada', 'pudim', 'moqueca', 'hero-mesa', 'parmegiana', 'paodequeijo'];
+const EM = {
+  en: { menu: 'See the menu', dir: 'Directions', sair: 'Unsubscribe', cup: 'Your free appetizer', ate: 'valid until', abrir: 'Open my coupon (QR)', hor: 'Open daily 12pm–10pm', loc: 'en-US' },
+  pt: { menu: 'Ver o cardápio', dir: 'Como chegar', sair: 'Cancelar inscrição', cup: 'Sua entrada grátis', ate: 'vale até', abrir: 'Abrir meu cupom (QR)', hor: 'Todos os dias, 12h às 22h', loc: 'pt-BR' },
+  es: { menu: 'Ver el menú', dir: 'Cómo llegar', sair: 'Darse de baja', cup: 'Tu entrada gratis', ate: 'válida hasta', abrir: 'Abrir mi cupón (QR)', hor: 'Todos los días, 12pm a 10pm', loc: 'es-US' },
+};
+// Texto do e-mail = mesmo texto do SMS, sem o "Samba Brazil:" do começo e sem a linha do STOP
+const limparParaEmail = t => String(t || '').replace(/^\s*Samba Brazil:\s*/i, '')
+  .replace(/\s*(Reply STOP to opt out|Responda STOP para sair|Responde STOP para salir)[^\n]*$/i, '').trim();
+function emailHtml(env, o) {
+  const t = EM[o.lang] || EM.en;
+  const corpo = limparParaEmail(o.corpo);
+  const paragrafos = esc(corpo).split(/\n{2,}/).map(p => `<p style="margin:0 0 16px;font-size:17px;line-height:1.6;color:#2b2620">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  const foto = FOTOS.includes(o.foto) ? `<tr><td><img src="${SITE}/img/email/${o.foto}.jpg" width="560" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : '';
+  let cupom = '';
+  if (o.code && o.ate) {
+    const d = new Date(o.ate).toLocaleDateString(t.loc, { month: 'long', day: 'numeric', timeZone: TZ });
+    cupom = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 18px"><tr><td style="border:2px dashed #d4a24c;border-radius:14px;padding:16px;text-align:center;background:#fffaf0">
+      <div style="font-size:13px;color:#8a6a2a;text-transform:uppercase;letter-spacing:1px">${esc(t.cup)}</div>
+      <div style="font:700 26px Helvetica,Arial,sans-serif;color:#1a1307;letter-spacing:2px;margin:6px 0">${esc(o.code)}</div>
+      <div style="font-size:14px;color:#6b6257">${esc(t.ate)} ${esc(d)}</div>
+      <a href="${linkCupom(o.code)}" style="display:inline-block;margin-top:12px;background:#121212;color:#f0c873;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:bold;font-size:15px">${esc(t.abrir)}</a></td></tr></table>`;
+  }
+  const btn = (href, txt, dark) => `<a href="${href}" style="display:inline-block;margin:0 6px 8px 0;background:${dark ? '#ffffff' : '#d4a24c'};color:#1a1307;border:${dark ? '1px solid #d9cfbf' : '0'};text-decoration:none;padding:13px 20px;border-radius:10px;font-weight:bold;font-size:15px">${txt}</a>`;
+  const mapa = 'https://www.google.com/maps/search/?api=1&query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach';
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;background:#f3ede3;padding:20px 10px;font-family:Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden" cellspacing="0" cellpadding="0">
-<tr><td style="background:#121212;padding:20px 24px;color:#f0c873;font:700 22px Georgia,serif">Samba Brazil</td></tr>
-<tr><td style="padding:24px">${paragrafos}
-<p style="margin:20px 0 0"><a href="${SITE}/menu/" style="background:#d4a24c;color:#1a1307;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:bold;display:inline-block">Menu</a></p></td></tr>
-<tr><td style="padding:16px 24px;font-size:12px;color:#8a8275;border-top:1px solid #eee">Samba Brazil Restaurant · 7438 Collins Ave, Miami Beach, FL 33141<br><a href="${unsub}" style="color:#8a8275">${sair}</a></td></tr>
+<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden" cellspacing="0" cellpadding="0">
+<tr><td align="center" style="background:#121212;padding:22px 20px 18px"><a href="${SITE}/menu/"><img src="${SITE}/img/email/logo.png" width="230" alt="Samba Brazil Restaurant" style="display:block;width:230px;height:auto;border:0"></a></td></tr>
+${foto}
+<tr><td style="padding:26px 26px 10px">
+${o.titulo ? `<h1 style="margin:0 0 14px;font:700 26px Georgia,'Times New Roman',serif;color:#1a1307;line-height:1.25">${esc(o.titulo)}</h1>` : ''}
+${paragrafos}${cupom}
+<div style="margin:6px 0 10px">${btn(SITE + '/menu/', esc(t.menu))}${btn(mapa, esc(t.dir), true)}</div>
+</td></tr>
+<tr><td style="padding:18px 26px 22px;background:#faf6ef;border-top:1px solid #efe6d8;font-size:13px;line-height:1.6;color:#6b6257">
+<b style="color:#2b2620">Samba Brazil Restaurant</b><br>7438 Collins Ave, Miami Beach, FL 33141<br>${esc(t.hor)}<br>
+<a href="https://instagram.com/sambabrazilmb" style="color:#8a6a2a">Instagram @sambabrazilmb</a></td></tr>
+<tr><td style="padding:12px 26px 18px;font-size:11px;color:#9a9184;text-align:center"><a href="${o.unsub}" style="color:#9a9184">${esc(t.sair)}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
+// meta do e-mail na fila: "[pt|foto|SAMBA-XXXX|validade] assunto"
+const metaEmail = (l, foto, c) => {
+  const ativo = c && c.code && !c.redeemed_at && new Date(c.expires_at) > Date.now();
+  return `[${l}|${FOTOS.includes(foto) ? foto : ''}|${ativo ? c.code : ''}|${ativo ? c.expires_at : ''}] `;
+};
+const lerMeta = sub => {
+  const m = String(sub || '').match(/^\[(en|pt|es)\|([^|]*)\|([^|]*)\|([^\]]*)\]\s*/) || String(sub || '').match(/^\[(en|pt|es)\]\s*/);
+  return m ? { lang: m[1], foto: m[2] || '', code: m[3] || '', ate: m[4] || '', assunto: String(sub).slice(m[0].length) } : { lang: 'en', foto: '', code: '', ate: '', assunto: sub };
+};
 async function linkSair(env, addr) {
   const t = (await hmac(env.PAINEL_SENHA || 'x', 'sair:' + addr)).slice(0, 24);
   return `${SELF}/sair?e=${encodeURIComponent(addr)}&t=${t}`;
@@ -316,10 +355,9 @@ async function enviarLote(env) {
     const grupo = emails.slice(i, i + 100);
     chamadas++;
     const payload = await Promise.all(grupo.map(async m => {
-      const lang = (m.subject || '').startsWith('[pt]') ? 'pt' : (m.subject || '').startsWith('[es]') ? 'es' : 'en';
-      const sub = (m.subject || '').replace(/^\[(en|pt|es)\]\s*/, '');
+      const mt = lerMeta(m.subject);
       const unsub = await linkSair(env, m.to_addr);
-      return { from: EMAIL_FROM, to: [m.to_addr], subject: sub, html: emailHtml(env, m.body, m.to_addr, lang, unsub), text: m.body + '\n\n' + unsub,
+      return { from: EMAIL_FROM, to: [m.to_addr], subject: mt.assunto, html: emailHtml(env, { corpo: m.body, titulo: mt.assunto, lang: mt.lang, unsub, foto: mt.foto, code: mt.code, ate: mt.ate }), text: limparParaEmail(m.body) + '\n\n' + unsub,
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
     }));
     const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -381,6 +419,14 @@ async function campanha(req, env, p) {
   let b = {}; try { b = await req.json(); } catch (e) {}
   const canal = b.canal === 'sms' ? 'sms' : 'email';
   if (p === '/api/campanha/contar') return json({ total: (await publico(env, b.grupo, canal)).length, canais: canais(env) });
+  if (p === '/api/campanha/previa') {
+    const l = ['en', 'pt', 'es'].includes(b.lang) ? b.lang : 'pt';
+    const pega = o => ((o || {})[l] || '').trim() || ((o || {}).en || '').trim() || ((o || {}).pt || '').trim();
+    const c = { name: 'Valentina', code: 'SAMBA-K7QX', expires_at: new Date(Date.now() + 9 * 864e5).toISOString() };
+    const html = emailHtml(env, { corpo: preencher(pega(b.txt), c), titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub: '#', foto: b.foto,
+      code: b.grupo === 'ativo' ? c.code : '', ate: c.expires_at });
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
   if (p === '/api/campanha/teste') {
     if (!canais(env)[canal]) return json({ erro: canal === 'sms' ? 'sem_twilio' : 'sem_resend' }, 400);
     const l = ['en', 'pt', 'es'].includes(b.lang) ? b.lang : 'pt';
@@ -400,7 +446,8 @@ async function campanha(req, env, p) {
     if (canal === 'email') {
       const unsub = await linkSair(env, para);
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, corpo, para, l, unsub), text: corpo }) });
+        body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub, foto: b.foto,
+          code: c.code && c.code !== 'SAMBA-TEST' && !c.redeemed_at && new Date(c.expires_at) > Date.now() ? c.code : '', ate: c.expires_at }), text: limparParaEmail(corpo) }) });
       let j = {}; try { j = await r.json(); } catch (e) {}
       return json(r.ok ? { ok: true } : { erro: 'resend', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
     }
@@ -425,7 +472,7 @@ async function campanha(req, env, p) {
       const l = lingua(c);
       return canal === 'sms'
         ? { campaign_id: id, channel: 'sms', phone: c.phone, to: c.phone.startsWith('+') ? c.phone : '+1' + c.phone.replace(/\D/g, ''), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.phone}` }
-        : { campaign_id: id, channel: 'email', phone: c.phone, to: c.email, subject: `[${l}] ` + preencher(pega(assunto, l) || titulo, c), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.email}` };
+        : { campaign_id: id, channel: 'email', phone: c.phone, to: c.email, subject: metaEmail(l, b.foto, c) + preencher(pega(assunto, l) || titulo, c), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.email}` };
     });
     const n = await enfileirar(env, itens);
     await env.DB.prepare('UPDATE campaigns SET total=?1 WHERE id=?2').bind(n, id).run();

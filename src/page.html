@@ -265,6 +265,8 @@ details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top
               <div><label class="l" for="c-grupo">Para quem</label><select class="inp" id="c-grupo"></select></div>
             </div>
           </div>
+          <div id="c-foto-box"><label class="l" for="c-foto">Foto do e-mail</label>
+            <select class="inp" id="c-foto" style="max-width:320px"><option value="">Sem foto</option><option value="picanha">Picanha</option><option value="feijoada">Feijoada</option><option value="moqueca">Moqueca</option><option value="parmegiana">Parmegiana</option><option value="paodequeijo">Pão de queijo</option><option value="pudim">Pudim</option><option value="hero-mesa">Mesa do restaurante</option></select></div>
           <div id="c-assunto-box">
             <label class="l">Assunto do e-mail</label>
             <div class="langs" id="c-assunto"></div>
@@ -278,6 +280,7 @@ details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <input class="inp" id="t-para" placeholder="seu@email.com" style="flex:1;min-width:200px">
               <select class="inp" id="t-lang" style="width:auto"><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option></select>
+              <button class="btn ghost" id="t-ver" type="button">Ver como fica</button>
               <button class="btn ghost" id="t-btn">Enviar teste</button>
             </div>
             <div class="muted" id="t-res" style="margin-top:6px"></div>
@@ -509,27 +512,27 @@ function renderGrupos() {
 // ---------- campanhas ----------
 const LINGS = [['pt', 'Português'], ['en', 'Inglês'], ['es', 'Espanhol']];
 const OFERTAS = [
-  { t: 'Sentimos sua falta', g: 'vencido', a: { pt: 'Sentimos sua falta, {nome}!', en: 'We miss you, {nome}!', es: '¡Te extrañamos, {nome}!' },
+  { t: 'Sentimos sua falta', g: 'vencido', f: 'picanha', a: { pt: 'Sentimos sua falta, {nome}!', en: 'We miss you, {nome}!', es: '¡Te extrañamos, {nome}!' },
     m: { pt: 'Samba Brazil: Sentimos sua falta, {nome}! Volte esta semana e ganhe 10% off na conta, é só mostrar esta mensagem. Responda STOP para sair.',
          en: 'Samba Brazil: We miss you, {nome}! Come back this week for 10% off your bill, just show this message. Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Te extrañamos, {nome}! Vuelve esta semana y obtén 10% de descuento, solo muestra este mensaje. Responde STOP para salir.' } },
-  { t: 'Dia fraco', g: 'todos', a: { pt: 'Só hoje: sobremesa grátis', en: 'Tonight only: free dessert', es: 'Solo hoy: postre gratis' },
+  { t: 'Dia fraco', g: 'todos', f: 'pudim', a: { pt: 'Só hoje: sobremesa grátis', en: 'Tonight only: free dessert', es: 'Solo hoy: postre gratis' },
     m: { pt: 'Samba Brazil: Só hoje, sobremesa grátis com qualquer prato principal. Te esperamos na 7438 Collins Ave! Responda STOP para sair.',
          en: 'Samba Brazil: Tonight only, free dessert with any main dish. See you at 7438 Collins Ave! Reply STOP to opt out.',
          es: 'Samba Brazil: Solo hoy, postre gratis con cualquier plato principal. ¡Te esperamos en 7438 Collins Ave! Responde STOP para salir.' } },
-  { t: 'Feijoada', g: 'todos', a: { pt: 'Tem feijoada neste fim de semana', en: 'Feijoada this weekend', es: 'Feijoada este fin de semana' },
+  { t: 'Feijoada', g: 'todos', f: 'feijoada', a: { pt: 'Tem feijoada neste fim de semana', en: 'Feijoada this weekend', es: 'Feijoada este fin de semana' },
     m: { pt: 'Samba Brazil: Tem feijoada neste sábado e domingo! Veja o cardápio: sambabrazilmiami.com/menu Responda STOP para sair.',
          en: 'Samba Brazil: Feijoada is ready this Saturday and Sunday! See the menu: sambabrazilmiami.com/menu Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Hay feijoada este sábado y domingo! Mira el menú: sambabrazilmiami.com/menu Responde STOP para salir.' } },
-  { t: 'Aniversariantes', g: 'aniv', a: { pt: 'Sua sobremesa de aniversário', en: 'Your birthday dessert', es: 'Tu postre de cumpleaños' },
+  { t: 'Aniversariantes', g: 'aniv', f: 'pudim', a: { pt: 'Sua sobremesa de aniversário', en: 'Your birthday dessert', es: 'Tu postre de cumpleaños' },
     m: { pt: 'Samba Brazil: Feliz mês do seu aniversário, {nome}! Sua sobremesa grátis te espera. Mostre esta mensagem ao garçom. Responda STOP para sair.',
          en: 'Samba Brazil: Happy birthday month, {nome}! Your free dessert is waiting. Show this message to your server. Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Feliz mes de cumpleaños, {nome}! Tu postre gratis te espera. Muestra este mensaje a tu mesero. Responde STOP para salir.' } },
-  { t: 'Lembrete do cupom', g: 'ativo', a: { pt: 'Sua entrada grátis está esperando', en: 'Your free appetizer is waiting', es: 'Tu entrada gratis te espera' },
+  { t: 'Lembrete do cupom', g: 'ativo', f: 'hero-mesa', a: { pt: 'Sua entrada grátis está esperando', en: 'Your free appetizer is waiting', es: 'Tu entrada gratis te espera' },
     m: { pt: 'Samba Brazil: {nome}, sua entrada grátis ({codigo}) ainda está valendo! Mostre o QR ao garçom: {link} Responda STOP para sair.',
          en: 'Samba Brazil: {nome}, your free appetizer ({codigo}) is still valid! Show this QR to your server: {link} Reply STOP to opt out.',
          es: 'Samba Brazil: {nome}, ¡tu entrada gratis ({codigo}) sigue válida! Muestra el QR a tu mesero: {link} Responde STOP para salir.' } },
-  { t: 'Prato novo em 3D', g: 'todos', a: { pt: 'Novidade no cardápio', en: 'New on the menu', es: 'Nuevo en el menú' },
+  { t: 'Prato novo em 3D', g: 'todos', f: 'moqueca', a: { pt: 'Novidade no cardápio', en: 'New on the menu', es: 'Nuevo en el menú' },
     m: { pt: 'Samba Brazil: Novidade no cardápio! Veja o prato na sua mesa em 3D: sambabrazilmiami.com/menu Responda STOP para sair.',
          en: 'Samba Brazil: New on the menu! See the dish on your table in 3D: sambabrazilmiami.com/menu Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Nuevo en el menú! Mira el plato en tu mesa en 3D: sambabrazilmiami.com/menu Responde STOP para salir.' } },
@@ -554,7 +557,7 @@ async function contarPublico() {
   clearTimeout(contaT);
   contaT = setTimeout(async () => {
     const canal = $('c-canal').value;
-    $('c-assunto-box').classList.toggle('hide', canal === 'sms');
+    $('c-assunto-box').classList.toggle('hide', canal === 'sms'); $('c-foto-box').classList.toggle('hide', canal === 'sms'); $('t-ver').classList.toggle('hide', canal === 'sms');
     const tk = 'painel_teste_' + canal; let tv = ''; try { tv = localStorage.getItem(tk) || ''; } catch (e) {}
     $('t-para').placeholder = canal === 'sms' ? '(305) 555-0123' : 'seu@email.com'; $('t-para').value = tv;
     $('t-para').inputMode = canal === 'sms' ? 'tel' : 'email';
@@ -570,7 +573,7 @@ async function contarPublico() {
   }, 250);
 }
 function usarOferta(o) {
-  $('c-titulo').value = o.t; $('c-grupo').value = o.g;
+  $('c-titulo').value = o.t; $('c-grupo').value = o.g; $('c-foto').value = o.f || '';
   LINGS.forEach(([l]) => { $('c-assunto-' + l).value = o.a[l]; $('c-txt-' + l).value = o.m[l]; });
   contarPublico();
 }
@@ -797,11 +800,19 @@ $('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { f
 $('tpls').onclick = e => { const b = e.target.closest('[data-o]'); if (b) usarOferta(OFERTAS[b.dataset.o]); };
 ['c-canal', 'c-grupo'].forEach(id => $(id).addEventListener('change', contarPublico));
 $('c-txt').addEventListener('input', contarSms);
+$('t-ver').onclick = async () => {
+  const w = window.open('', '_blank');
+  const body = { lang: $('t-lang').value, foto: $('c-foto').value, grupo: $('c-grupo').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
+  LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
+  const r = await fetch('/api/campanha/previa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const html = await r.text();
+  if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+};
 $('t-btn').onclick = async () => {
   const canal = $('c-canal').value, para = $('t-para').value.trim();
   if (!para) { $('t-res').textContent = canal === 'sms' ? 'Digite seu celular.' : 'Digite seu e-mail.'; return; }
   try { localStorage.setItem('painel_teste_' + canal, para); } catch (e) {}
-  const body = { canal, para, lang: $('t-lang').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
+  const body = { canal, para, foto: $('c-foto').value, lang: $('t-lang').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
   LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
   $('t-btn').disabled = true; $('t-res').textContent = 'Enviando teste…';
   const r = await fetch('/api/campanha/teste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -811,7 +822,7 @@ $('t-btn').onclick = async () => {
   $('t-btn').disabled = false;
 };
 $('c-enviar').onclick = async () => {
-  const canal = $('c-canal').value, body = { canal, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {} };
+  const canal = $('c-canal').value, body = { canal, foto: $('c-foto').value, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {} };
   LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
   if (!confirm(`Enviar "${body.titulo}" por ${canal === 'sms' ? 'SMS' : 'e-mail'} agora? ${$('c-conta').textContent}.`)) return;
   $('c-enviar').disabled = true; $('c-res').textContent = 'Enviando…';
