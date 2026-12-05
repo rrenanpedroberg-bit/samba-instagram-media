@@ -266,7 +266,8 @@ details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top
             </div>
           </div>
           <div id="c-foto-box"><label class="l" for="c-foto">Foto do e-mail</label>
-            <select class="inp" id="c-foto" style="max-width:320px"><option value="">Sem foto</option><option value="picanha">Picanha</option><option value="feijoada">Feijoada</option><option value="moqueca">Moqueca</option><option value="parmegiana">Parmegiana</option><option value="paodequeijo">Pão de queijo</option><option value="pudim">Pudim</option><option value="hero-mesa">Mesa do restaurante</option></select></div>
+            <select class="inp" id="c-foto" style="max-width:320px"><option value="">Sem foto</option><option value="picanha">Picanha</option><option value="feijoada">Feijoada</option><option value="moqueca">Moqueca</option><option value="parmegiana">Parmegiana</option><option value="paodequeijo">Pão de queijo</option><option value="pudim">Pudim</option><option value="hero-mesa">Mesa do restaurante</option></select>
+            <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px;color:var(--mute)"><input type="checkbox" id="c-cupom"> Mostrar a entrada grátis do cliente no e-mail (só para quem ainda tem o cupom valendo)</label></div>
           <div id="c-assunto-box">
             <label class="l">Assunto do e-mail</label>
             <div class="langs" id="c-assunto"></div>
@@ -528,7 +529,7 @@ const OFERTAS = [
     m: { pt: 'Samba Brazil: Feliz mês do seu aniversário, {nome}! Sua sobremesa grátis te espera. Mostre esta mensagem ao garçom. Responda STOP para sair.',
          en: 'Samba Brazil: Happy birthday month, {nome}! Your free dessert is waiting. Show this message to your server. Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Feliz mes de cumpleaños, {nome}! Tu postre gratis te espera. Muestra este mensaje a tu mesero. Responde STOP para salir.' } },
-  { t: 'Lembrete do cupom', g: 'ativo', f: 'hero-mesa', a: { pt: 'Sua entrada grátis está esperando', en: 'Your free appetizer is waiting', es: 'Tu entrada gratis te espera' },
+  { t: 'Lembrete do cupom', g: 'ativo', cupom: true, f: 'hero-mesa', a: { pt: 'Sua entrada grátis está esperando', en: 'Your free appetizer is waiting', es: 'Tu entrada gratis te espera' },
     m: { pt: 'Samba Brazil: {nome}, sua entrada grátis ({codigo}) ainda está valendo! Mostre o QR ao garçom: {link} Responda STOP para sair.',
          en: 'Samba Brazil: {nome}, your free appetizer ({codigo}) is still valid! Show this QR to your server: {link} Reply STOP to opt out.',
          es: 'Samba Brazil: {nome}, ¡tu entrada gratis ({codigo}) sigue válida! Muestra el QR a tu mesero: {link} Responde STOP para salir.' } },
@@ -573,7 +574,7 @@ async function contarPublico() {
   }, 250);
 }
 function usarOferta(o) {
-  $('c-titulo').value = o.t; $('c-grupo').value = o.g; $('c-foto').value = o.f || '';
+  $('c-titulo').value = o.t; $('c-grupo').value = o.g; $('c-foto').value = o.f || ''; $('c-cupom').checked = !!o.cupom;
   LINGS.forEach(([l]) => { $('c-assunto-' + l).value = o.a[l]; $('c-txt-' + l).value = o.m[l]; });
   contarPublico();
 }
@@ -802,7 +803,7 @@ $('tpls').onclick = e => { const b = e.target.closest('[data-o]'); if (b) usarOf
 $('c-txt').addEventListener('input', contarSms);
 $('t-ver').onclick = async () => {
   const w = window.open('', '_blank');
-  const body = { lang: $('t-lang').value, foto: $('c-foto').value, grupo: $('c-grupo').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
+  const body = { lang: $('t-lang').value, cupom: $('c-cupom').checked, foto: $('c-foto').value, grupo: $('c-grupo').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
   LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
   const r = await fetch('/api/campanha/previa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const html = await r.text();
@@ -812,7 +813,7 @@ $('t-btn').onclick = async () => {
   const canal = $('c-canal').value, para = $('t-para').value.trim();
   if (!para) { $('t-res').textContent = canal === 'sms' ? 'Digite seu celular.' : 'Digite seu e-mail.'; return; }
   try { localStorage.setItem('painel_teste_' + canal, para); } catch (e) {}
-  const body = { canal, para, foto: $('c-foto').value, lang: $('t-lang').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
+  const body = { canal, para, cupom: $('c-cupom').checked, foto: $('c-foto').value, lang: $('t-lang').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
   LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
   $('t-btn').disabled = true; $('t-res').textContent = 'Enviando teste…';
   const r = await fetch('/api/campanha/teste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -822,7 +823,7 @@ $('t-btn').onclick = async () => {
   $('t-btn').disabled = false;
 };
 $('c-enviar').onclick = async () => {
-  const canal = $('c-canal').value, body = { canal, foto: $('c-foto').value, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {} };
+  const canal = $('c-canal').value, body = { canal, cupom: $('c-cupom').checked, foto: $('c-foto').value, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {} };
   LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
   if (!confirm(`Enviar "${body.titulo}" por ${canal === 'sms' ? 'SMS' : 'e-mail'} agora? ${$('c-conta').textContent}.`)) return;
   $('c-enviar').disabled = true; $('c-res').textContent = 'Enviando…';

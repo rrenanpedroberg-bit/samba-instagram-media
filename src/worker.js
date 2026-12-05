@@ -152,9 +152,25 @@ async function planilha(env) {
 async function cupons(env, path, body) {
   if (env.MOCK_CUPONS === '1') return mockCupons(env, path, body);
   if (!env.GARCOM_PIN) return { st: 503, d: { erro: 'sem_pin' } };
-  const r = await fetch(CUPONS + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Origin': SITE }, body: JSON.stringify({ pin: env.GARCOM_PIN, ...body }) });
+  const ir = env.CUPONS ? (u, o) => env.CUPONS.fetch(u, o) : fetch;
+  const r = await ir(CUPONS + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Origin': SITE }, body: JSON.stringify({ pin: env.GARCOM_PIN, ...body }) });
   let d = {}; try { d = await r.json(); } catch (e) {}
   return { st: r.status, d };
+}
+// Busca direto no banco (mesmas regras de status do sistema de cupons)
+async function cupomDoBanco(env, c) {
+  const agora = Date.now();
+  const status = c.redeemed_at ? 'used' : agora < new Date(c.valid_from || c.created_at) ? 'not_yet' : agora > new Date(c.expires_at) ? 'expired' : 'valid';
+  const ref = c.ref_by ? await env.DB.prepare('SELECT name FROM signups WHERE code = ?1').bind(c.ref_by).first() : null;
+  const rw = (await env.DB.prepare('SELECT id, label, expires_at FROM rewards WHERE phone = ?1 AND used_at IS NULL AND expires_at > ?2').bind(c.phone, new Date().toISOString()).all()).results;
+  return { status, code: c.code, name: c.name, phone_end: String(c.phone || '').slice(-4), valid_from: c.valid_from || c.created_at, expires_at: c.expires_at, redeemed_at: c.redeemed_at, ref_name: ref && ref.name, rewards: rw };
+}
+async function buscarNoBanco(env, q) {
+  const qd = q.replace(/\D/g, ''), ql = '%' + q.toLowerCase() + '%';
+  const { results } = qd.length >= 4
+    ? await env.DB.prepare("SELECT * FROM signups WHERE replace(replace(replace(phone,'+',''),'-',''),' ','') LIKE ?1 ORDER BY id DESC LIMIT 12").bind('%' + qd).all()
+    : await env.DB.prepare('SELECT * FROM signups WHERE lower(name) LIKE ?1 OR lower(email) LIKE ?1 ORDER BY id DESC LIMIT 12').bind(ql).all();
+  return Promise.all(results.map(c => cupomDoBanco(env, c)));
 }
 async function registrarVisita(env, phone, kind, ref, role) {
   if (!phone) return false;
@@ -180,13 +196,10 @@ async function garcom(req, env, p, role) {
     const ehCodigo = /^samba-?/i.test(q) || (/^[A-Za-z0-9]{4}$/.test(q) && /\d/.test(q) && /[A-Za-z]/.test(q));
     if (ehCodigo) {
       const code = 'SAMBA-' + curto(q.replace(/^samba-?/i, '')).toUpperCase();
-      const { st, d } = await cupons(env, '/check', { code });
-      if (st >= 400 && st !== 404) return json({ erro: 'cupons', st }, 502);
-      return json({ rows: d && d.status && d.status !== 'not_found' ? await anexarVisitas(env, [d]) : [] });
+      const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(code).first();
+      return json({ rows: c ? await anexarVisitas(env, [await cupomDoBanco(env, c)]) : [] });
     }
-    const { st, d } = await cupons(env, '/find', { q });
-    if (st >= 400) return json({ erro: 'cupons', st }, 502);
-    return json({ rows: await anexarVisitas(env, (d.rows || []).slice(0, 12)) });
+    return json({ rows: await anexarVisitas(env, await buscarNoBanco(env, q)) });
   }
   if (p === '/api/g/baixa') {
     const code = String(b.code || '');
@@ -303,8 +316,8 @@ ${paragrafos}${cupom}
 </table></td></tr></table></body></html>`;
 }
 // meta do e-mail na fila: "[pt|foto|SAMBA-XXXX|validade] assunto"
-const metaEmail = (l, foto, c) => {
-  const ativo = c && c.code && !c.redeemed_at && new Date(c.expires_at) > Date.now();
+const metaEmail = (l, foto, c, mostrarCupom) => {
+  const ativo = mostrarCupom && c && c.code && !c.redeemed_at && new Date(c.expires_at) > Date.now();
   return `[${l}|${FOTOS.includes(foto) ? foto : ''}|${ativo ? c.code : ''}|${ativo ? c.expires_at : ''}] `;
 };
 const lerMeta = sub => {
@@ -424,7 +437,7 @@ async function campanha(req, env, p) {
     const pega = o => ((o || {})[l] || '').trim() || ((o || {}).en || '').trim() || ((o || {}).pt || '').trim();
     const c = { name: 'Valentina', code: 'SAMBA-K7QX', expires_at: new Date(Date.now() + 9 * 864e5).toISOString() };
     const html = emailHtml(env, { corpo: preencher(pega(b.txt), c), titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub: '#', foto: b.foto,
-      code: b.grupo === 'ativo' ? c.code : '', ate: c.expires_at });
+      code: b.cupom ? c.code : '', ate: c.expires_at });
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   if (p === '/api/campanha/teste') {
@@ -447,7 +460,7 @@ async function campanha(req, env, p) {
       const unsub = await linkSair(env, para);
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub, foto: b.foto,
-          code: c.code && c.code !== 'SAMBA-TEST' && !c.redeemed_at && new Date(c.expires_at) > Date.now() ? c.code : '', ate: c.expires_at }), text: limparParaEmail(corpo) }) });
+          code: b.cupom && c.code && c.code !== 'SAMBA-TEST' && !c.redeemed_at && new Date(c.expires_at) > Date.now() ? c.code : '', ate: c.expires_at }), text: limparParaEmail(corpo) }) });
       let j = {}; try { j = await r.json(); } catch (e) {}
       return json(r.ok ? { ok: true } : { erro: 'resend', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
     }
@@ -472,7 +485,7 @@ async function campanha(req, env, p) {
       const l = lingua(c);
       return canal === 'sms'
         ? { campaign_id: id, channel: 'sms', phone: c.phone, to: c.phone.startsWith('+') ? c.phone : '+1' + c.phone.replace(/\D/g, ''), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.phone}` }
-        : { campaign_id: id, channel: 'email', phone: c.phone, to: c.email, subject: metaEmail(l, b.foto, c) + preencher(pega(assunto, l) || titulo, c), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.email}` };
+        : { campaign_id: id, channel: 'email', phone: c.phone, to: c.email, subject: metaEmail(l, b.foto, c, !!b.cupom) + preencher(pega(assunto, l) || titulo, c), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.email}` };
     });
     const n = await enfileirar(env, itens);
     await env.DB.prepare('UPDATE campaigns SET total=?1 WHERE id=?2').bind(n, id).run();
