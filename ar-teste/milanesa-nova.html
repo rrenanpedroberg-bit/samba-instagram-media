@@ -1,0 +1,50 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Teste Picanha 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday test page for the owner
+   IDEA the Samba table: the dish sitting on wood, ready to spin
+   PICTURE the live 3D picanha, full width
+   COLOUR warm wood ground, cream text field, gold accent from the Samba logo
+   TYPE Playfair Display + Figtree (same as the menu site)
+   LAYOUT title on top, viewer below, two big test buttons, short checklist */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe4,#1b1410);--ink:light-dark(#22170f,#f3e9dc);--card:light-dark(#fffaf2,#2a1f18);--gold:#c99a2e;--wood:light-dark(#e9dcc6,#2f231b);--mute:light-dark(#6b5a4a,#bfae9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1000px;margin:0 auto}
+h1{font:700 clamp(32px,6vw,48px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+model-viewer{width:100%;height:min(62svh,520px);background:var(--wood);border-radius:14px;--poster-color:transparent}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin:16px 0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 16px;border-radius:12px;background:var(--gold);color:#1b1208;font-weight:600;text-decoration:none;text-align:center}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--gold)}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:8px}
+.card h2{font:600 18px/1.3 Figtree,sans-serif;margin:0 0 8px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.small{font-size:14px;color:var(--mute)}
+</style></head><body>
+<div class="band">
+<h1>Milanesa 3D (foto nova)</h1>
+<p>Agora o prato tem altura de verdade: as picanhas, a chapa e a tábua têm volume. Arraste para girar e olhe de lado.</p>
+<model-viewer id="mv" src="milanesa_nova.glb" ios-src="milanesa_nova.usdz" alt="Milanesa em 3D" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" camera-orbit="30deg 55deg auto" shadow-intensity="1" exposure="1.05" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" touch-action="pan-y"></model-viewer>
+<div class="btns">
+<button class="btn" id="arbtn" type="button" style="border:0;font:inherit;font-weight:600;cursor:pointer;width:100%">Ver na sua mesa</button>
+</div>
+<p class="small" id="armsg" hidden>Este celular ou navegador não abriu a câmera. No iPhone use o Safari; no Android, o Chrome com o Google Play Services for AR.</p>
+<div class="card">
+<h2>O que testar</h2>
+<ul>
+<li>Olhar de lado: o prato não pode virar uma folha.</li>
+<li>Tamanho na mesa: tem que parecer o prato de verdade, uns 34 cm.</li>
+<li>Abrir num iPhone e num Android.</li>
+<li>Tempo de carregar: cada arquivo tem menos de 1 MB (antes eram 3,2 MB).</li>
+</ul>
+</div>
+</div>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script>
+{const mv=document.getElementById('mv'),btn=document.getElementById('arbtn'),msg=document.getElementById('armsg');
+btn.addEventListener('click',()=>{if(mv.canActivateAR){mv.activateAR()}else{msg.hidden=false}});}
+</script>
+</body></html>
