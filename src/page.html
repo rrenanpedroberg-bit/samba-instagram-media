@@ -151,6 +151,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .tpl{display:flex;gap:8px;flex-wrap:wrap}
 details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top:10px}
 .muted{color:var(--mute);font-size:13px}
+.testbox{border:1px dashed var(--line);border-radius:12px;padding:12px}
 /* mobile */
 @media (max-width:860px){
   #app{display:block}
@@ -272,8 +273,17 @@ details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top
             <label class="l">Mensagem — use {nome}, {codigo} e {link} para personalizar</label>
             <div class="langs" id="c-txt"></div>
           </div>
+          <div class="testbox">
+            <label class="l" for="t-para" id="t-lab">Enviar teste para mim (só você recebe)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input class="inp" id="t-para" placeholder="seu@email.com" style="flex:1;min-width:200px">
+              <select class="inp" id="t-lang" style="width:auto"><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option></select>
+              <button class="btn ghost" id="t-btn">Enviar teste</button>
+            </div>
+            <div class="muted" id="t-res" style="margin-top:6px"></div>
+          </div>
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-            <button class="btn" id="c-enviar" disabled>Enviar</button>
+            <button class="btn" id="c-enviar" disabled>Enviar para os clientes</button>
             <span class="muted" id="c-conta"></span>
           </div>
           <div class="muted" id="c-res"></div>
@@ -545,6 +555,9 @@ async function contarPublico() {
   contaT = setTimeout(async () => {
     const canal = $('c-canal').value;
     $('c-assunto-box').classList.toggle('hide', canal === 'sms');
+    const tk = 'painel_teste_' + canal; let tv = ''; try { tv = localStorage.getItem(tk) || ''; } catch (e) {}
+    $('t-para').placeholder = canal === 'sms' ? '(305) 555-0123' : 'seu@email.com'; $('t-para').value = tv;
+    $('t-para').inputMode = canal === 'sms' ? 'tel' : 'email';
     contarSms();
     try {
       const r = await fetch('/api/campanha/contar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ canal, grupo: $('c-grupo').value }) });
@@ -552,7 +565,7 @@ async function contarPublico() {
       const ok = j.canais && j.canais[canal];
       $('c-conta').textContent = `${j.total} ${j.total === 1 ? 'pessoa vai' : 'pessoas vão'} receber` + (canal === 'sms' ? ' (só quem aceitou SMS; limite de 3 por mês)' : ' (só quem tem e-mail)');
       $('c-enviar').disabled = !ok || !j.total;
-      $('c-enviar').textContent = ok ? 'Enviar' : canal === 'sms' ? 'SMS liga quando o Twilio aprovar' : 'Falta a chave do Resend';
+      $('c-enviar').textContent = ok ? 'Enviar para os clientes' : canal === 'sms' ? 'SMS liga quando o Twilio aprovar' : 'Falta a chave do Resend';
     } catch (e) {}
   }, 250);
 }
@@ -784,6 +797,19 @@ $('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { f
 $('tpls').onclick = e => { const b = e.target.closest('[data-o]'); if (b) usarOferta(OFERTAS[b.dataset.o]); };
 ['c-canal', 'c-grupo'].forEach(id => $(id).addEventListener('change', contarPublico));
 $('c-txt').addEventListener('input', contarSms);
+$('t-btn').onclick = async () => {
+  const canal = $('c-canal').value, para = $('t-para').value.trim();
+  if (!para) { $('t-res').textContent = canal === 'sms' ? 'Digite seu celular.' : 'Digite seu e-mail.'; return; }
+  try { localStorage.setItem('painel_teste_' + canal, para); } catch (e) {}
+  const body = { canal, para, lang: $('t-lang').value, titulo: $('c-titulo').value, txt: {}, assunto: {} };
+  LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });
+  $('t-btn').disabled = true; $('t-res').textContent = 'Enviando teste…';
+  const r = await fetch('/api/campanha/teste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  const E = { sem_resend: 'Falta a chave do Resend.', sem_twilio: 'SMS liga quando o Twilio aprovar.', email: 'E-mail inválido.', telefone: 'Celular inválido.', vazio: 'A mensagem está vazia.' };
+  $('t-res').textContent = r.ok ? `Teste enviado para ${para}. Confira ${canal === 'sms' ? 'o celular' : 'a caixa de entrada (e o spam)'}.` : (E[j.erro] || 'Não enviou: ' + (j.detalhe || j.erro || r.status));
+  $('t-btn').disabled = false;
+};
 $('c-enviar').onclick = async () => {
   const canal = $('c-canal').value, body = { canal, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {} };
   LINGS.forEach(([l]) => { body.txt[l] = $('c-txt-' + l).value; body.assunto[l] = $('c-assunto-' + l).value; });

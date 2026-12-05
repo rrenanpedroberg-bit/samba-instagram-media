@@ -381,6 +381,36 @@ async function campanha(req, env, p) {
   let b = {}; try { b = await req.json(); } catch (e) {}
   const canal = b.canal === 'sms' ? 'sms' : 'email';
   if (p === '/api/campanha/contar') return json({ total: (await publico(env, b.grupo, canal)).length, canais: canais(env) });
+  if (p === '/api/campanha/teste') {
+    if (!canais(env)[canal]) return json({ erro: canal === 'sms' ? 'sem_twilio' : 'sem_resend' }, 400);
+    const l = ['en', 'pt', 'es'].includes(b.lang) ? b.lang : 'pt';
+    const para = String(b.para || '').trim();
+    const pega = o => ((o || {})[l] || '').trim() || ((o || {}).en || '').trim() || ((o || {}).pt || '').trim();
+    let c = null;
+    if (canal === 'email') {
+      if (!/^\S+@\S+\.\S+$/.test(para)) return json({ erro: 'email' }, 400);
+      c = await env.DB.prepare('SELECT * FROM signups WHERE lower(email) = lower(?1) ORDER BY id DESC LIMIT 1').bind(para).first();
+    } else {
+      const d = para.replace(/\D/g, ''); if (d.length < 10) return json({ erro: 'telefone' }, 400);
+      c = await env.DB.prepare("SELECT * FROM signups WHERE replace(replace(phone,'+',''),'-','') LIKE ?1 ORDER BY id DESC LIMIT 1").bind('%' + d.slice(-10)).first();
+    }
+    c = c || { name: 'Renan', code: 'SAMBA-TEST' };
+    const corpo = preencher(pega(b.txt), c);
+    if (!corpo) return json({ erro: 'vazio' }, 400);
+    if (canal === 'email') {
+      const unsub = await linkSair(env, para);
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, corpo, para, l, unsub), text: corpo }) });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      return json(r.ok ? { ok: true } : { erro: 'resend', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
+    }
+    const to = '+' + (para.replace(/\D/g, '').length === 10 ? '1' : '') + para.replace(/\D/g, '');
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_SID}/Messages.json`, {
+      method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.TWILIO_SID + ':' + env.TWILIO_TOKEN), 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ To: to, MessagingServiceSid: TWILIO_MSID, Body: corpo }) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return json(r.ok ? { ok: true } : { erro: 'twilio', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
+  }
   if (p === '/api/campanha/enviar') {
     if (!canais(env)[canal]) return json({ erro: canal === 'sms' ? 'sem_twilio' : 'sem_resend' }, 400);
     const txt = b.txt || {}, assunto = b.assunto || {};
