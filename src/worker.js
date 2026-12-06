@@ -11,7 +11,6 @@ const SITE = 'https://sambabrazilmiami.com';
 const CUPONS = 'https://samba-cupons.rrenanpedroberg.workers.dev';
 const TWILIO_MSID = 'MG65a33207191446c302901acf7f8736f2';
 const EMAIL_FROM = 'Samba Brazil <hello@sambabrazilmiami.com>';
-const SMS_MES = 3;          // máximo de SMS por pessoa por mês
 const LOTE = 40;            // envios por rodada (limite de subrequests do Cloudflare)
 const tentativas = new Map();
 
@@ -53,8 +52,92 @@ async function prepararBanco(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_outbox_status ON outbox(status)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_outbox_phone_month ON outbox(phone, month)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS optouts (addr TEXT PRIMARY KEY, channel TEXT, at TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS inbox (id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT UNIQUE, at TEXT NOT NULL, de TEXT NOT NULL, body TEXT, media TEXT, kind TEXT, lido INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_inbox_de ON inbox(de)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ofertas (code TEXT PRIMARY KEY, campaign_id INTEGER, phone TEXT, nome TEXT, label TEXT NOT NULL, inicio TEXT NOT NULL, fim TEXT NOT NULL, used_at TEXT, used_by TEXT, created_at TEXT, lang TEXT)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_ofertas_phone ON ofertas(phone)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS imagens (id TEXT PRIMARY KEY, nome TEXT, mime TEXT NOT NULL, data TEXT NOT NULL, bytes INTEGER, created_at TEXT)'),
   ]);
+  // colunas novas (v3): uma por vez, ignora se já existe
+  for (const sql of ['ALTER TABLE outbox ADD COLUMN media TEXT', 'ALTER TABLE outbox ADD COLUMN sid TEXT', 'ALTER TABLE outbox ADD COLUMN dlv TEXT',
+    'ALTER TABLE outbox ADD COLUMN send_after TEXT', 'ALTER TABLE outbox ADD COLUMN segs INTEGER',
+    'ALTER TABLE campaigns ADD COLUMN media TEXT', 'ALTER TABLE campaigns ADD COLUMN send_after TEXT',
+    'ALTER TABLE campaigns ADD COLUMN oferta_label TEXT', 'ALTER TABLE campaigns ADD COLUMN oferta_inicio TEXT', 'ALTER TABLE campaigns ADD COLUMN oferta_fim TEXT']) {
+    try { await env.DB.prepare(sql).run(); } catch (e) {}
+  }
+  try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_outbox_sid ON outbox(sid)').run(); } catch (e) {}
   pronto = true;
+}
+
+// ---------------- SMS: partes, acentos, imagem ----------------
+// Alfabeto GSM-7 (o "normal" do SMS). Qualquer caractere fora dele faz a mensagem inteira virar Unicode (67 letras por parte).
+const GSM = new Set('@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà'.split(''));
+const GSM_EXT = new Set('^{}\\[~]|€'.split(''));
+function partesSms(t) {
+  const s = [...String(t || '')];
+  const gsm = s.every(c => GSM.has(c) || GSM_EXT.has(c));
+  const len = gsm ? s.reduce((a, c) => a + (GSM_EXT.has(c) ? 2 : 1), 0) : s.length;
+  const partes = !len ? 0 : gsm ? (len <= 160 ? 1 : Math.ceil(len / 153)) : (len <= 70 ? 1 : Math.ceil(len / 67));
+  return { gsm, len, partes };
+}
+// Tira só o que não é GSM: "ã" vira "a", aspas curvas viram retas. Emoji continua (aí não adianta).
+function semAcento(t) {
+  return [...String(t || '')].map(c => {
+    if (GSM.has(c) || GSM_EXT.has(c)) return c;
+    const troca = { '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', '•': '-', ' ': ' ', 'ç': 'c', 'º': 'o', 'ª': 'a' }[c];
+    if (troca) return troca;
+    const d = c.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return d && [...d].every(x => GSM.has(x)) ? d : c;
+  }).join('');
+}
+const REGRAS_PADRAO = { sms_mes: 3, sem_acento: true };
+async function lerRegras(env) {
+  const r = await env.DB.prepare("SELECT value FROM settings WHERE key='regras'").first();
+  let s = {}; try { s = r ? JSON.parse(r.value) : {}; } catch (e) {}
+  return { ...REGRAS_PADRAO, ...s };
+}
+async function salvarRegras(env, b) {
+  const a = await lerRegras(env);
+  if (b.sms_mes != null) a.sms_mes = Math.max(1, Math.min(10, Math.round(Number(b.sms_mes) || 3)));
+  if (typeof b.sem_acento === 'boolean') a.sem_acento = b.sem_acento;
+  await env.DB.prepare("INSERT INTO settings (key, value, updated_at) VALUES ('regras', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value=?1, updated_at=?2")
+    .bind(JSON.stringify(a), new Date().toISOString()).run();
+  return a;
+}
+// Texto final do SMS: com imagem (MMS) vai como está; sem imagem, tira acento se a regra mandar
+const textoSms = (t, media, regras) => (!media && regras.sem_acento) ? semAcento(t) : String(t || '');
+// Foto: nome de uma foto pronta do site, ou id de uma imagem enviada pelo painel
+const fotoValida = f => FOTOS.includes(f) || /^i[a-z0-9]{6,20}$/.test(String(f || ''));
+const fotoUrl = f => FOTOS.includes(f) ? `${SITE}/img/email/${f}.jpg` : /^i[a-z0-9]{6,20}$/.test(String(f || '')) ? `${SELF}/pub/img/${f}.jpg` : '';
+async function twilio(env, { to, body, media }) {
+  const p = new URLSearchParams({ To: to, MessagingServiceSid: TWILIO_MSID, Body: body, StatusCallback: `${SELF}/twilio/status` });
+  if (media) p.append('MediaUrl', fotoUrl(media));
+  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_SID}/Messages.json`, {
+    method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.TWILIO_SID + ':' + env.TWILIO_TOKEN), 'Content-Type': 'application/x-www-form-urlencoded' }, body: p });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  return { ok: r.ok, st: r.status, sid: j.sid, code: j.code, message: j.message };
+}
+// Assinatura da Twilio nos webhooks (HMAC-SHA1 da URL + parâmetros em ordem, chave = Auth Token)
+async function twilioValido(req, env, params) {
+  const sig = req.headers.get('X-Twilio-Signature') || '';
+  if (!env.TWILIO_TOKEN || !sig) return false;
+  const base = req.url + Object.keys(params).sort().map(k => k + params[k]).join('');
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.TWILIO_TOKEN), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const s = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(base)));
+  return igual(sig, btoa(String.fromCharCode(...s)));
+}
+const telE164 = p => { const d = String(p || '').replace(/\D/g, ''); return String(p || '').trim().startsWith('+') ? '+' + d : (d.length === 10 ? '+1' + d : '+' + d); };
+let saldoCache = null;
+async function saldoTwilio(env) {
+  if (!canais(env).sms) return null;
+  if (saldoCache && saldoCache.ate > Date.now()) return saldoCache.v;
+  try {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_SID}/Balance.json`, { headers: { 'Authorization': 'Basic ' + btoa(env.TWILIO_SID + ':' + env.TWILIO_TOKEN) } });
+    const j = await r.json();
+    const v = r.ok ? { saldo: Number(j.balance), moeda: j.currency } : null;
+    saldoCache = { v, ate: Date.now() + 5 * 60 * 1000 };
+    return v;
+  } catch (e) { return null; }
 }
 
 // ---------------- sessão ----------------
@@ -116,6 +199,7 @@ async function salvarAuto(env, novo) {
   for (const k of Object.keys(AUTO_PADRAO)) {
     const n = novo[k]; if (!n) continue;
     if (typeof n.on === 'boolean') atual[k].on = n.on;
+    if (typeof n.midia === 'string') atual[k].midia = fotoValida(n.midia) ? n.midia : '';
     if (n.dias != null) atual[k].dias = Math.max(1, Math.min(90, Math.round(Number(n.dias) || atual[k].dias || 1)));
     if (n.txt) for (const l of ['en', 'pt', 'es']) if (typeof n.txt[l] === 'string') atual[k].txt[l] = n.txt[l].slice(0, 480);
   }
@@ -127,16 +211,26 @@ const canais = env => ({ email: !!env.RESEND_API_KEY, sms: !!(env.TWILIO_SID && 
 
 // ---------------- dados do painel ----------------
 async function dados(env) {
-  const [s, r, m, v, c, o] = await env.DB.batch([
+  const [s, r, m, v, c, o, ib, im, cd, oo, of, ol] = await env.DB.batch([
     env.DB.prepare('SELECT id, created_at, name, phone, email, bday, consent, table_no, lang, code, expires_at, redeemed_at, redeemed_by, ref_by, valid_from FROM signups ORDER BY id DESC'),
     env.DB.prepare('SELECT id, phone, type, label, created_at, expires_at, used_at, source FROM rewards ORDER BY id DESC'),
     env.DB.prepare('SELECT id, created_at, to_email, kind, ok, status FROM mail_log ORDER BY id DESC LIMIT 500'),
     env.DB.prepare('SELECT phone, at, kind FROM visits ORDER BY id DESC LIMIT 5000'),
     env.DB.prepare('SELECT * FROM campaigns ORDER BY id DESC LIMIT 50'),
-    env.DB.prepare("SELECT channel, auto, status, phone, to_addr, sent_at, created_at FROM outbox WHERE created_at > ?1 ORDER BY id DESC LIMIT 2000").bind(new Date(Date.now() - 62 * 864e5).toISOString()),
+    env.DB.prepare("SELECT id, campaign_id, channel, auto, status, phone, to_addr, sent_at, created_at, dlv, media, segs, err, send_after, CASE WHEN channel='sms' THEN body END AS body FROM outbox WHERE created_at > ?1 ORDER BY id DESC LIMIT 3000").bind(new Date(Date.now() - 62 * 864e5).toISOString()),
+    env.DB.prepare('SELECT id, at, de, body, media, kind, lido FROM inbox ORDER BY id DESC LIMIT 500'),
+    env.DB.prepare('SELECT id, nome, bytes, created_at FROM imagens ORDER BY created_at DESC LIMIT 60'),
+    env.DB.prepare("SELECT campaign_id, SUM(dlv='delivered') AS entregues, SUM(dlv IN ('undelivered','failed')) AS nao_entregues FROM outbox WHERE campaign_id IS NOT NULL GROUP BY campaign_id"),
+    env.DB.prepare("SELECT addr, channel, at FROM optouts ORDER BY at DESC"),
+    env.DB.prepare("SELECT campaign_id, COUNT(*) AS total, SUM(used_at IS NOT NULL) AS usadas FROM ofertas WHERE campaign_id IS NOT NULL GROUP BY campaign_id"),
+    env.DB.prepare("SELECT code, campaign_id, phone, nome, label, inicio, fim, used_at FROM ofertas WHERE used_at IS NOT NULL OR fim > ?1 ORDER BY created_at DESC LIMIT 1000").bind(new Date(Date.now() - 62 * 864e5).toISOString()),
   ]);
+  const ent = {}; cd.results.forEach(x => ent[x.campaign_id] = x);
+  const ofc = {}; of.results.forEach(x => ofc[x.campaign_id] = x);
+  c.results.forEach(x => { x.entregues = (ent[x.id] || {}).entregues || 0; x.nao_entregues = (ent[x.id] || {}).nao_entregues || 0; x.vieram = (ofc[x.id] || {}).usadas || 0; });
   return { agora: new Date().toISOString(), clientes: s.results, premios: r.results, emails: m.results, visitas: v.results,
-    campanhas: c.results, envios: o.results, auto: await lerAuto(env), canais: canais(env) };
+    campanhas: c.results, envios: o.results, auto: await lerAuto(env), canais: canais(env), regras: await lerRegras(env),
+    inbox: ib.results, imagens: im.results, optouts: oo.results, ofertas: ol.results, saldo: await saldoTwilio(env) };
 }
 function csvCampo(v) { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 async function planilha(env) {
@@ -163,7 +257,9 @@ async function cupomDoBanco(env, c) {
   const status = c.redeemed_at ? 'used' : agora < new Date(c.valid_from || c.created_at) ? 'not_yet' : agora > new Date(c.expires_at) ? 'expired' : 'valid';
   const ref = c.ref_by ? await env.DB.prepare('SELECT name FROM signups WHERE code = ?1').bind(c.ref_by).first() : null;
   const rw = (await env.DB.prepare('SELECT id, label, expires_at FROM rewards WHERE phone = ?1 AND used_at IS NULL AND expires_at > ?2').bind(c.phone, new Date().toISOString()).all()).results;
-  return { status, code: c.code, name: c.name, phone_end: String(c.phone || '').slice(-4), valid_from: c.valid_from || c.created_at, expires_at: c.expires_at, redeemed_at: c.redeemed_at, ref_name: ref && ref.name, rewards: rw };
+  const of = (await env.DB.prepare('SELECT * FROM ofertas WHERE phone = ?1 AND used_at IS NULL AND fim > ?2 ORDER BY inicio').bind(c.phone, new Date().toISOString()).all()).results
+    .map(o => ({ code: o.code, label: o.label, inicio: o.inicio, fim: o.fim, status: statusOferta(o) }));
+  return { status, code: c.code, name: c.name, phone_end: String(c.phone || '').slice(-4), valid_from: c.valid_from || c.created_at, expires_at: c.expires_at, redeemed_at: c.redeemed_at, ref_name: ref && ref.name, rewards: rw, ofertas: of };
 }
 async function buscarNoBanco(env, q) {
   const qd = q.replace(/\D/g, ''), ql = '%' + q.toLowerCase() + '%';
@@ -193,6 +289,11 @@ async function garcom(req, env, p, role) {
   if (p === '/api/g/buscar') {
     const q = String(b.q || '').trim();
     if (!q) return json({ rows: [] });
+    const mo = q.match(/\/o\/\?([A-Za-z0-9]{5})/) || q.match(/^([A-Za-z0-9]{5})$/);
+    if (mo) {
+      const o = await env.DB.prepare('SELECT * FROM ofertas WHERE code = ?1').bind(mo[1].toUpperCase()).first();
+      if (o) return json({ rows: [await ofertaDoBanco(env, o)] });
+    }
     const ehCodigo = /^samba-?/i.test(q) || (/^[A-Za-z0-9]{4}$/.test(q) && /\d/.test(q) && /[A-Za-z]/.test(q));
     if (ehCodigo) {
       const code = 'SAMBA-' + curto(q.replace(/^samba-?/i, '')).toUpperCase();
@@ -219,6 +320,14 @@ async function garcom(req, env, p, role) {
       if (r) await registrarVisita(env, r.phone, 'premio', String(b.id), role);
     }
     return json(d);
+  }
+  if (p === '/api/g/oferta') {
+    const code = String(b.code || '').toUpperCase(), agora = new Date().toISOString();
+    const r = await env.DB.prepare('UPDATE ofertas SET used_at=?1, used_by=?2 WHERE code=?3 AND used_at IS NULL AND inicio<=?1 AND fim>=?1').bind(agora, role, code).run();
+    const o = await env.DB.prepare('SELECT * FROM ofertas WHERE code = ?1').bind(code).first();
+    if (!o) return json({ ok: false, status: 'not_found' }, 404);
+    if (r.meta.changes) { await registrarVisita(env, o.phone, 'oferta', code, role); return json({ ok: true, label: o.label, nome: o.nome }); }
+    return json({ ok: false, status: statusOferta(o), label: o.label, nome: o.nome });
   }
   if (p === '/api/g/visita') {
     const s = await env.DB.prepare('SELECT phone, name FROM signups WHERE code = ?1').bind(String(b.code || '')).first();
@@ -258,7 +367,8 @@ async function mockCupons(env, path, body) {
 // ---------------- mensagens ----------------
 function preencher(txt, c, extra = {}) {
   return String(txt).replace(/\{nome\}/g, primeiroNome(c.name)).replace(/\{codigo\}/g, c.code || '')
-    .replace(/\{link\}/g, linkCupom(c.code)).replace(/\{dias\}/g, extra.dias != null ? extra.dias : '');
+    .replace(/\{link\}/g, linkCupom(c.code)).replace(/\{dias\}/g, extra.dias != null ? extra.dias : '')
+    .replace(/\s?\{oferta\}/g, extra.oferta ? ' ' + linkOferta(extra.oferta) : '');
 }
 const lingua = c => ['en', 'pt', 'es'].includes(c.lang) ? c.lang : 'en';
 async function enfileirar(env, itens) {
@@ -267,26 +377,26 @@ async function enfileirar(env, itens) {
   let n = 0;
   for (let i = 0; i < itens.length; i += 50) {
     const res = await env.DB.batch(itens.slice(i, i + 50).map(x => env.DB.prepare(
-      'INSERT OR IGNORE INTO outbox (created_at, campaign_id, auto, channel, phone, to_addr, subject, body, status, month, dedupe) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,\'pending\',?9,?10)')
-      .bind(agora, x.campaign_id || null, x.auto || null, x.channel, x.phone || null, x.to, x.subject || null, x.body, mes, x.dedupe || null)));
+      'INSERT OR IGNORE INTO outbox (created_at, campaign_id, auto, channel, phone, to_addr, subject, body, status, month, dedupe, media, send_after) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,\'pending\',?9,?10,?11,?12)')
+      .bind(agora, x.campaign_id || null, x.auto || null, x.channel, x.phone || null, x.to, x.subject || null, x.body, mes, x.dedupe || null, x.media || null, x.send_after || null)));
     n += res.reduce((a, r) => a + (r.meta.changes || 0), 0);
   }
   return n;
 }
 const FOTOS = ['picanha', 'feijoada', 'pudim', 'moqueca', 'hero-mesa', 'parmegiana', 'paodequeijo'];
 const EM = {
-  en: { menu: 'See the menu', dir: 'Directions', sair: 'Unsubscribe', cup: 'Your free appetizer', ate: 'valid until', abrir: 'Open my coupon (QR)', hor: 'Open daily 12pm–10pm', loc: 'en-US' },
-  pt: { menu: 'Ver o cardápio', dir: 'Como chegar', sair: 'Cancelar inscrição', cup: 'Sua entrada grátis', ate: 'vale até', abrir: 'Abrir meu cupom (QR)', hor: 'Todos os dias, 12h às 22h', loc: 'pt-BR' },
-  es: { menu: 'Ver el menú', dir: 'Cómo llegar', sair: 'Darse de baja', cup: 'Tu entrada gratis', ate: 'válida hasta', abrir: 'Abrir mi cupón (QR)', hor: 'Todos los días, 12pm a 10pm', loc: 'es-US' },
+  en: { menu: 'See the menu', dir: 'Directions', sair: 'Unsubscribe', cup: 'Your free appetizer', ate: 'valid until', abrir: 'Open my coupon (QR)', qr: 'Show my QR to the server', hor: 'Open daily 12pm–10pm', loc: 'en-US' },
+  pt: { menu: 'Ver o cardápio', dir: 'Como chegar', sair: 'Cancelar inscrição', cup: 'Sua entrada grátis', ate: 'vale até', abrir: 'Abrir meu cupom (QR)', qr: 'Mostrar meu QR ao garçom', hor: 'Todos os dias, 12h às 22h', loc: 'pt-BR' },
+  es: { menu: 'Ver el menú', dir: 'Cómo llegar', sair: 'Darse de baja', cup: 'Tu entrada gratis', ate: 'válida hasta', abrir: 'Abrir mi cupón (QR)', qr: 'Mostrar mi QR al mesero', hor: 'Todos los días, 12pm a 10pm', loc: 'es-US' },
 };
 // Texto do e-mail = mesmo texto do SMS, sem o "Samba Brazil:" do começo e sem a linha do STOP
 const limparParaEmail = t => String(t || '').replace(/^\s*Samba Brazil:\s*/i, '')
   .replace(/\s*(Reply STOP to opt out|Responda STOP para sair|Responde STOP para salir)[^\n]*$/i, '').trim();
 function emailHtml(env, o) {
   const t = EM[o.lang] || EM.en;
-  const corpo = limparParaEmail(o.corpo);
+  const corpo = limparParaEmail(o.corpo).replace(o.oferta && o.oferta.code ? linkOferta(o.oferta.code) : '\u0000', '').replace(/[ \t]+\n/g, '\n').trim();
   const paragrafos = esc(corpo).split(/\n{2,}/).map(p => `<p style="margin:0 0 16px;font-size:17px;line-height:1.6;color:#2b2620">${p.replace(/\n/g, '<br>')}</p>`).join('');
-  const foto = FOTOS.includes(o.foto) ? `<tr><td><img src="${SITE}/img/email/${o.foto}.jpg" width="560" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : '';
+  const foto = fotoValida(o.foto) ? `<tr><td><img src="${fotoUrl(o.foto)}" width="560" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : '';
   let cupom = '';
   if (o.code && o.ate) {
     const d = new Date(o.ate).toLocaleDateString(t.loc, { month: 'long', day: 'numeric', timeZone: TZ });
@@ -295,6 +405,13 @@ function emailHtml(env, o) {
       <div style="font:700 26px Helvetica,Arial,sans-serif;color:#1a1307;letter-spacing:2px;margin:6px 0">${esc(o.code)}</div>
       <div style="font-size:14px;color:#6b6257">${esc(t.ate)} ${esc(d)}</div>
       <a href="${linkCupom(o.code)}" style="display:inline-block;margin-top:12px;background:#121212;color:#f0c873;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:bold;font-size:15px">${esc(t.abrir)}</a></td></tr></table>`;
+  }
+  if (o.oferta && o.oferta.code) {
+    const f = d => new Date(d).toLocaleString(t.loc, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
+    cupom += `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 18px"><tr><td style="border:2px dashed #d4a24c;border-radius:14px;padding:16px;text-align:center;background:#fffaf0">
+      <div style="font:700 22px Georgia,serif;color:#1a1307;margin:2px 0 6px">${esc(o.oferta.label)}</div>
+      <div style="font-size:14px;color:#6b6257">${esc(t.ate)} ${esc(f(o.oferta.fim))}</div>
+      <a href="${linkOferta(o.oferta.code)}" style="display:inline-block;margin-top:12px;background:#121212;color:#f0c873;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:bold;font-size:15px">${esc(t.qr)}</a></td></tr></table>`;
   }
   const btn = (href, txt, dark) => `<a href="${href}" style="display:inline-block;margin:0 6px 8px 0;background:${dark ? '#ffffff' : '#d4a24c'};color:#1a1307;border:${dark ? '1px solid #d9cfbf' : '0'};text-decoration:none;padding:13px 20px;border-radius:10px;font-weight:bold;font-size:15px">${txt}</a>`;
   const mapa = 'https://www.google.com/maps/search/?api=1&query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach';
@@ -316,13 +433,13 @@ ${paragrafos}${cupom}
 </table></td></tr></table></body></html>`;
 }
 // meta do e-mail na fila: "[pt|foto|SAMBA-XXXX|validade] assunto"
-const metaEmail = (l, foto, c, mostrarCupom) => {
+const metaEmail = (l, foto, c, mostrarCupom, oferta) => {
   const ativo = mostrarCupom && c && c.code && !c.redeemed_at && new Date(c.expires_at) > Date.now();
-  return `[${l}|${FOTOS.includes(foto) ? foto : ''}|${ativo ? c.code : ''}|${ativo ? c.expires_at : ''}] `;
+  return `[${l}|${fotoValida(foto) ? foto : ''}|${ativo ? c.code : ''}|${ativo ? c.expires_at : ''}|${oferta || ''}] `;
 };
 const lerMeta = sub => {
-  const m = String(sub || '').match(/^\[(en|pt|es)\|([^|]*)\|([^|]*)\|([^\]]*)\]\s*/) || String(sub || '').match(/^\[(en|pt|es)\]\s*/);
-  return m ? { lang: m[1], foto: m[2] || '', code: m[3] || '', ate: m[4] || '', assunto: String(sub).slice(m[0].length) } : { lang: 'en', foto: '', code: '', ate: '', assunto: sub };
+  const m = String(sub || '').match(/^\[(en|pt|es)\|([^|]*)\|([^|]*)\|([^|\]]*)(?:\|([^\]]*))?\]\s*/) || String(sub || '').match(/^\[(en|pt|es)\]\s*/);
+  return m ? { lang: m[1], foto: m[2] || '', code: m[3] || '', ate: m[4] || '', oferta: m[5] || '', assunto: String(sub).slice(m[0].length) } : { lang: 'en', foto: '', code: '', ate: '', oferta: '', assunto: sub };
 };
 async function linkSair(env, addr) {
   const t = (await hmac(env.PAINEL_SENHA || 'x', 'sair:' + addr)).slice(0, 24);
@@ -333,31 +450,34 @@ let SELF = 'https://samba-painel.rrenanpedroberg.workers.dev';
 async function enviarLote(env) {
   const can = canais(env);
   const hora = horaNY(), smsHorario = hora >= 8 && hora < 21;
-  const { results } = await env.DB.prepare("SELECT * FROM outbox WHERE status='pending' ORDER BY id LIMIT ?1").bind(LOTE * 3).all();
+  const { results } = await env.DB.prepare("SELECT * FROM outbox WHERE status='pending' AND (send_after IS NULL OR send_after <= ?2) ORDER BY id LIMIT ?1").bind(LOTE * 3, new Date().toISOString()).all();
   if (!results.length) return { enviados: 0 };
   const optouts = new Set((await env.DB.prepare('SELECT addr FROM optouts').all()).results.map(r => r.addr));
+  const regras = await lerRegras(env);
   const mes = mesNY();
   const usados = {};
-  for (const r of (await env.DB.prepare("SELECT phone, COUNT(*) AS n FROM outbox WHERE channel='sms' AND status='sent' AND month=?1 GROUP BY phone").bind(mes).all()).results) usados[r.phone] = r.n;
+  for (const r of (await env.DB.prepare("SELECT phone, COUNT(*) AS n FROM outbox WHERE channel='sms' AND status='sent' AND month=?1 AND (auto IS NULL OR auto != 'resposta') GROUP BY phone").bind(mes).all()).results) usados[r.phone] = r.n;
   let chamadas = 0, enviados = 0;
-  const marcar = (id, status, err) => env.DB.prepare('UPDATE outbox SET status=?1, sent_at=?2, err=?3 WHERE id=?4').bind(status, new Date().toISOString(), err || null, id).run();
+  const marcar = (id, status, err) => env.DB.prepare('UPDATE outbox SET status=?1, sent_at=?2, err=?3, month=?5 WHERE id=?4').bind(status, new Date().toISOString(), err || null, id, mes).run();
   const emails = [];
   for (const m of results) {
     if (chamadas >= LOTE) break;
     if (optouts.has(m.to_addr)) { await marcar(m.id, 'skipped', 'optout'); continue; }
     if (m.channel === 'sms') {
       if (!can.sms || !smsHorario) continue; // espera Twilio / horário
-      if ((usados[m.phone] || 0) >= SMS_MES) { await marcar(m.id, 'skipped', 'limite_mes'); continue; }
+      if ((usados[m.phone] || 0) >= regras.sms_mes) { await marcar(m.id, 'skipped', 'limite_mes'); continue; }
       chamadas++;
-      const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_SID}/Messages.json`, {
-        method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.TWILIO_SID + ':' + env.TWILIO_TOKEN), 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ To: m.to_addr, MessagingServiceSid: TWILIO_MSID, Body: m.body }) });
-      let j = {}; try { j = await r.json(); } catch (e) {}
-      if (r.ok) { usados[m.phone] = (usados[m.phone] || 0) + 1; enviados++; await marcar(m.id, 'sent'); }
-      else if (r.status === 401 || j.code === 20003) { break; } // credencial errada: deixa na fila
+      const body = textoSms(m.body, m.media, regras);
+      const r = await twilio(env, { to: m.to_addr, body, media: m.media });
+      if (r.ok) {
+        usados[m.phone] = (usados[m.phone] || 0) + 1; enviados++;
+        await env.DB.prepare("UPDATE outbox SET status='sent', sent_at=?1, sid=?2, segs=?3, dlv='queued', body=?4, month=?6 WHERE id=?5")
+          .bind(new Date().toISOString(), r.sid || null, m.media ? 0 : partesSms(body).partes, body, m.id, mes).run();
+      }
+      else if (r.st === 401 || r.code === 20003) { break; } // credencial errada: deixa na fila
       else {
-        if (j.code === 21610) await env.DB.prepare('INSERT OR IGNORE INTO optouts (addr, channel, at) VALUES (?1, \'sms\', ?2)').bind(m.to_addr, new Date().toISOString()).run();
-        await marcar(m.id, 'failed', String(j.code || r.status) + ' ' + String(j.message || '').slice(0, 120));
+        if (r.code === 21610) await env.DB.prepare('INSERT OR IGNORE INTO optouts (addr, channel, at) VALUES (?1, \'sms\', ?2)').bind(m.to_addr, new Date().toISOString()).run();
+        await marcar(m.id, 'failed', String(r.code || r.st) + ' ' + String(r.message || '').slice(0, 120));
       }
     } else if (m.channel === 'email') {
       if (!can.email) continue;
@@ -367,10 +487,13 @@ async function enviarLote(env) {
   for (let i = 0; i < emails.length && chamadas < LOTE; i += 100) {
     const grupo = emails.slice(i, i + 100);
     chamadas++;
+    const ofs = {};
+    const cods = grupo.map(m => lerMeta(m.subject).oferta).filter(Boolean);
+    if (cods.length) (await env.DB.prepare(`SELECT code, label, inicio, fim FROM ofertas WHERE code IN (${cods.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...cods).all()).results.forEach(o => ofs[o.code] = o);
     const payload = await Promise.all(grupo.map(async m => {
       const mt = lerMeta(m.subject);
       const unsub = await linkSair(env, m.to_addr);
-      return { from: EMAIL_FROM, to: [m.to_addr], subject: mt.assunto, html: emailHtml(env, { corpo: m.body, titulo: mt.assunto, lang: mt.lang, unsub, foto: mt.foto, code: mt.code, ate: mt.ate }), text: limparParaEmail(m.body) + '\n\n' + unsub,
+      return { from: EMAIL_FROM, to: [m.to_addr], subject: mt.assunto, html: emailHtml(env, { corpo: m.body, titulo: mt.assunto, lang: mt.lang, unsub, foto: mt.foto, code: mt.code, ate: mt.ate, oferta: ofs[mt.oferta] || null }), text: limparParaEmail(m.body) + '\n\n' + unsub,
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
     }));
     const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -383,8 +506,9 @@ async function enviarLote(env) {
     sent=(SELECT COUNT(*) FROM outbox o WHERE o.campaign_id=campaigns.id AND o.status='sent'),
     failed=(SELECT COUNT(*) FROM outbox o WHERE o.campaign_id=campaigns.id AND o.status='failed'),
     skipped=(SELECT COUNT(*) FROM outbox o WHERE o.campaign_id=campaigns.id AND o.status='skipped'),
-    status=CASE WHEN (SELECT COUNT(*) FROM outbox o WHERE o.campaign_id=campaigns.id AND o.status='pending')=0 THEN 'enviada' ELSE 'enviando' END
-    WHERE status != 'enviada'`).run();
+    status=CASE WHEN (SELECT COUNT(*) FROM outbox o WHERE o.campaign_id=campaigns.id AND o.status='pending')=0 THEN 'enviada'
+      WHEN send_after IS NOT NULL AND send_after > ?1 THEN 'agendada' ELSE 'enviando' END
+    WHERE status != 'enviada'`).bind(new Date().toISOString()).run();
   return { enviados };
 }
 
@@ -397,7 +521,7 @@ async function rodarAutomacoes(env) {
   const desde = new Date(agora - 3 * 864e5).toISOString(); // não manda boas-vindas para cadastro antigo quando ligar
   const itens = [];
   const sms = (c, key, extra) => ({ channel: 'sms', auto: key, phone: c.phone, to: c.phone.startsWith('+') ? c.phone : '+1' + c.phone.replace(/\D/g, ''),
-    body: preencher(auto[key].txt[lingua(c)], c, extra), dedupe: `${key}:${c.phone}:${extra.chave || ''}` });
+    body: preencher(auto[key].txt[lingua(c)], c, extra), media: auto[key].midia || null, dedupe: `${key}:${c.phone}:${extra.chave || ''}` });
   for (const c of C) {
     if (auto.sms_welcome.on && c.created_at >= desde) itens.push(sms(c, 'sms_welcome', { chave: c.code }));
     if (auto.sms_reminder.on && !c.redeemed_at) {
@@ -426,18 +550,53 @@ async function publico(env, grupo, canal) {
   const f = GRUPOS[grupo] || GRUPOS.todos;
   const { results } = await env.DB.prepare('SELECT * FROM signups').all();
   const optouts = new Set((await env.DB.prepare('SELECT addr FROM optouts').all()).results.map(r => r.addr));
-  return results.filter(f).filter(c => canal === 'email' ? (c.email && !optouts.has(c.email)) : (c.consent && !optouts.has(c.phone)));
+  return results.filter(f).filter(c => canal === 'email' ? (c.email && !optouts.has(c.email)) : (c.consent && !optouts.has(telE164(c.phone))));
 }
+// ---------- ofertas com QR (cada cliente ganha um código, com início, fim e uso único) ----------
+const ALF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const novoCodigo = n => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map(x => ALF[x % ALF.length]).join(''); };
+const linkOferta = code => `${SITE}/o/?${code}`;
+const statusOferta = (o, agora = Date.now()) => o.used_at ? 'used' : agora < new Date(o.inicio) ? 'not_yet' : agora > new Date(o.fim) ? 'expired' : 'valid';
+function lerOferta(b) {
+  const o = b && b.oferta; if (!o || !o.on) return null;
+  const label = String(o.label || '').trim().slice(0, 80);
+  const ini = new Date(o.inicio), fim = new Date(o.fim);
+  if (!label || isNaN(ini) || isNaN(fim) || fim <= ini) return { erro: 'oferta' };
+  return { label, inicio: ini.toISOString(), fim: fim.toISOString() };
+}
+// Garante o {oferta} no texto: se a pessoa esqueceu, entra antes do "Responda STOP"
+function comOferta(t) {
+  t = String(t || ''); if (!t.trim() || t.includes('{oferta}')) return t;
+  const m = t.match(/\s*(Reply STOP|Responda STOP|Responde STOP)/i);
+  return m ? t.slice(0, m.index) + ' {oferta}' + t.slice(m.index) : t + ' {oferta}';
+}
+async function criarOfertas(env, lista, oferta, campaign_id) {
+  const agora = new Date().toISOString(), cods = {};
+  const linhas = lista.map(c => { const code = novoCodigo(5); cods[c.phone] = code; return [code, campaign_id, c.phone, c.name || '', oferta.label, oferta.inicio, oferta.fim, agora, c.lang || 'en']; });
+  for (let i = 0; i < linhas.length; i += 50) await env.DB.batch(linhas.slice(i, i + 50).map(l => env.DB.prepare(
+    'INSERT INTO ofertas (code, campaign_id, phone, nome, label, inicio, fim, created_at, lang) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)').bind(...l)));
+  return cods;
+}
+async function ofertaDoBanco(env, o) {
+  const v = await env.DB.prepare('SELECT COUNT(*) AS n, MAX(day) AS ultima FROM visits WHERE phone = ?1').bind(o.phone).first();
+  return { tipo: 'oferta', code: o.code, name: o.nome, phone_end: String(o.phone || '').slice(-4), label: o.label, inicio: o.inicio, fim: o.fim,
+    used_at: o.used_at, status: statusOferta(o), visitas: v.n, visitou_hoje: v.ultima === hojeNY() };
+}
+
 async function campanha(req, env, p) {
   let b = {}; try { b = await req.json(); } catch (e) {}
   const canal = b.canal === 'sms' ? 'sms' : 'email';
+  const midia = fotoValida(b.foto) ? b.foto : '';
   if (p === '/api/campanha/contar') return json({ total: (await publico(env, b.grupo, canal)).length, canais: canais(env) });
+  const oferta = lerOferta(b);
+  if (oferta && oferta.erro) return json({ erro: 'oferta' }, 400);
   if (p === '/api/campanha/previa') {
     const l = ['en', 'pt', 'es'].includes(b.lang) ? b.lang : 'pt';
     const pega = o => ((o || {})[l] || '').trim() || ((o || {}).en || '').trim() || ((o || {}).pt || '').trim();
     const c = { name: 'Valentina', code: 'SAMBA-K7QX', expires_at: new Date(Date.now() + 9 * 864e5).toISOString() };
-    const html = emailHtml(env, { corpo: preencher(pega(b.txt), c), titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub: '#', foto: b.foto,
-      code: b.cupom ? c.code : '', ate: c.expires_at });
+    const corpo = preencher(oferta ? comOferta(pega(b.txt)) : pega(b.txt), c, { oferta: oferta ? 'K7QX2' : '' });
+    const html = emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub: '#', foto: midia,
+      code: b.cupom ? c.code : '', ate: c.expires_at, oferta: oferta ? { code: 'K7QX2', ...oferta } : null });
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   if (p === '/api/campanha/teste') {
@@ -453,43 +612,56 @@ async function campanha(req, env, p) {
       const d = para.replace(/\D/g, ''); if (d.length < 10) return json({ erro: 'telefone' }, 400);
       c = await env.DB.prepare("SELECT * FROM signups WHERE replace(replace(phone,'+',''),'-','') LIKE ?1 ORDER BY id DESC LIMIT 1").bind('%' + d.slice(-10)).first();
     }
-    c = c || { name: 'Renan', code: 'SAMBA-TEST' };
-    const corpo = preencher(pega(b.txt), c);
+    c = c || { name: 'Renan', code: 'SAMBA-TEST', phone: canal === 'sms' ? telE164(para) : 'teste' };
+    let ofCode = '';
+    if (oferta) { const ph = canal === 'sms' ? telE164(para) : (c.phone || 'teste'); ofCode = (await criarOfertas(env, [{ phone: ph, name: '[TESTE] ' + (c.name || ''), lang: l }], oferta, null))[ph]; }
+    const corpo = preencher(oferta ? comOferta(pega(b.txt)) : pega(b.txt), c, { oferta: ofCode });
     if (!corpo) return json({ erro: 'vazio' }, 400);
     if (canal === 'email') {
       const unsub = await linkSair(env, para);
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub, foto: b.foto,
-          code: b.cupom && c.code && c.code !== 'SAMBA-TEST' && !c.redeemed_at && new Date(c.expires_at) > Date.now() ? c.code : '', ate: c.expires_at }), text: limparParaEmail(corpo) }) });
+        body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub, foto: midia,
+          code: b.cupom && c.code && c.code !== 'SAMBA-TEST' && !c.redeemed_at && new Date(c.expires_at) > Date.now() ? c.code : '', ate: c.expires_at,
+          oferta: ofCode ? { code: ofCode, ...oferta } : null }), text: limparParaEmail(corpo) }) });
       let j = {}; try { j = await r.json(); } catch (e) {}
-      return json(r.ok ? { ok: true } : { erro: 'resend', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
+      return json(r.ok ? { ok: true, oferta: ofCode } : { erro: 'resend', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
     }
-    const to = '+' + (para.replace(/\D/g, '').length === 10 ? '1' : '') + para.replace(/\D/g, '');
-    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_SID}/Messages.json`, {
-      method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(env.TWILIO_SID + ':' + env.TWILIO_TOKEN), 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ To: to, MessagingServiceSid: TWILIO_MSID, Body: corpo }) });
-    let j = {}; try { j = await r.json(); } catch (e) {}
-    return json(r.ok ? { ok: true } : { erro: 'twilio', detalhe: String(j.message || r.status).slice(0, 200) }, r.ok ? 200 : 502);
+    const regras = await lerRegras(env);
+    const texto = textoSms(corpo, midia, regras);
+    const r = await twilio(env, { to: telE164(para), body: texto, media: midia });
+    return json(r.ok ? { ok: true, oferta: ofCode, texto, partes: midia ? 0 : partesSms(texto).partes } : { erro: 'twilio', detalhe: String(r.message || r.st).slice(0, 200) }, r.ok ? 200 : 502);
   }
   if (p === '/api/campanha/enviar') {
     if (!canais(env)[canal]) return json({ erro: canal === 'sms' ? 'sem_twilio' : 'sem_resend' }, 400);
-    const txt = b.txt || {}, assunto = b.assunto || {};
+    const txt = { ...(b.txt || {}) }, assunto = b.assunto || {};
     if (!['en', 'pt', 'es'].some(l => (txt[l] || '').trim())) return json({ erro: 'vazio' }, 400);
+    if (oferta) for (const l of ['en', 'pt', 'es']) txt[l] = comOferta(txt[l]);
+    let quando = null;
+    if (b.agendar) { const q = new Date(b.agendar); if (isNaN(q)) return json({ erro: 'data' }, 400); if (q > Date.now() + 60000) quando = q.toISOString(); }
     const lista = await publico(env, b.grupo, canal);
     const titulo = String(b.titulo || 'Campanha').slice(0, 80);
-    const cr = await env.DB.prepare('INSERT INTO campaigns (created_at, title, channel, audience, total, status) VALUES (?1,?2,?3,?4,?5,\'enviando\')')
-      .bind(new Date().toISOString(), titulo, canal, String(b.grupo || 'todos'), lista.length).run();
+    const cr = await env.DB.prepare('INSERT INTO campaigns (created_at, title, channel, audience, total, status, media, send_after, oferta_label, oferta_inicio, oferta_fim) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)')
+      .bind(new Date().toISOString(), titulo, canal, String(b.grupo || 'todos'), lista.length, quando ? 'agendada' : 'enviando', midia || null, quando,
+        oferta ? oferta.label : null, oferta ? oferta.inicio : null, oferta ? oferta.fim : null).run();
     const id = cr.meta.last_row_id;
+    const cods = oferta ? await criarOfertas(env, lista, oferta, id) : {};
     const pega = (o, l) => (o[l] || '').trim() || (o.en || '').trim() || (o.pt || '').trim() || (o.es || '').trim();
     const itens = lista.map(c => {
-      const l = lingua(c);
+      const l = lingua(c), extra = { oferta: cods[c.phone] || '' };
       return canal === 'sms'
-        ? { campaign_id: id, channel: 'sms', phone: c.phone, to: c.phone.startsWith('+') ? c.phone : '+1' + c.phone.replace(/\D/g, ''), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.phone}` }
-        : { campaign_id: id, channel: 'email', phone: c.phone, to: c.email, subject: metaEmail(l, b.foto, c, !!b.cupom) + preencher(pega(assunto, l) || titulo, c), body: preencher(pega(txt, l), c), dedupe: `c${id}:${c.email}` };
+        ? { campaign_id: id, channel: 'sms', phone: c.phone, to: telE164(c.phone), body: preencher(pega(txt, l), c, extra), media: midia || null, send_after: quando, dedupe: `c${id}:${c.phone}` }
+        : { campaign_id: id, channel: 'email', phone: c.phone, to: c.email, subject: metaEmail(l, midia, c, !!b.cupom, cods[c.phone]) + preencher(pega(assunto, l) || titulo, c, extra), body: preencher(pega(txt, l), c, extra), send_after: quando, dedupe: `c${id}:${c.email}` };
     });
     const n = await enfileirar(env, itens);
     await env.DB.prepare('UPDATE campaigns SET total=?1 WHERE id=?2').bind(n, id).run();
-    return json({ ok: true, id, total: n });
+    return json({ ok: true, id, total: n, agendada: quando });
+  }
+  if (p === '/api/campanha/cancelar') {
+    const id = Number(b.id) || 0;
+    const r = await env.DB.prepare("UPDATE outbox SET status='skipped', err='cancelada' WHERE campaign_id=?1 AND status='pending'").bind(id).run();
+    await env.DB.prepare("UPDATE campaigns SET status='cancelada', skipped=skipped+?2 WHERE id=?1").bind(id, r.meta.changes || 0).run();
+    await env.DB.prepare("UPDATE ofertas SET fim=?2 WHERE campaign_id=?1 AND used_at IS NULL").bind(id, new Date().toISOString()).run();
+    return json({ ok: true, canceladas: r.meta.changes || 0 });
   }
   return json({ erro: 'rota' }, 404);
 }
@@ -516,6 +688,92 @@ async function sair(env, url, req) {
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
+async function ofertaPublica(env, url) {
+  const code = String(url.searchParams.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+  const o = code && await env.DB.prepare('SELECT code, nome, label, inicio, fim, used_at, lang FROM ofertas WHERE code = ?1').bind(code).first();
+  if (!o) return json({ status: 'not_found' }, 404, corsPub);
+  return json({ code: o.code, nome: primeiroNome(String(o.nome || '').replace(/^\[TESTE\]\s*/, '')), label: o.label, inicio: o.inicio, fim: o.fim, status: statusOferta(o), lang: o.lang }, 200, corsPub);
+}
+async function imagemPublica(env, id) {
+  const r = await env.DB.prepare('SELECT mime, data FROM imagens WHERE id = ?1').bind(id).first();
+  if (!r) return new Response('Not found', { status: 404 });
+  const bin = Uint8Array.from(atob(r.data), ch => ch.charCodeAt(0));
+  return new Response(bin, { headers: { 'Content-Type': r.mime, 'Cache-Control': 'public, max-age=31536000, immutable' } });
+}
+async function lerForm(req) { const f = await req.formData(); const o = {}; for (const [k, v] of f.entries()) o[k] = String(v); return o; }
+const SAIR_KW = ['STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'REVOKE', 'OPTOUT', 'PARAR', 'SAIR'];
+const VOLTAR_KW = ['START', 'YES', 'UNSTOP'];
+// Twilio -> resposta do cliente
+async function twilioEntrada(req, env) {
+  const f = await lerForm(req);
+  if (!(await twilioValido(req, env, f))) return new Response('forbidden', { status: 403 });
+  const de = f.From || '', body = String(f.Body || '').slice(0, 1600), kw = body.trim().toUpperCase().replace(/[^A-Z]/g, '');
+  const media = Number(f.NumMedia || 0) > 0 ? (f.MediaUrl0 || '') : '';
+  let kind = 'msg';
+  if (SAIR_KW.includes(kw) || f.OptOutType === 'STOP') {
+    kind = 'stop';
+    await env.DB.prepare("INSERT OR IGNORE INTO optouts (addr, channel, at) VALUES (?1, 'sms', ?2)").bind(de, new Date().toISOString()).run();
+  } else if (VOLTAR_KW.includes(kw) || f.OptOutType === 'START') {
+    kind = 'start';
+    await env.DB.prepare("DELETE FROM optouts WHERE addr = ?1").bind(de).run();
+  } else if (kw === 'HELP' || kw === 'INFO' || f.OptOutType === 'HELP') kind = 'help';
+  await env.DB.prepare('INSERT OR IGNORE INTO inbox (sid, at, de, body, media, kind, lido) VALUES (?1,?2,?3,?4,?5,?6,?7)')
+    .bind(f.MessageSid || null, new Date().toISOString(), de, body, media, kind, kind === 'msg' ? 0 : 1).run();
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><Response></Response>', { headers: { 'Content-Type': 'text/xml' } });
+}
+// Twilio -> status de entrega
+async function twilioStatus(req, env) {
+  const f = await lerForm(req);
+  if (!(await twilioValido(req, env, f))) return new Response('forbidden', { status: 403 });
+  if (f.MessageSid && f.MessageStatus) {
+    await env.DB.prepare("UPDATE outbox SET dlv=?1, err=CASE WHEN ?2 != '' THEN ?2 ELSE err END WHERE sid=?3")
+      .bind(f.MessageStatus, f.ErrorCode ? 'erro ' + f.ErrorCode : '', f.MessageSid).run();
+    if (f.ErrorCode === '21610') await env.DB.prepare("INSERT OR IGNORE INTO optouts (addr, channel, at) VALUES (?1, 'sms', ?2)").bind(f.To || '', new Date().toISOString()).run();
+  }
+  return new Response('', { status: 204 });
+}
+async function painelExtra(req, env, p) {
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  if (p === '/api/regras') return json({ ok: true, regras: await salvarRegras(env, b) });
+  if (p === '/api/img') {
+    const m = String(b.data || '').match(/^data:(image\/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return json({ erro: 'formato' }, 400);
+    const bytes = Math.floor(m[2].length * 3 / 4);
+    if (bytes > 1200000) return json({ erro: 'grande' }, 400);
+    const id = 'i' + novoCodigo(10).toLowerCase();
+    await env.DB.prepare('INSERT INTO imagens (id, nome, mime, data, bytes, created_at) VALUES (?1,?2,?3,?4,?5,?6)')
+      .bind(id, String(b.nome || 'foto').slice(0, 60), m[1], m[2], bytes, new Date().toISOString()).run();
+    return json({ ok: true, id, url: fotoUrl(id) });
+  }
+  if (p === '/api/img/apagar') {
+    await env.DB.prepare('DELETE FROM imagens WHERE id = ?1').bind(String(b.id || '')).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/lidas') {
+    await env.DB.prepare('UPDATE inbox SET lido = 1 WHERE de = ?1').bind(String(b.de || '')).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/responder') {
+    if (!canais(env).sms) return json({ erro: 'sem_twilio' }, 400);
+    const para = telE164(b.para), txt = String(b.txt || '').trim().slice(0, 1000);
+    const midia = fotoValida(b.foto) ? b.foto : '';
+    if (!txt) return json({ erro: 'vazio' }, 400);
+    // só responde quem escreveu para a gente (conversa) e não pediu para sair
+    const escreveu = await env.DB.prepare('SELECT 1 FROM inbox WHERE de = ?1 LIMIT 1').bind(para).first();
+    if (!escreveu) return json({ erro: 'sem_conversa' }, 400);
+    if (await env.DB.prepare('SELECT 1 FROM optouts WHERE addr = ?1').bind(para).first()) return json({ erro: 'saiu' }, 400);
+    const texto = textoSms(txt, midia, await lerRegras(env));
+    const r = await twilio(env, { to: para, body: texto, media: midia });
+    if (!r.ok) return json({ erro: 'twilio', detalhe: String(r.message || r.st).slice(0, 200) }, 502);
+    const agora = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO outbox (created_at, auto, channel, phone, to_addr, body, status, sent_at, month, sid, dlv, media, segs) VALUES (?1,'resposta','sms',?2,?2,?3,'sent',?1,?4,?5,'queued',?6,?7)")
+      .bind(agora, para, texto, mesNY(), r.sid || null, midia || null, midia ? 0 : partesSms(texto).partes).run();
+    await env.DB.prepare('UPDATE inbox SET lido = 1 WHERE de = ?1').bind(para).run();
+    return json({ ok: true });
+  }
+  return json({ erro: 'rota' }, 404);
+}
+
 // ---------------- roteador ----------------
 export default {
   async fetch(req, env, ctx) {
@@ -525,6 +783,10 @@ export default {
     await prepararBanco(env);
     if (p === '/' || p === '/index.html') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
     if (p === '/pub/cupom') return cupomPublico(env, url);
+    if (p === '/pub/oferta') return ofertaPublica(env, url);
+    const mi = p.match(/^\/pub\/img\/(i[a-z0-9]{6,20})\.jpg$/); if (mi) return imagemPublica(env, mi[1]);
+    if (p === '/twilio/sms' && req.method === 'POST') return twilioEntrada(req, env);
+    if (p === '/twilio/status' && req.method === 'POST') return twilioStatus(req, env);
     if (p === '/sair') return sair(env, url, req);
     if (p === '/api/login' && req.method === 'POST') return login(req, env);
     if (p === '/api/sair' && req.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
@@ -542,6 +804,7 @@ export default {
         if (p === '/api/campanha/enviar') ctx.waitUntil(enviarLote(env));
         return r;
       }
+      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
       if (p === '/api/rodar' && req.method === 'POST') { const a = await rodarAutomacoes(env); const e = await enviarLote(env); return json({ ...a, ...e }); }
     }
     return new Response('Not found', { status: 404 });
