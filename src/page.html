@@ -637,8 +637,12 @@ async function apagarClientes(ids) {
   if (!r.ok) { alert('Não consegui excluir. Tente de novo.'); return false; }
   ids.forEach(id => SEL.delete(id)); await carregar(); return true;
 }
+function contatosSite() { const em = new Set(D.clientes.map(c => (c.email || '').toLowerCase())); const out = new Set((D.optouts || []).map(o => o.addr)); return (D.contatos || []).filter(c => !em.has(c.email) && !out.has(c.email)); }
 function renderGrupos() {
-  $('gcards').innerHTML = GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
+  const cs = contatosSite();
+  $('gcards').innerHTML = `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">Clientes do site (delivery)</div>
+    <div class="big">${cs.length}</div><p>Pediram pelo seu site do Sauce. Só e-mail (não aceitaram SMS). Convide para o cadastro: lá eles aceitam SMS e ganham a entrada grátis.</p>
+    <div class="acts"><button class="btn ghost sm" id="ver-site">Ver lista</button><button class="btn sm" data-camp="site">Criar campanha</button></div></div>` + GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
     <div class="big">${D.clientes.filter(g.f).length}</div><p>${esc(g.desc)}</p>
     <div class="acts"><button class="btn ghost sm" data-ver="${g.id}">Ver clientes</button><button class="btn sm" data-camp="${g.id}">Criar campanha</button></div></div>`).join('');
 }
@@ -673,6 +677,14 @@ function comOferta(t) {
 }
 const exemplo = t => t.replace(/\{nome\}/g, 'Valentina').replace(/\{codigo\}/g, 'SAMBA-K7QX').replace(/\{link\}/g, 'https://sambabrazilmiami.com/c/?K7QX').replace(/\s?\{oferta\}/g, ' https://' + OF_LINK).replace(/\{dias\}/g, '3');
 const OFERTAS = [
+  { t: 'Convite clientes do site', g: 'site', canal: 'email', f: 'hero-mesa', a: { en: '{nome}, a free appetizer is waiting for you at Samba Brazil', pt: '', es: '' },
+    m: { en: `Hi {nome}! Thank you for ordering from Samba Brazil. We would love to welcome you at our restaurant at 7438 Collins Ave, Miami Beach.
+
+Join our VIP list in 20 seconds and get a FREE appetizer on your next visit, plus a birthday dessert and exclusive offers: sambabrazilmiami.com/menu
+
+Oi {nome}! Obrigado por pedir no Samba Brazil. Queremos te receber no nosso salão, na 7438 Collins Ave.
+
+Entre na nossa lista VIP em 20 segundos e ganhe uma entrada GRÁTIS na sua próxima visita, além de sobremesa no aniversário e ofertas exclusivas: sambabrazilmiami.com/menu`, pt: '', es: '' } },
   { t: 'Sentimos sua falta', g: 'vencido', f: 'picanha', of: ['10% off na conta', '7'], a: { pt: 'Sentimos sua falta, {nome}!', en: 'We miss you, {nome}!', es: '¡Te extrañamos, {nome}!' },
     m: { pt: 'Samba Brazil: Sentimos sua falta, {nome}! Volte esta semana e ganhe 10% off na conta. Mostre o QR ao garçom: {oferta} Responda STOP para sair.',
          en: 'Samba Brazil: We miss you, {nome}! Come back this week for 10% off your bill. Show this QR to your server: {oferta} Reply STOP to opt out.',
@@ -698,7 +710,7 @@ const OFERTAS = [
          en: 'Samba Brazil: New on the menu! See the dish on your table in 3D: sambabrazilmiami.com/menu Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Nuevo en el menú! Mira el plato en tu mesa en 3D: sambabrazilmiami.com/menu Responde STOP para salir.' } },
 ];
-const GRUPOS_CAMP = [['manual', 'Escolher clientes…'], ['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
+const GRUPOS_CAMP = [['manual', 'Escolher clientes…'], ['site', 'Clientes do site (delivery, só e-mail)'], ['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
 let fotoSel = '', publicoN = 0;
 function campos(el, pref, rows) {
   $(el).innerHTML = LINGS.map(([l, n]) => `<div><label for="${pref}-${l}">${n}</label>${rows ? `<textarea class="inp" id="${pref}-${l}"></textarea><div class="count" id="${pref}-${l}-n"></div>` : `<input class="inp" id="${pref}-${l}">`}</div>`).join('');
@@ -783,7 +795,7 @@ async function contarPublico() {
       const j = await r.json();
       const ok = j.canais && j.canais[canal];
       publicoN = j.total;
-      $('c-conta').textContent = `${j.total} ${j.total === 1 ? 'pessoa vai' : 'pessoas vão'} receber` + (canal === 'sms' ? ` (só quem aceitou SMS; máx. ${(D.regras || {}).sms_mes || 3} por mês)` : ' (só quem tem e-mail)');
+      $('c-conta').textContent = `${j.total} ${j.total === 1 ? 'pessoa vai' : 'pessoas vão'} receber` + (canal === 'sms' ? ($('c-grupo').value === 'site' ? ' (clientes do site não aceitaram SMS: use e-mail)' : ` (só quem aceitou SMS; máx. ${(D.regras || {}).sms_mes || 3} por mês)`) : ' (só quem tem e-mail)');
       $('c-enviar').disabled = !ok || !j.total;
       $('c-enviar').textContent = !ok ? (canal === 'sms' ? 'Falta conectar o Twilio' : 'Falta a chave do Resend') : $('c-agendar').disabled ? 'Enviar para os clientes' : 'Agendar envio';
       atualizarPrevia();
@@ -791,6 +803,7 @@ async function contarPublico() {
   }, 250);
 }
 function usarOferta(o) {
+  if (o.canal) $('c-canal').value = o.canal;
   $('c-titulo').value = o.t; $('c-grupo').value = o.g; fotoSel = $('c-canal').value === 'email' ? (o.f || '') : ''; $('c-cupom').checked = !!o.cupom;
   LINGS.forEach(([l]) => { $('c-assunto-' + l).value = o.a[l]; $('c-txt-' + l).value = o.m[l]; });
   $('c-of').checked = !!o.of; $('c-of-det').classList.toggle('hide', !o.of);
@@ -832,7 +845,7 @@ function renderCampanhas() {
     campos('c-assunto', 'c-assunto', false); campos('c-txt', 'c-txt', true);
     $('c-grupo').innerHTML = GRUPOS_CAMP.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
     $('tpls').innerHTML = OFERTAS.map((o, i) => `<button class="chip" data-o="${i}">${esc(o.t)}</button>`).join('');
-    usarOferta(OFERTAS[1]);
+    usarOferta(OFERTAS.find(o => o.t === 'Dia fraco'));
   }
   renderPics(); renderManual();
   const H = D.campanhas || [];
@@ -1100,6 +1113,12 @@ function abrirCliente(id) {
   $('fechar').onclick = fecharCliente;
 }
 const nomeCamp = id => { const c = (D.campanhas || []).find(x => x.id === id); return c ? 'campanha "' + c.title + '"' : 'campanha'; };
+function verSite() {
+  const cs = contatosSite();
+  $('drawer').innerHTML = `<button class="x" id="fechar" aria-label="Fechar">×</button><h3>Clientes do site</h3><p class="muted" style="margin:6px 0 14px">${cs.length} pessoas · importados do Sauce · já tiramos quem se cadastrou pelo QR</p>
+    <div class="list">${cs.map(c => `<div class="row" style="cursor:default"><div class="av">${esc(iniciais(c.nome))}</div><div class="n"><b>${esc(c.nome)}</b><span>${esc(c.email)} · ${c.pedidos || 0} pedidos · $${Math.round(c.gasto || 0)}${c.ultimo_pedido ? ' · último ' + esc(fmtDataAno(c.ultimo_pedido)) : ''}</span></div></div>`).join('')}</div>`;
+  $('veil').classList.remove('hide'); $('drawer').classList.remove('hide'); $('fechar').onclick = fecharCliente;
+}
 function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classList.add('hide'); }
 
 function mostrar(v) {
@@ -1229,8 +1248,9 @@ $('r-mes').onchange = () => { avisoRegras(); salvarRegras(); };
 $('r-acento').onchange = salvarRegras;
 $('m-lista').onclick = e => { const c = e.target.closest('[data-conv]'); if (c) abrirConversa(c.dataset.conv); };
 $('gcards').onclick = e => {
+  if (e.target.closest('#ver-site')) { verSite(); return; }
   const c = e.target.closest('[data-camp]');
-  if (c) { const g = GRUPOS_CAMP.find(x => x[0] === c.dataset.camp); if (g) $('c-grupo').value = g[0]; mostrar('campanhas'); contarPublico(); return; }
+  if (c) { if (c.dataset.camp === 'site') { mostrar('campanhas'); usarOferta(OFERTAS[0]); return; } const g = GRUPOS_CAMP.find(x => x[0] === c.dataset.camp); if (g) $('c-grupo').value = g[0]; mostrar('campanhas'); contarPublico(); return; }
   const b = e.target.closest('[data-ver]'); if (b) { filtro = b.dataset.ver; busca = ''; $('busca').value = ''; renderClientes(); mostrar('clientes'); } };
 document.addEventListener('click', e => {
   if (e.target.closest('#gres')) return;

@@ -56,6 +56,7 @@ async function prepararBanco(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_inbox_de ON inbox(de)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ofertas (code TEXT PRIMARY KEY, campaign_id INTEGER, phone TEXT, nome TEXT, label TEXT NOT NULL, inicio TEXT NOT NULL, fim TEXT NOT NULL, used_at TEXT, used_by TEXT, created_at TEXT, lang TEXT)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_ofertas_phone ON ofertas(phone)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS contatos (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, email TEXT UNIQUE, phone TEXT, origem TEXT, pedidos INTEGER, gasto REAL, ultimo_pedido TEXT, lang TEXT, created_at TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS imagens (id TEXT PRIMARY KEY, nome TEXT, mime TEXT NOT NULL, data TEXT NOT NULL, bytes INTEGER, created_at TEXT)'),
   ]);
   // colunas novas (v3): uma por vez, ignora se já existe
@@ -230,7 +231,8 @@ async function dados(env) {
   c.results.forEach(x => { x.entregues = (ent[x.id] || {}).entregues || 0; x.nao_entregues = (ent[x.id] || {}).nao_entregues || 0; x.vieram = (ofc[x.id] || {}).usadas || 0; });
   return { agora: new Date().toISOString(), clientes: s.results, premios: r.results, emails: m.results, visitas: v.results,
     campanhas: c.results, envios: o.results, auto: await lerAuto(env), canais: canais(env), regras: await lerRegras(env),
-    inbox: ib.results, imagens: im.results, optouts: oo.results, ofertas: ol.results, saldo: await saldoTwilio(env) };
+    inbox: ib.results, imagens: im.results, optouts: oo.results, ofertas: ol.results, saldo: await saldoTwilio(env),
+    contatos: (await env.DB.prepare("SELECT id, nome, email, phone, origem, pedidos, gasto, ultimo_pedido FROM contatos ORDER BY ultimo_pedido DESC").all()).results };
 }
 function csvCampo(v) { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 async function planilha(env) {
@@ -395,7 +397,8 @@ const limparParaEmail = t => String(t || '').replace(/^\s*Samba Brazil:\s*/i, ''
 function emailHtml(env, o) {
   const t = EM[o.lang] || EM.en;
   const corpo = limparParaEmail(o.corpo).replace(o.oferta && o.oferta.code ? linkOferta(o.oferta.code) : '\u0000', '').replace(/[ \t]+\n/g, '\n').trim();
-  const paragrafos = esc(corpo).split(/\n{2,}/).map(p => `<p style="margin:0 0 16px;font-size:17px;line-height:1.6;color:#2b2620">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  const linkar = h => h.replace(/(https?:\/\/)?(sambabrazilmiami\.com\/[^\s<]*[^\s<.,;!?)])/g, (m, pr, u) => `<a href="https://${u}" style="color:#8a5a12;font-weight:bold">${u}</a>`);
+  const paragrafos = esc(corpo).split(/\n{2,}/).map(p => `<p style="margin:0 0 16px;font-size:17px;line-height:1.6;color:#2b2620">${linkar(p.replace(/\n/g, '<br>'))}</p>`).join('');
   const foto = fotoValida(o.foto) ? `<tr><td><img src="${fotoUrl(o.foto)}" width="560" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>` : '';
   let cupom = '';
   if (o.code && o.ate) {
@@ -547,6 +550,13 @@ const GRUPOS = {
   aniv: c => c.bday && c.bday.slice(5, 7) === hojeNY().slice(5, 7),
 };
 async function publico(env, grupo, canal, ids) {
+  if (grupo === 'site') {
+    if (canal !== 'email') return [];
+    const { results } = await env.DB.prepare(`SELECT c.id, c.nome AS name, c.email, c.phone, c.lang, c.created_at FROM contatos c
+      WHERE c.email IS NOT NULL AND lower(c.email) NOT IN (SELECT lower(email) FROM signups WHERE email IS NOT NULL)
+      AND c.email NOT IN (SELECT addr FROM optouts)`).all();
+    return results.map(c => ({ ...c, code: '', consent: 0 }));
+  }
   const sel = new Set((Array.isArray(ids) ? ids : []).map(Number));
   const f = grupo === 'manual' ? c => sel.has(Number(c.id)) : (GRUPOS[grupo] || GRUPOS.todos);
   const { results } = await env.DB.prepare('SELECT * FROM signups').all();
@@ -750,6 +760,22 @@ async function painelExtra(req, env, p) {
     await env.DB.prepare('DELETE FROM imagens WHERE id = ?1').bind(String(b.id || '')).run();
     return json({ ok: true });
   }
+  if (p === '/api/contatos/importar') {
+    const rows = Array.isArray(b.rows) ? b.rows.slice(0, 5000) : [];
+    const origem = String(b.origem || 'site').slice(0, 30), agora = new Date().toISOString();
+    const ok = rows.map(r => ({ nome: String(r.name || r.nome || '').trim().slice(0, 80), email: String(r.email || '').trim().toLowerCase().slice(0, 120),
+      phone: r.phone ? telE164(r.phone) : null, pedidos: Number(r.ordersCount || r.pedidos) || null, gasto: Number(r.totalPriceAmount || r.gasto) || null,
+      ultimo: r.lastOrderCreationDate || r.ultimo_pedido || null })).filter(r => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(r.email));
+    let n = 0;
+    for (let i = 0; i < ok.length; i += 50) {
+      const res = await env.DB.batch(ok.slice(i, i + 50).map(r => env.DB.prepare(
+        `INSERT INTO contatos (nome, email, phone, origem, pedidos, gasto, ultimo_pedido, lang, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,'en',?8)
+         ON CONFLICT(email) DO UPDATE SET nome=excluded.nome, phone=excluded.phone, pedidos=excluded.pedidos, gasto=excluded.gasto, ultimo_pedido=excluded.ultimo_pedido`)
+        .bind(r.nome, r.email, r.phone, origem, r.pedidos, r.gasto, r.ultimo, agora)));
+      n += res.reduce((a, x) => a + (x.meta.changes || 0), 0);
+    }
+    return json({ ok: true, recebidos: rows.length, validos: ok.length, gravados: n });
+  }
   if (p === '/api/cliente/apagar') {
     const ids = (Array.isArray(b.ids) ? b.ids : [b.id]).map(Number).filter(Boolean).slice(0, 500);
     if (!ids.length) return json({ erro: 'vazio' }, 400);
@@ -821,7 +847,7 @@ export default {
         if (p === '/api/campanha/enviar') ctx.waitUntil(enviarLote(env));
         return r;
       }
-      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder', '/api/cliente/apagar'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
+      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder', '/api/cliente/apagar', '/api/contatos/importar'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
       if (p === '/api/rodar' && req.method === 'POST') { const a = await rodarAutomacoes(env); const e = await enviarLote(env); return json({ ...a, ...e }); }
     }
     return new Response('Not found', { status: 404 });
