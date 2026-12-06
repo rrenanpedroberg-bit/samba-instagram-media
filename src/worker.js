@@ -183,10 +183,10 @@ const AUTO_PADRAO = {
     en: 'Samba Brazil: Happy birthday, {nome}! Enjoy a free dessert on your next visit this month. Show this text to your server. Reply STOP to opt out.',
     pt: 'Samba Brazil: Feliz aniversário, {nome}! Sua sobremesa grátis te espera na próxima visita este mês. Mostre esta mensagem ao garçom. Responda STOP para sair.',
     es: 'Samba Brazil: ¡Feliz cumpleaños, {nome}! Disfruta un postre gratis en tu próxima visita este mes. Muestra este mensaje a tu mesero. Responde STOP para salir.' } },
-  sms_missyou: { on: false, dias: 30, txt: {
-    en: 'Samba Brazil: We miss you, {nome}! Come back this week for 10% off your bill, just show this text. Reply STOP to opt out.',
-    pt: 'Samba Brazil: Sentimos sua falta, {nome}! Volte esta semana e ganhe 10% off na conta, é só mostrar esta mensagem. Responda STOP para sair.',
-    es: 'Samba Brazil: ¡Te extrañamos, {nome}! Vuelve esta semana y obtén 10% de descuento, solo muestra este mensaje. Responde STOP para salir.' } },
+  sms_missyou: { on: true, dias: 20, oferta: 'Entrada grátis (2ª chance)', validade: 7, txt: {
+    en: 'Samba Brazil: {nome}, your free appetizer expired, but here is one more chance! Valid for 7 days. Show this QR to your server: {oferta} Reply STOP to opt out.',
+    pt: 'Samba Brazil: {nome}, sua entrada grátis venceu, mas aqui vai mais uma chance! Vale por 7 dias. Mostre o QR ao garçom: {oferta} Responda STOP para sair.',
+    es: 'Samba Brazil: {nome}, tu entrada gratis venció, ¡pero aquí tienes otra oportunidad! Válida por 7 días. Muestra el QR a tu mesero: {oferta} Responde STOP para salir.' } },
 };
 async function lerAuto(env) {
   const r = await env.DB.prepare("SELECT value FROM settings WHERE key='auto'").first();
@@ -201,6 +201,8 @@ async function salvarAuto(env, novo) {
     const n = novo[k]; if (!n) continue;
     if (typeof n.on === 'boolean') atual[k].on = n.on;
     if (typeof n.midia === 'string') atual[k].midia = fotoValida(n.midia) ? n.midia : '';
+    if (typeof n.oferta === 'string') atual[k].oferta = n.oferta.trim().slice(0, 80);
+    if (n.validade != null) atual[k].validade = Math.max(1, Math.min(60, Math.round(Number(n.validade) || 7)));
     if (n.dias != null) atual[k].dias = Math.max(1, Math.min(90, Math.round(Number(n.dias) || atual[k].dias || 1)));
     if (n.txt) for (const l of ['en', 'pt', 'es']) if (typeof n.txt[l] === 'string') atual[k].txt[l] = n.txt[l].slice(0, 480);
   }
@@ -427,7 +429,7 @@ ${foto}
 <tr><td style="padding:26px 26px 10px">
 ${o.titulo ? `<h1 style="margin:0 0 14px;font:700 26px Georgia,'Times New Roman',serif;color:#1a1307;line-height:1.25">${esc(o.titulo)}</h1>` : ''}
 ${paragrafos}${cupom}
-<div style="margin:6px 0 10px">${btn(SITE + '/menu/', esc(t.menu))}${btn(mapa, esc(t.dir), true)}</div>
+<div style="margin:6px 0 10px">${btn(SITE + '/menu/?src=email', esc(t.menu))}${btn(mapa, esc(t.dir), true)}</div>
 </td></tr>
 <tr><td style="padding:18px 26px 22px;background:#faf6ef;border-top:1px solid #efe6d8;font-size:13px;line-height:1.6;color:#6b6257">
 <b style="color:#2b2620">Samba Brazil Restaurant</b><br>7438 Collins Ave, Miami Beach, FL 33141<br>${esc(t.hor)}<br>
@@ -522,7 +524,7 @@ async function rodarAutomacoes(env) {
   const agora = Date.now(), hoje = hojeNY(), ano = hoje.slice(0, 4), mmdd = hoje.slice(5);
   const { results: C } = await env.DB.prepare('SELECT * FROM signups WHERE consent = 1').all();
   const desde = new Date(agora - 3 * 864e5).toISOString(); // não manda boas-vindas para cadastro antigo quando ligar
-  const itens = [];
+  const itens = [], segunda = [];
   const sms = (c, key, extra) => ({ channel: 'sms', auto: key, phone: c.phone, to: c.phone.startsWith('+') ? c.phone : '+1' + c.phone.replace(/\D/g, ''),
     body: preencher(auto[key].txt[lingua(c)], c, extra), media: auto[key].midia || null, dedupe: `${key}:${c.phone}:${extra.chave || ''}` });
   for (const c of C) {
@@ -534,7 +536,19 @@ async function rodarAutomacoes(env) {
     if (auto.sms_birthday.on && c.bday && c.bday.slice(5) === mmdd) itens.push(sms(c, 'sms_birthday', { chave: ano }));
     if (auto.sms_missyou.on && !c.redeemed_at) {
       const passou = (agora - new Date(c.expires_at)) / 864e5;
-      if (passou >= auto.sms_missyou.dias && passou < auto.sms_missyou.dias + 7) itens.push(sms(c, 'sms_missyou', { chave: c.code }));
+      if (passou >= auto.sms_missyou.dias && passou < auto.sms_missyou.dias + 7) segunda.push(c);
+    }
+  }
+  // 2ª chance: cria um QR novo (uma vez por pessoa) e manda junto
+  if (segunda.length) {
+    const ja = new Set((await env.DB.prepare("SELECT dedupe FROM outbox WHERE auto='sms_missyou'").all()).results.map(r => r.dedupe));
+    const novos = segunda.filter(c => !ja.has(`sms_missyou:${c.phone}:${c.code}`));
+    const a = auto.sms_missyou;
+    const cods = a.oferta && novos.length ? await criarOfertas(env, novos, { label: a.oferta, inicio: new Date(agora).toISOString(), fim: new Date(agora + (a.validade || 7) * 864e5).toISOString() }, null) : {};
+    for (const c of novos) {
+      const it = sms(c, 'sms_missyou', { chave: c.code, oferta: cods[c.phone] || '' });
+      if (a.oferta) it.body = preencher(comOferta(a.txt[lingua(c)]), c, { oferta: cods[c.phone] || '' });
+      itens.push(it);
     }
   }
   return { fila: await enfileirar(env, itens) };

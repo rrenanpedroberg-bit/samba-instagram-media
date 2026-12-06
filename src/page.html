@@ -515,6 +515,7 @@ const GRUPOS = [
   { id: 'usado', nome: 'Usaram o cupom', f: c => c.st === 'usado', desc: 'Voltaram ao restaurante para usar a entrada grátis.' },
   { id: 'vencido', nome: 'Cupom venceu', f: c => c.st === 'vencido', desc: 'Cadastraram e não voltaram. Público do "sentimos sua falta".' },
   { id: 'aniv', nome: 'Aniversário no mês', f: c => c.anivMes, desc: 'Fazem aniversário este mês e ganham sobremesa.' },
+  { id: 'doemail', nome: 'Vieram do e-mail', f: c => String(c.table_no) === '900', desc: 'Clientes do site que aceitaram o convite por e-mail e se cadastraram (agora recebem SMS e ganharam a entrada grátis).' },
   { id: 'indicaram', nome: 'Trouxeram amigos', f: c => c.indicou > 0, desc: 'Seus divulgadores: indicaram pelo menos um amigo.' },
   { id: 'sms', nome: 'Aceitam SMS', f: c => !!c.consent, desc: 'Marcaram a caixinha. Podem receber até 3 SMS por mês.' },
   { id: 'voltaram', nome: 'Voltaram', f: c => c.visitas > 0, desc: 'Visitas registradas pelo garçom (cupom, prêmio ou visita).' },
@@ -680,11 +681,11 @@ const OFERTAS = [
   { t: 'Convite clientes do site', g: 'site', canal: 'email', f: 'hero-mesa', a: { en: '{nome}, a free appetizer is waiting for you at Samba Brazil', pt: '', es: '' },
     m: { en: `Hi {nome}! Thank you for ordering from Samba Brazil. We would love to welcome you at our restaurant at 7438 Collins Ave, Miami Beach.
 
-Join our VIP list in 20 seconds and get a FREE appetizer on your next visit, plus a birthday dessert and exclusive offers: sambabrazilmiami.com/menu
+Join our VIP list in 20 seconds and get a FREE appetizer on your next visit, plus a birthday dessert and exclusive offers: sambabrazilmiami.com/menu/?src=email
 
 Oi {nome}! Obrigado por pedir no Samba Brazil. Queremos te receber no nosso salão, na 7438 Collins Ave.
 
-Entre na nossa lista VIP em 20 segundos e ganhe uma entrada GRÁTIS na sua próxima visita, além de sobremesa no aniversário e ofertas exclusivas: sambabrazilmiami.com/menu`, pt: '', es: '' } },
+Entre na nossa lista VIP em 20 segundos e ganhe uma entrada GRÁTIS na sua próxima visita, além de sobremesa no aniversário e ofertas exclusivas: sambabrazilmiami.com/menu/?src=email`, pt: '', es: '' } },
   { t: 'Sentimos sua falta', g: 'vencido', f: 'picanha', of: ['10% off na conta', '7'], a: { pt: 'Sentimos sua falta, {nome}!', en: 'We miss you, {nome}!', es: '¡Te extrañamos, {nome}!' },
     m: { pt: 'Samba Brazil: Sentimos sua falta, {nome}! Volte esta semana e ganhe 10% off na conta. Mostre o QR ao garçom: {oferta} Responda STOP para sair.',
          en: 'Samba Brazil: We miss you, {nome}! Come back this week for 10% off your bill. Show this QR to your server: {oferta} Reply STOP to opt out.',
@@ -863,7 +864,7 @@ const AUTOS = [
   ['sms_welcome', 'SMS de boas-vindas', 'Logo depois do cadastro, com o código e o link do QR.'],
   ['sms_reminder', 'Lembrete antes do cupom vencer', 'Para quem ainda não usou a entrada grátis.', 'dias antes de vencer'],
   ['sms_birthday', 'Feliz aniversário', 'No dia do aniversário, com a sobremesa grátis.'],
-  ['sms_missyou', 'Sentimos sua falta', 'Para quem deixou o cupom vencer sem voltar.', 'dias depois de vencer'],
+  ['sms_missyou', 'Segunda chance', 'Para quem deixou a entrada grátis vencer sem voltar: manda um QR novo, de uso único.', 'dias depois de vencer'],
 ];
 let autoT = null;
 function salvarAutoDepois() {
@@ -873,6 +874,7 @@ function salvarAutoDepois() {
     AUTOS.forEach(([k, , , dl]) => {
       body[k] = { on: $('a-on-' + k).checked, midia: $('a-img-' + k).value, txt: {} };
       if (dl) body[k].dias = Number($('a-dias-' + k).value);
+      if ($('a-of-' + k)) { body[k].oferta = $('a-of-' + k).value; body[k].validade = Number($('a-val-' + k).value); }
       LINGS.forEach(([l]) => body[k].txt[l] = $('a-' + k + '-' + l).value);
     });
     const r = await fetch('/api/auto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -897,7 +899,8 @@ function renderAuto() {
   const opts = opcoesFoto().map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
   $('autos').innerHTML = AUTOS.map(([k, t, d, dl]) => `<div class="card"><div class="arow">
       <div class="txt"><h3>${t}</h3><p>${d}${dl ? ` <input class="inp" type="number" min="1" max="90" id="a-dias-${k}" style="width:64px;padding:4px 8px;display:inline-block"> ${dl}` : ''}</p>
-      <p style="margin-top:4px">${enviados(k)} enviados nos últimos 60 dias</p></div>
+      ${k === 'sms_missyou' ? `<p style="margin-top:6px">QR novo: <input class="inp" id="a-of-${k}" style="width:220px;padding:4px 8px;display:inline-block"> vale <input class="inp" type="number" min="1" max="60" id="a-val-${k}" style="width:58px;padding:4px 8px;display:inline-block"> dias</p>` : ''}
+      <p style="margin-top:4px">${enviados(k)} enviados nos últimos 60 dias${k === 'sms_missyou' ? ` · ${(D.ofertas || []).filter(o => o.used_at && !o.campaign_id && /chance/i.test(o.label)).length} voltaram` : ''}</p></div>
       <label class="sw" title="Ligar/desligar"><input type="checkbox" id="a-on-${k}"><span></span></label></div>
       <details class="more"><summary>Editar mensagem e imagem</summary>
       <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="l" for="a-img-${k}" style="margin:0">Imagem</label><select class="inp" id="a-img-${k}" style="width:auto">${opts}</select><span class="muted">com imagem vira MMS (~$0,03), sem imagem SMS simples</span></div>
@@ -908,6 +911,7 @@ function renderAuto() {
     $('a-on-' + k).checked = !!a.on;
     $('a-img-' + k).value = a.midia || '';
     if (dl) $('a-dias-' + k).value = a.dias;
+    if ($('a-of-' + k)) { $('a-of-' + k).value = a.oferta || ''; $('a-val-' + k).value = a.validade || 7; }
     LINGS.forEach(([l]) => $('a-' + k + '-' + l).value = (a.txt || {})[l] || '');
   });
   $('autos').oninput = salvarAutoDepois; $('autos').onchange = salvarAutoDepois;
@@ -1092,11 +1096,11 @@ function abrirCliente(id) {
       <dt>Celular</dt><dd><a href="tel:${esc(c.phone)}">${esc(fmtTel(c.phone))}</a></dd>
       <dt>E-mail</dt><dd>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '—'}</dd>
       <dt>Aniversário</dt><dd>${esc(fmtAniv(c.bday) || '—')}</dd>
-      <dt>Cadastro</dt><dd>${esc(fmtDataAno(c.created_at))}${c.table_no ? ' · mesa ' + esc(c.table_no) : ''}</dd>
+      <dt>Cadastro</dt><dd>${esc(fmtDataAno(c.created_at))}${c.table_no && String(c.table_no) !== '900' ? ' · mesa ' + esc(c.table_no) : ''}</dd>
       <dt>Língua</dt><dd>${esc({ pt: 'Português', en: 'Inglês', es: 'Espanhol' }[c.lang] || c.lang || '—')}</dd>
       <dt>Aceita SMS</dt><dd>${c.consent ? 'Sim' : 'Não'}</dd>
       <dt>Cupom</dt><dd>${esc(c.code)}<br><span style="color:var(--mute)">${c.redeemed_at ? 'Usado em ' + esc(fmtDataAno(c.redeemed_at)) : 'Vale de ' + esc(fmtData(c.valid_from || c.created_at)) + ' até ' + esc(fmtData(c.expires_at))}</span></dd>
-      <dt>Veio por</dt><dd>${c.indicador ? esc(c.indicador.name) + ' (indicação)' : 'QR da mesa'}</dd>
+      <dt>Veio por</dt><dd>${c.indicador ? esc(c.indicador.name) + ' (indicação)' : String(c.table_no) === '900' ? 'Convite por e-mail (cliente do site)' : 'QR da mesa'}</dd>
       <dt>Indicou</dt><dd>${amigos.length ? amigos.map(a => esc(a.name)).join(', ') : 'Ninguém ainda'}</dd>
       <dt>Prêmios</dt><dd>${prem.length ? prem.map(p => esc(p.label) + (p.used_at ? ' (usado)' : '')).join('<br>') : '—'}</dd>
       <dt>Visitas</dt><dd>${c.visitas ? c.visitas + (c.visitas === 1 ? ' visita' : ' visitas') + ' · última ' + esc(fmtDataAno(c.ultimaVisita)) : 'Nenhuma registrada'}</dd>
