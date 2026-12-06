@@ -2,6 +2,8 @@ name = "samba-painel"
 main = "src/worker.js"
 compatibility_date = "2025-11-01"
 workers_dev = true
+account_id = "1c4f5b3d4af51c7775e189804e7ebaa2"
+keep_vars = true
 
 [[d1_databases]]
 binding = "DB"
@@ -15,3 +17,7 @@ fallthrough = true
 
 [triggers]
 crons = ["*/15 * * * *"]
+
+[[services]]
+binding = "CUPONS"
+service = "samba-cupons"
