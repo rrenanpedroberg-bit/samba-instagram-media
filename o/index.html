@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121212">
+<title>Samba Brazil · Offer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c;--green:#3fb771;--red:#e0705f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+.brand{font-family:'Playfair Display',serif;font-size:28px;color:var(--gold2);margin:0}
+.addr{color:var(--mute);font-size:13px;margin:2px 0 22px}
+.card{width:100%;max-width:380px;background:var(--card);border:2px dashed var(--gold);border-radius:24px;padding:24px 22px;text-align:center}
+.hi{font-size:18px;font-weight:600;margin:0}
+.what{color:var(--mute);margin:4px 0 0}
+#what{font-family:"Playfair Display",serif;font-size:26px;color:var(--gold2);font-weight:700;margin-top:6px}
+.qr{width:236px;height:236px;margin:18px auto 10px;background:#fff;border-radius:16px;padding:12px}
+.qr svg{width:100%;height:100%;display:block}
+.code{font-size:30px;font-weight:700;letter-spacing:.06em;color:var(--gold2);margin:4px 0}
+.st{display:inline-block;margin:6px 0 4px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.st.valid{background:#15301f;color:#9fe0b8}
+.st.not_yet{background:#3a2f18;color:var(--gold2)}
+.st.used,.st.expired{background:#3a1d19;color:#f2b3a8}
+.small{color:var(--mute);font-size:13px;margin:8px 0 0}
+.tip{max-width:380px;color:var(--mute);font-size:13px;text-align:center;margin:16px 0 0}
+.btn{display:inline-block;margin-top:18px;background:var(--gold);color:#1a1307;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:14px}
+.langs{display:flex;gap:6px;margin-bottom:14px}
+.langs button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--gold);color:#1a1307;border-color:var(--gold)}
+.dim .qr{opacity:.25}
+</style>
+</head>
+<body>
+<div class="langs"><button id="len">EN</button><button id="lpt">PT</button><button id="les">ES</button></div>
+<p class="brand">Samba Brazil</p>
+<p class="addr">7438 Collins Ave, Miami Beach</p>
+<div class="card" id="card">
+  <p class="hi" id="hi"></p>
+  <p class="what" id="what"></p>
+  <div class="qr" id="qr" role="img"></div>
+  <div class="code" id="code"></div>
+  <div class="st" id="st" hidden></div>
+  <p class="small" id="when"></p>
+  <p class="small" id="terms"></p>
+</div>
+<p class="tip" id="tip"></p>
+<a class="btn" href="/menu/" id="menu"></a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const API = 'https://samba-painel.rrenanpedroberg.workers.dev';
+const $ = id => document.getElementById(id);
+const raw = (location.search.slice(1).split('&')[0] || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 5);
+const T = {
+  en: { hi: n => n ? `Hi, ${n}!` : 'Your offer', valid: 'Valid now', not_yet: 'Not valid yet', used: 'Already used', expired: 'Expired',
+        until: 'Valid until', from: 'Valid from', terms: 'One per customer · dine-in only · show this QR before ordering.',
+        tip: 'Show this QR to your server. Tip: take a screenshot so you have it offline.', menu: 'See the menu', nf: 'Offer not found. Check the link.', loc: 'en-US' },
+  pt: { hi: n => n ? `Oi, ${n}!` : 'Sua oferta', valid: 'Valendo agora', not_yet: 'Ainda não começou', used: 'Já usada', expired: 'Vencida',
+        until: 'Vale até', from: 'Vale a partir de', terms: 'Uma por cliente · só no salão · mostre o QR antes de pedir.',
+        tip: 'Mostre este QR ao garçom. Dica: tire um print para ter sem internet.', menu: 'Ver o cardápio', nf: 'Oferta não encontrada. Confira o link.', loc: 'pt-BR' },
+  es: { hi: n => n ? `¡Hola, ${n}!` : 'Tu oferta', valid: 'Válida ahora', not_yet: 'Aún no empieza', used: 'Ya usada', expired: 'Vencida',
+        until: 'Válida hasta', from: 'Válida desde', terms: 'Una por cliente · solo en el restaurante · muestra el QR antes de pedir.',
+        tip: 'Muestra este QR a tu mesero. Consejo: toma una captura para tenerlo sin internet.', menu: 'Ver el menú', nf: 'Oferta no encontrada. Revisa el enlace.', loc: 'es-US' },
+};
+let lang = (navigator.language || 'en').slice(0, 2); if (!T[lang]) lang = 'en';
+try { const s = localStorage.getItem('samba_lang'); if (T[s]) lang = s; } catch (e) {}
+let D = null;
+function draw() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  ['en', 'pt', 'es'].forEach(l => $('l' + l).setAttribute('aria-pressed', l === lang));
+  $('hi').textContent = t.hi(D && D.nome);
+  $('what').textContent = D && D.label ? D.label : '';
+  $('tip').textContent = t.tip; $('menu').textContent = t.menu; $('terms').textContent = t.terms;
+  $('code').textContent = raw;
+  if (D && D.status === 'not_found') { $('what').textContent = t.nf; $('qr').hidden = true; $('code').textContent = ''; return; }
+  if (D) {
+    $('st').hidden = false; $('st').className = 'st ' + D.status; $('st').textContent = t[D.status] || '';
+    const f = d => new Date(d).toLocaleString(t.loc, { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+    $('when').textContent = D.status === 'not_yet' ? `${t.from} ${f(D.inicio)} · ${t.until} ${f(D.fim)}` : D.status === 'valid' ? `${t.until} ${f(D.fim)}` : '';
+    $('card').classList.toggle('dim', D.status === 'used' || D.status === 'expired');
+  }
+}
+['en', 'pt', 'es'].forEach(l => $('l' + l).onclick = () => { lang = l; try { localStorage.setItem('samba_lang', l); } catch (e) {} draw(); });
+if (raw) {
+  const q = qrcode(0, 'M'); q.addData('https://sambabrazilmiami.com/o/?' + raw); q.make();
+  $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  $('qr').setAttribute('aria-label', 'QR ' + raw);
+  fetch(API + '/pub/oferta?c=' + encodeURIComponent(raw)).then(r => r.json()).then(d => {
+    D = d; if (d.lang && T[d.lang]) { try { if (!localStorage.getItem('samba_lang')) lang = d.lang; } catch (e) { lang = d.lang; } }
+    draw();
+  }).catch(() => {});
+} else { D = { status: 'not_found' }; }
+draw();
+}
+</script>
+</body>
+</html>
