@@ -263,7 +263,7 @@ $('f').addEventListener('submit',async e=>{
   if(!$('consent').checked)return;
   if(email&&!/^\S+@\S+\.\S+$/.test(email)){$('err').textContent=t.errEmail;return}
   $('err').textContent='';$('getbtn').disabled=true;
-  const table=(location.hash.match(/mesa-(\d+)/)||[])[1]||null;
+  const table=(location.hash.match(/mesa-(\d+)/)||[])[1]||(new URLSearchParams(location.search).get('src')==='email'?'900':null);
   try{
     const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref')})});
     const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
