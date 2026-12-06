@@ -64,6 +64,8 @@ async function prepararBanco(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS contatos (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, email TEXT UNIQUE, phone TEXT, origem TEXT, pedidos INTEGER, gasto REAL, ultimo_pedido TEXT, lang TEXT, created_at TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS compras (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, quem TEXT, role TEXT, itens TEXT NOT NULL, obs TEXT, n INTEGER, status TEXT DEFAULT \'nova\', done_at TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS imagens (id TEXT PRIMARY KEY, nome TEXT, mime TEXT NOT NULL, data TEXT NOT NULL, bytes INTEGER, created_at TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS acessos (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, funcao TEXT NOT NULL, pin_h TEXT UNIQUE NOT NULL, tel TEXT, ativo INTEGER DEFAULT 1, created_at TEXT, ultimo TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS escala (semana TEXT PRIMARY KEY, dados TEXT NOT NULL, updated_at TEXT)'),
   ]);
   // colunas novas (v3): uma por vez, ignora se já existe
   for (const sql of ['ALTER TABLE outbox ADD COLUMN media TEXT', 'ALTER TABLE outbox ADD COLUMN sid TEXT', 'ALTER TABLE outbox ADD COLUMN dlv TEXT',
@@ -148,12 +150,21 @@ async function saldoTwilio(env) {
 }
 
 // ---------------- sessão ----------------
+// Cookie: exp.role.uid.sig  (uid 0 = senha do dono ou PIN antigo do garçom; >0 = login criado em Acessos)
+const FUNCAO_ROLE = { garcom: 'g', cozinha: 'c' };
+const pinHash = (env, pin) => hmac(env.PAINEL_SENHA, 'pin:' + pin);
 async function sessao(req, env) {
   const c = (req.headers.get('Cookie') || '').split(/;\s*/).find(x => x.startsWith(COOKIE + '='));
   if (!c || !env.PAINEL_SENHA) return null;
-  const [exp, role, sig] = c.slice(COOKIE.length + 1).split('.');
-  if (!exp || !sig || !['d', 'g'].includes(role) || Number(exp) < Date.now()) return null;
-  return igual(sig, await hmac(env.PAINEL_SENHA, `painel:${exp}:${role}`)) ? role : null;
+  const parts = c.slice(COOKIE.length + 1).split('.');
+  const [exp, role] = parts, uid = parts.length === 4 ? parts[2] : '0', sig = parts[parts.length - 1];
+  if (!exp || !sig || !['d', 'g', 'c'].includes(role) || !/^\d+$/.test(uid) || Number(exp) < Date.now()) return null;
+  const msg = parts.length === 4 ? `painel:${exp}:${role}:${uid}` : `painel:${exp}:${role}`;
+  if (!igual(sig, await hmac(env.PAINEL_SENHA, msg))) return null;
+  if (uid === '0') return { role, uid: 0, nome: role === 'd' ? 'Dono' : '' };
+  const a = await env.DB.prepare('SELECT id, nome, funcao, ativo FROM acessos WHERE id=?1').bind(Number(uid)).first();
+  if (!a || !a.ativo || FUNCAO_ROLE[a.funcao] !== role) return null; // desativado = sai na hora
+  return { role, uid: a.id, nome: a.nome };
 }
 async function login(req, env) {
   if (!env.PAINEL_SENHA) return json({ erro: 'sem_senha' }, 503);
@@ -162,7 +173,14 @@ async function login(req, env) {
   if (t && t.n >= 6 && t.ate > Date.now()) return json({ erro: 'espere' }, 429);
   let body = {}; try { body = await req.json(); } catch (e) {}
   const s = String(body.senha || '').trim();
-  const role = igual(s, env.PAINEL_SENHA) ? 'd' : (env.GARCOM_PIN && igual(s, env.GARCOM_PIN)) ? 'g' : null;
+  let role = igual(s, env.PAINEL_SENHA) ? 'd' : (env.GARCOM_PIN && igual(s, env.GARCOM_PIN)) ? 'g' : null, uid = 0, nome = '';
+  if (!role && /^\d{4,8}$/.test(s)) {
+    const a = await env.DB.prepare('SELECT id, nome, funcao FROM acessos WHERE pin_h=?1 AND ativo=1').bind(await pinHash(env, s)).first();
+    if (a && FUNCAO_ROLE[a.funcao]) {
+      role = FUNCAO_ROLE[a.funcao]; uid = a.id; nome = a.nome;
+      await env.DB.prepare('UPDATE acessos SET ultimo=?1 WHERE id=?2').bind(new Date().toISOString(), a.id).run();
+    }
+  }
   if (!role) {
     const n = (t && t.ate > Date.now() ? t.n : 0) + 1;
     tentativas.set(ip, { n, ate: Date.now() + 10 * 60 * 1000 });
@@ -171,8 +189,8 @@ async function login(req, env) {
   }
   tentativas.delete(ip);
   const exp = Date.now() + DIAS_SESSAO * 864e5;
-  const sig = await hmac(env.PAINEL_SENHA, `painel:${exp}:${role}`);
-  return json({ ok: true, role }, 200, { 'Set-Cookie': `${COOKIE}=${exp}.${role}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${DIAS_SESSAO * 86400}` });
+  const sig = await hmac(env.PAINEL_SENHA, `painel:${exp}:${role}:${uid}`);
+  return json({ ok: true, role, nome }, 200, { 'Set-Cookie': `${COOKIE}=${exp}.${role}.${uid}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${DIAS_SESSAO * 86400}` });
 }
 
 // ---------------- configurações ----------------
@@ -857,7 +875,7 @@ async function painelExtra(req, env, p) {
 }
 
 // ---------------- lista de compras ----------------
-async function compras(req, env, p, role) {
+async function compras(req, env, p, role, eu = {}) {
   let b = {}; if (req.method === 'POST') { try { b = await req.json(); } catch (e) {} }
   if (p === '/api/compras/catalogo') {
     const u = await env.DB.prepare('SELECT itens FROM compras ORDER BY id DESC LIMIT 1').first();
@@ -868,7 +886,7 @@ async function compras(req, env, p, role) {
     const itens = (Array.isArray(b.itens) ? b.itens : []).slice(0, 400).map(x => ({ secao: String(x.secao || '').slice(0, 10), secaoNome: String(x.secaoNome || '').slice(0, 40),
       nome: String(x.nome || '').slice(0, 60), cod: String(x.cod || '').slice(0, 12), qtd: Math.max(0, Math.min(999, Math.round(Number(x.qtd) || 0))), extra: !!x.extra })).filter(x => x.nome && x.qtd > 0);
     if (!itens.length) return json({ erro: 'vazia' }, 400);
-    const quem = String(b.quem || '').trim().slice(0, 40), obs = String(b.obs || '').trim().slice(0, 1000);
+    const quem = String(b.quem || eu.nome || '').trim().slice(0, 40), obs = String(b.obs || '').trim().slice(0, 1000);
     const r = await env.DB.prepare('INSERT INTO compras (created_at, quem, role, itens, obs, n) VALUES (?1,?2,?3,?4,?5,?6)')
       .bind(new Date().toISOString(), quem, role, JSON.stringify(itens), obs, itens.length).run();
     let aviso = false;
@@ -886,6 +904,146 @@ async function compras(req, env, p, role) {
     return json({ ok: true });
   }
   return json({ erro: 'rota' }, 404);
+}
+
+// ---------------- acessos (logins da equipe) ----------------
+async function acessos(req, env, p) {
+  let b = {}; if (req.method === 'POST') { try { b = await req.json(); } catch (e) {} }
+  if (p === '/api/acessos') {
+    const { results } = await env.DB.prepare('SELECT id, nome, funcao, tel, ativo, created_at, ultimo FROM acessos ORDER BY ativo DESC, nome').all();
+    return json({ acessos: results });
+  }
+  if (p === '/api/acessos/salvar' && req.method === 'POST') {
+    const id = Number(b.id) || 0, nome = String(b.nome || '').trim().slice(0, 40), funcao = FUNCAO_ROLE[b.funcao] ? b.funcao : '';
+    const pin = String(b.pin || '').trim(), tel = String(b.tel || '').trim() ? telE164(b.tel) : '';
+    if (!nome) return json({ erro: 'Escreva o nome.' }, 400);
+    if (!funcao) return json({ erro: 'Escolha a função.' }, 400);
+    if (tel && !/^\+\d{10,15}$/.test(tel)) return json({ erro: 'Celular inválido.' }, 400);
+    if (!id && !pin) return json({ erro: 'Crie um PIN.' }, 400);
+    let pin_h = null;
+    if (pin) {
+      if (!/^\d{4,8}$/.test(pin)) return json({ erro: 'O PIN tem que ter de 4 a 8 números.' }, 400);
+      if (/^(\d)\1+$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin)) return json({ erro: 'PIN muito fácil (ex.: 1111, 1234). Escolha outro.' }, 400);
+      if ((env.GARCOM_PIN && pin === env.GARCOM_PIN) || pin === env.PAINEL_SENHA) return json({ erro: 'Esse PIN já é usado. Escolha outro.' }, 400);
+      pin_h = await pinHash(env, pin);
+      const dup = await env.DB.prepare('SELECT id FROM acessos WHERE pin_h=?1').bind(pin_h).first();
+      if (dup && dup.id !== id) return json({ erro: 'Outra pessoa já usa esse PIN. Escolha outro.' }, 400);
+    }
+    const ativo = b.ativo === false ? 0 : 1;
+    if (id) {
+      await env.DB.prepare('UPDATE acessos SET nome=?1, funcao=?2, tel=?3, ativo=?4, pin_h=COALESCE(?5, pin_h) WHERE id=?6').bind(nome, funcao, tel, ativo, pin_h, id).run();
+      return json({ ok: true, id });
+    }
+    const r = await env.DB.prepare('INSERT INTO acessos (nome, funcao, pin_h, tel, ativo, created_at) VALUES (?1,?2,?3,?4,1,?5)').bind(nome, funcao, pin_h, tel, new Date().toISOString()).run();
+    return json({ ok: true, id: r.meta.last_row_id });
+  }
+  if (p === '/api/acessos/apagar' && req.method === 'POST') {
+    await env.DB.prepare('DELETE FROM acessos WHERE id=?1').bind(Number(b.id) || 0).run();
+    return json({ ok: true });
+  }
+  return json({ erro: 'rota' }, 404);
+}
+
+// ---------------- escala da cozinha ----------------
+// Modelo: 2 na cozinha todo dia (abre 11h / outro 17h seg–qui, 12h sex–dom) + pizza 17h–22h sex–dom.
+// Colunas X, Y, Z giram toda semana: [a,b,c] -> [c,a,b]. Z é quem tem 2 folgas (qua e qui).
+const T = (ini, fim, pizza) => ({ ini, fim, ...(pizza ? { pizza: true } : {}) });
+const MODELO = [ // seg..dom × [X, Y, Z]
+  [null, T('17:00', '22:00'), T('11:00', '22:00')],
+  [T('17:00', '22:00'), null, T('11:00', '22:00')],
+  [T('11:00', '22:00'), T('17:00', '22:00'), null],
+  [T('17:00', '22:00'), T('11:00', '22:00'), null],
+  [T('11:00', '22:00'), T('12:00', '22:00'), T('17:00', '22:00', 1)],
+  [T('12:00', '22:00'), T('17:00', '22:00', 1), T('11:00', '22:00')],
+  [T('17:00', '22:00', 1), T('11:00', '22:00'), T('12:00', '22:00')],
+];
+const ESC_PADRAO = { equipe: ['Jean', 'Rafael', 'Arthur'], ancora: '2026-12-07', sms: false };
+async function lerEscCfg(env) {
+  const r = await env.DB.prepare("SELECT value FROM settings WHERE key='escala_cfg'").first();
+  let v = {}; try { v = r ? JSON.parse(r.value) : {}; } catch (e) {}
+  return { ...ESC_PADRAO, ...v };
+}
+const diaUTC = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const isoUTC = ms => new Date(ms).toISOString().slice(0, 10);
+function segunda(s) { const ms = diaUTC(s); const dow = (new Date(ms).getUTCDay() + 6) % 7; return isoUTC(ms - dow * 864e5); }
+const horasTurno = t => !t ? 0 : ((+t.fim.slice(0, 2) * 60 + +t.fim.slice(3)) - (+t.ini.slice(0, 2) * 60 + +t.ini.slice(3))) / 60;
+function gerarSemana(cfg, sem) {
+  const eq = cfg.equipe.slice(0, 3);
+  if (eq.length < 3) return {};
+  let k = Math.round((diaUTC(sem) - diaUTC(segunda(cfg.ancora))) / (7 * 864e5)) % 3; if (k < 0) k += 3;
+  let ord = eq.slice(); for (let i = 0; i < k; i++) ord = [ord[2], ord[0], ord[1]];
+  const g = {}; eq.forEach(n => { const col = ord.indexOf(n); g[n] = MODELO.map(dia => dia[col]); });
+  return g;
+}
+async function semanaEscala(env, sem) {
+  const cfg = await lerEscCfg(env);
+  const r = await env.DB.prepare('SELECT dados FROM escala WHERE semana=?1').bind(sem).first();
+  let grade = null; try { grade = r ? JSON.parse(r.dados) : null; } catch (e) {}
+  return { cfg, grade: grade || gerarSemana(cfg, sem), editado: !!grade };
+}
+function limparGrade(g) {
+  const out = {};
+  for (const [nome, dias] of Object.entries(g || {}).slice(0, 8)) {
+    const n = String(nome).trim().slice(0, 40); if (!n || !Array.isArray(dias)) continue;
+    out[n] = Array.from({ length: 7 }, (_, i) => { const t = dias[i];
+      if (!t || !/^\d\d:\d\d$/.test(t.ini || '') || !/^\d\d:\d\d$/.test(t.fim || '') || horasTurno(t) <= 0) return null;
+      return T(t.ini, t.fim, !!t.pizza); });
+  }
+  return out;
+}
+async function escala(req, env, p, s) {
+  const url = new URL(req.url);
+  let b = {}; if (req.method === 'POST') { try { b = await req.json(); } catch (e) {} }
+  if (p === '/api/escala') {
+    const q = url.searchParams.get('semana'), hj = hojeNY();
+    // domingo já mostra a semana que começa amanhã
+    const sem = segunda(/^\d{4}-\d\d-\d\d$/.test(q || '') ? q : (new Date(diaUTC(hj)).getUTCDay() === 0 ? isoUTC(diaUTC(hj) + 864e5) : hj));
+    const { cfg, grade, editado } = await semanaEscala(env, sem);
+    const out = { semana: sem, grade, editado, eu: s.nome || '' };
+    if (s.role === 'd') { out.cfg = cfg; const { results } = await env.DB.prepare("SELECT nome, tel FROM acessos WHERE funcao='cozinha' AND ativo=1").all(); out.equipeAcessos = results.map(x => ({ nome: x.nome, sms: !!x.tel })); }
+    return json(out);
+  }
+  if (s.role !== 'd') return json({ erro: 'so_dono' }, 403);
+  if (p === '/api/escala/salvar' && req.method === 'POST') {
+    const sem = segunda(String(b.semana || hojeNY()));
+    await env.DB.prepare('INSERT INTO escala (semana, dados, updated_at) VALUES (?1,?2,?3) ON CONFLICT(semana) DO UPDATE SET dados=?2, updated_at=?3')
+      .bind(sem, JSON.stringify(limparGrade(b.grade)), new Date().toISOString()).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/escala/resetar' && req.method === 'POST') {
+    await env.DB.prepare('DELETE FROM escala WHERE semana=?1').bind(segunda(String(b.semana || hojeNY()))).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/escala/cfg' && req.method === 'POST') {
+    const cfg = await lerEscCfg(env);
+    if (Array.isArray(b.equipe)) { const e = b.equipe.map(x => String(x || '').trim().slice(0, 40)).filter(Boolean); if (e.length === 3 && new Set(e).size === 3) cfg.equipe = e; else return json({ erro: 'Coloque 3 nomes diferentes.' }, 400); }
+    if (typeof b.sms === 'boolean') cfg.sms = b.sms;
+    if (/^\d{4}-\d\d-\d\d$/.test(b.ancora || '')) cfg.ancora = segunda(b.ancora);
+    await env.DB.prepare("INSERT INTO settings (key, value, updated_at) VALUES ('escala_cfg', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value=?1, updated_at=?2").bind(JSON.stringify(cfg), new Date().toISOString()).run();
+    return json({ ok: true, cfg });
+  }
+  return json({ erro: 'rota' }, 404);
+}
+const DIAS_ABREV = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
+const hCurta = h => h.endsWith(':00') ? String(+h.slice(0, 2)) + 'h' : h.replace(':', 'h');
+// Domingo 19h: manda a escala da semana seguinte por SMS para quem da cozinha tem celular cadastrado.
+async function smsEscala(env) {
+  const p = nyParts(); const hoje = hojeNY();
+  if (new Date(diaUTC(hoje)).getUTCDay() !== 0 || Number(p.hour) % 24 !== 19 || !canais(env).sms) return;
+  const cfg = await lerEscCfg(env); if (!cfg.sms) return;
+  const sem = isoUTC(diaUTC(hoje) + 864e5), chave = 'escala_sms_' + sem;
+  if (await env.DB.prepare('SELECT 1 FROM settings WHERE key=?1').bind(chave).first()) return;
+  await env.DB.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?1, '1', ?2)").bind(chave, new Date().toISOString()).run();
+  const { grade } = await semanaEscala(env, sem);
+  const { results } = await env.DB.prepare("SELECT nome, tel FROM acessos WHERE funcao='cozinha' AND ativo=1 AND tel != ''").all();
+  for (const a of results) {
+    const k = Object.keys(grade).find(n => n.toLowerCase() === a.nome.toLowerCase().trim() || n.toLowerCase() === primeiroNome(a.nome).toLowerCase());
+    if (!k) continue;
+    const dias = grade[k], tot = dias.reduce((x, t) => x + horasTurno(t), 0);
+    const linhas = dias.map((t, i) => `${DIAS_ABREV[i]} ${t ? hCurta(t.ini) + '-' + hCurta(t.fim) + (t.pizza ? ' pizza' : '') : 'folga'}`).join('\n');
+    const d0 = sem.slice(8, 10) + '/' + sem.slice(5, 7);
+    try { await twilio(env, { to: a.tel, body: semAcento(`Samba Brazil - sua escala da semana (${d0}), ${primeiroNome(a.nome)}:\n${linhas}\nTotal: ${tot}h`) }); } catch (e) {}
+  }
 }
 
 // ---------------- roteador ----------------
@@ -907,12 +1065,16 @@ export default {
     if (p === '/api/login' && req.method === 'POST') return login(req, env);
     if (p === '/api/sair' && req.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
     if (p.startsWith('/api/')) {
-      const role = await sessao(req, env);
-      if (!role) return json({ erro: 'login' }, 401);
-      if (p === '/api/quem') return json({ role, canais: canais(env), pin: !!env.GARCOM_PIN || env.MOCK_CUPONS === '1' });
-      if (p.startsWith('/api/g/') && req.method === 'POST') return garcom(req, env, p, role);
-      if (p.startsWith('/api/compras/')) return compras(req, env, p, role);
+      const s = await sessao(req, env);
+      if (!s) return json({ erro: 'login' }, 401);
+      const role = s.role;
+      if (p === '/api/quem') return json({ role, nome: s.nome, canais: canais(env), pin: !!env.GARCOM_PIN || env.MOCK_CUPONS === '1' });
+      if (p === '/api/escala' || p.startsWith('/api/escala/')) return escala(req, env, p, s);
+      if (p.startsWith('/api/compras/')) return role === 'g' && p === '/api/compras/lista' ? json({ erro: 'so_dono' }, 403) : compras(req, env, p, role, s);
+      if (role === 'c') return json({ erro: 'so_dono' }, 403);
+      if (p.startsWith('/api/g/') && req.method === 'POST') return garcom(req, env, p, s.nome && s.uid ? `${role}:${s.nome}`.slice(0, 40) : role);
       if (role !== 'd') return json({ erro: 'so_dono' }, 403);
+      if (p === '/api/acessos' || p.startsWith('/api/acessos/')) return acessos(req, env, p);
       if (p === '/api/dados') return json(await dados(env));
       if (p === '/api/planilha') return planilha(env);
       if (p === '/api/auto' && req.method === 'POST') { let b = {}; try { b = await req.json(); } catch (e) {} return json({ ok: true, auto: await salvarAuto(env, b) }); }
@@ -931,5 +1093,6 @@ export default {
     const h = horaNY();
     if (h >= 9 && h < 20) await rodarAutomacoes(env);
     await enviarLote(env);
+    try { await smsEscala(env); } catch (e) {}
   },
 };

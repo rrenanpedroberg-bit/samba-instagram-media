@@ -17,7 +17,34 @@ a{color:var(--gold2)}
 a.tab,a.btn{text-decoration:none}
 td.tel{white-space:nowrap}
 .hide{display:none!important}
-body.garcom .tab.dono{display:none}
+body.garcom .tab.dono,body.cozinha .tab:not(.coz){display:none}
+body.cozinha .tab.coz{display:flex}
+/* atalhos */
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+.atalho{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);text-decoration:none;min-width:0}
+.atalho:hover{border-color:var(--gold)}
+.atalho svg{width:22px;height:22px;color:var(--gold2)}
+.atalho b{font-size:14px}.atalho span{font-size:12px;color:var(--mute)}
+.atgrupo{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 8px}
+/* escala */
+.esc-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.esc-nav b{min-width:0}
+table.esc{width:100%;border-collapse:collapse;font-size:13px}
+table.esc th,table.esc td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+table.esc th:first-child,table.esc td:first-child{text-align:left}
+table.esc tr.eu td{background:rgba(212,162,76,.1)}
+table.esc .folga{color:var(--mute)}
+table.esc .pz{color:var(--gold2)}
+table.esc select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 4px;font-size:12px;max-width:112px}
+table.esc tfoot td{color:var(--mute);font-size:12px}
+.minha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.minha div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;min-width:0}
+.minha div b{display:block;font-size:13px;margin-bottom:4px}
+.minha div.f{opacity:.55}
+.minha div.hoje{border-color:var(--gold)}
+@media (max-width:560px){.minha{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ac-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
+.ac-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);min-width:0}
 /* login */
 #login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .lbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
@@ -233,7 +260,7 @@ details.lista .corpo{padding:0 16px 16px}
     <img class="llogo" src="https://sambabrazilmiami.com/img/logo.png" alt="Samba Brazil Restaurant and Pizzas" width="900" height="472">
     <p class="sub">Painel do restaurante</p>
     <form id="lform">
-      <input class="inp" id="senha" type="password" placeholder="Senha do dono ou PIN do garçom" autocomplete="current-password" required>
+      <input class="inp" id="senha" type="password" placeholder="Senha do dono ou seu PIN" autocomplete="current-password" required>
       <button class="btn" style="width:100%;margin-top:12px" id="lbtn">Entrar</button>
       <div class="err" id="lerr"></div>
     </form>
@@ -250,9 +277,11 @@ details.lista .corpo{padding:0 16px 16px}
     <button class="tab dono" data-v="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>Campanhas</button>
     <button class="tab dono" data-v="msgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Mensagens<i class="badge hide" id="m-badge"></i></button>
     <button class="tab dono" data-v="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/></svg>Compras<i class="badge hide" id="cp-badge"></i></button>
+    <button class="tab dono coz" data-v="escala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Escala</button>
+    <button class="tab dono" data-v="acessos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Acessos</button>
     <button class="tab dono" data-v="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Automações</button>
-    <button class="tab" data-v="garcom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>Dar baixa</button>
-    <div class="fim"><button class="tab" id="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>Sair</button></div>
+    <button class="tab gar" data-v="garcom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>Dar baixa</button>
+    <div class="fim"><button class="tab coz" id="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>Sair</button></div>
   </nav>
 
   <main>
@@ -260,6 +289,7 @@ details.lista .corpo{padding:0 16px 16px}
     <section id="v-inicio">
       <h1>Bom dia</h1>
       <p class="h1sub" id="hoje"></p>
+      <div id="atalhos"></div>
       <div class="grid kpis" id="kpis"></div>
       <div class="grid two">
         <div class="card chart"><h2>Cadastros nos últimos 30 dias</h2><div id="graf"></div></div>
@@ -405,8 +435,62 @@ details.lista .corpo{padding:0 16px 16px}
     <!-- COMPRAS -->
     <section id="v-compras" class="hide">
       <h1>Compras</h1>
-      <p class="h1sub">Listas semanais feitas pela equipe. Link para o responsável: <a href="/compras" target="_blank" id="cp-link">samba-painel…/compras</a> <button class="btn ghost sm" id="cp-copiar" type="button">Copiar link</button> (entra com o PIN do garçom)</p>
+      <p class="h1sub">Listas semanais feitas pela equipe. Link para o responsável: <a href="/compras" target="_blank" id="cp-link">samba-painel…/compras</a> <button class="btn ghost sm" id="cp-copiar" type="button">Copiar link</button> (entra com o PIN dele, criado em Acessos)</p>
       <div id="cp-listas"></div>
+    </section>
+
+    <!-- ESCALA -->
+    <section id="v-escala" class="hide">
+      <h1>Escala da cozinha</h1>
+      <p class="h1sub" id="esc-sub">Gira sozinha toda semana. Você pode mudar qualquer dia e salvar.</p>
+      <div class="esc-nav">
+        <button class="btn ghost sm" id="esc-ant" type="button" aria-label="Semana anterior">‹</button>
+        <b id="esc-titulo"></b>
+        <button class="btn ghost sm" id="esc-prox" type="button" aria-label="Próxima semana">›</button>
+        <span class="pill aguardando hide" id="esc-edit">alterada à mão</span>
+      </div>
+      <div class="card hide" id="esc-minha"></div>
+      <a class="btn hide" id="esc-compras" href="/compras" style="display:inline-block;margin:0 0 14px">Fazer a lista de compras</a>
+      <div class="card" style="padding:4px 8px"><div class="tablewrap" id="esc-tab"></div></div>
+      <div class="dono-only" id="esc-acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px">
+        <button class="btn sm" id="esc-salvar" type="button" disabled>Salvar alterações</button>
+        <button class="btn ghost sm hide" id="esc-reset" type="button">Voltar ao rodízio automático</button>
+        <button class="btn ghost sm" id="esc-txt" type="button">Copiar escala como texto</button>
+      </div>
+      <div class="card dono-only" id="esc-cfg">
+        <h2>Equipe do rodízio</h2>
+        <p class="muted" style="margin:0 0 10px">Os 3 da cozinha, na ordem da semana de 7 de dezembro. Toda semana a folga dupla passa para o próximo.</p>
+        <div class="ac-form">
+          <label>Pessoa 1<input class="inp" id="esc-n0"></label>
+          <label>Pessoa 2<input class="inp" id="esc-n1"></label>
+          <label>Pessoa 3<input class="inp" id="esc-n2"></label>
+          <button class="btn sm" id="esc-eq" type="button">Salvar equipe</button>
+        </div>
+        <label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="esc-sms"> Mandar a escala da semana por SMS todo domingo às 19h</label>
+        <p class="muted" id="esc-smsinfo" style="margin:6px 0 0;font-size:13px"></p>
+      </div>
+    </section>
+
+    <!-- ACESSOS -->
+    <section id="v-acessos" class="hide">
+      <h1>Acessos</h1>
+      <p class="h1sub">Cada funcionário entra com o próprio PIN e vê só a parte dele. Endereço para todos: <a href="https://sambabrazilmiami.com/admin" target="_blank">sambabrazilmiami.com/admin</a></p>
+      <div class="card">
+        <h2 id="ac-tit">Criar login</h2>
+        <form class="ac-form" id="ac-form">
+          <input type="hidden" id="ac-id">
+          <label>Nome<input class="inp" id="ac-nome" maxlength="40" required></label>
+          <label>Função<select class="inp" id="ac-funcao"><option value="cozinha">Cozinha: escala e lista de compras</option><option value="garcom">Frente: escanear e validar códigos</option></select></label>
+          <label>PIN (4 a 8 números)<input class="inp" id="ac-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+          <label>Celular (opcional, p/ escala por SMS)<input class="inp" id="ac-tel" inputmode="tel" maxlength="20"></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="ac-salvar">Criar login</button><button class="btn ghost sm hide" id="ac-cancelar" type="button">Cancelar</button></div>
+        </form>
+        <div class="err" id="ac-err"></div>
+      </div>
+      <div class="card" style="padding:4px 8px;margin-top:14px"><div class="tablewrap"><table>
+        <thead><tr><th>Nome</th><th>Função</th><th class="hide-m">Celular</th><th class="hide-m">Último acesso</th><th>Status</th><th></th></tr></thead>
+        <tbody id="ac-lista"></tbody></table></div></div>
+      <p class="muted" style="font-size:13px;margin-top:10px">Desativou alguém? Ele sai do painel na hora, mesmo com o celular já logado. O PIN antigo do garçom continua funcionando até você me pedir para desligar.</p>
     </section>
 
     <!-- MENSAGENS -->
@@ -1184,6 +1268,9 @@ function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classLis
 
 function mostrar(v) {
   if (ROLE === 'g') v = 'garcom';
+  if (ROLE === 'c') v = 'escala';
+  if (v === 'escala') carregarEscala();
+  if (v === 'acessos') carregarAcessos();
   if (v !== 'garcom' && lendo) fecharCamera();
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hide', s.id !== 'v-' + v));
   document.querySelectorAll('.tab[data-v]').forEach(t => t.classList.toggle('on', t.dataset.v === v));
@@ -1192,19 +1279,23 @@ function mostrar(v) {
 }
 
 // ---------- dados ----------
-let ROLE = null;
+let ROLE = null, EU = '';
 async function carregar() {
   const q = await fetch('/api/quem', { credentials: 'same-origin' });
   if (q.status === 401) { $('app').classList.add('hide'); $('login').classList.remove('hide'); $('senha').focus(); return; }
-  ROLE = (await q.json()).role;
+  const qj = await q.json(); ROLE = qj.role; EU = qj.nome || '';
   document.body.classList.toggle('garcom', ROLE === 'g');
+  document.body.classList.toggle('cozinha', ROLE === 'c');
+  document.querySelectorAll('.dono-only').forEach(x => x.classList.toggle('hide', ROLE !== 'd'));
+  $('esc-compras').classList.toggle('hide', ROLE !== 'c');
   $('login').classList.add('hide'); $('app').classList.remove('hide');
   if (ROLE === 'g') { mostrar('garcom'); return; }
+  if (ROLE === 'c') { mostrar('escala'); return; }
   const r = await fetch('/api/dados', { credentials: 'same-origin' });
   const j = await r.json();
   j.clientes.sort((a, b) => b.created_at.localeCompare(a.created_at));
   D = enriquecer(j);
-  renderInicio(); renderClientes(); renderGrupos(); renderCampanhas(); renderAuto(); renderMsgs(); carregarCompras();
+  renderAtalhos(); renderInicio(); renderClientes(); renderGrupos(); renderCampanhas(); renderAuto(); renderMsgs(); carregarCompras();
 }
 const recarregar = carregar;
 let CP = [];
@@ -1220,11 +1311,133 @@ async function carregarCompras() {
       ${l.obs ? `<p style="margin-top:12px"><b>Observações:</b> ${esc(l.obs)}</p>` : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-cptxt="${l.id}">Copiar como texto</button><button class="btn ghost sm" data-cpst="${l.id}" data-st="${l.status === 'comprada' ? 'nova' : 'comprada'}">${l.status === 'comprada' ? 'Voltar para nova' : 'Marcar como comprada'}</button></div></div></details>`;
   }).join('') : '<div class="card"><div class="empty">Nenhuma lista ainda. Mande o link acima para quem faz a lista.</div></div>';
+  if (D) renderAtalhos();
 }
 function textoLista(l) {
   const sec = {}; l.itens.forEach(x => (sec[x.secaoNome] = sec[x.secaoNome] || []).push(x));
   return `Lista de compras Samba Brazil · ${fmtDataHora(l.created_at)} · ${l.quem || ''}\n` + Object.entries(sec).map(([n, its]) => `\n*${n}*\n` + its.map(x => `${x.qtd}x ${x.nome}${x.cod ? ' (cód. ' + x.cod + ')' : ''}`).join('\n')).join('\n') + (l.obs ? `\n\nObs.: ${l.obs}` : '');
 }
+
+
+// ---------- atalhos (tela inicial) ----------
+const IC = {
+  clientes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>',
+  campanhas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>',
+  msgs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  grupos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+  compras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/></svg>',
+  escala: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  garcom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>',
+  acessos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>',
+};
+function renderAtalhos() {
+  const novas = (CP || []).filter(x => x.status === 'nova').length, naoLidas = (D.inbox || []).filter(x => !x.lido).length;
+  const grupos = [
+    ['Clientes e marketing', [['clientes', 'Clientes', `${D.clientes.length} cadastrados`], ['campanhas', 'Campanhas', 'SMS e e-mail'], ['msgs', 'Mensagens', naoLidas ? `${naoLidas} sem ler` : 'respostas dos clientes'], ['grupos', 'Grupos', 'quem recebe o quê'], ['auto', 'Automações', 'mensagens automáticas']]],
+    ['Operação', [['compras', 'Compras', novas ? `${novas} lista(s) nova(s)` : 'listas da semana'], ['escala', 'Escala da cozinha', 'horários da semana'], ['garcom', 'Dar baixa', 'escanear cupons e QR'], ['acessos', 'Acessos', 'logins e PINs da equipe']]],
+  ];
+  $('atalhos').innerHTML = grupos.map(([g, its]) => `<div class="atgrupo">${g}</div><div class="atalhos">${its.map(([v, t, s]) => `<button class="atalho" data-ir="${v}" type="button">${IC[v]}<b>${t}</b><span>${esc(s)}</span></button>`).join('')}</div>`).join('');
+}
+
+// ---------- escala ----------
+const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const TURNOS = [['', 'Folga'], ['11:00-22:00', '11h–22h'], ['12:00-22:00', '12h–22h'], ['17:00-22:00', '17h–22h'], ['17:00-22:00-p', '🍕 17h–22h'], ['11:00-17:00', '11h–17h'], ['16:00-22:00', '16h–22h']];
+let ESC = null, ESC_SEM = null, ESC_SUJO = false;
+const hT = t => !t ? 0 : ((+t.fim.slice(0, 2) * 60 + +t.fim.slice(3)) - (+t.ini.slice(0, 2) * 60 + +t.ini.slice(3))) / 60;
+const hC = h => h.endsWith(':00') ? (+h.slice(0, 2)) + 'h' : h.replace(':', 'h');
+const tTxt = t => !t ? 'Folga' : `${t.pizza ? '🍕 ' : ''}${hC(t.ini)}–${hC(t.fim)}`;
+const tKey = t => !t ? '' : `${t.ini}-${t.fim}${t.pizza ? '-p' : ''}`;
+const kT = k => { if (!k) return null; const [ini, fim, pz] = k.split('-'); return { ini, fim, ...(pz ? { pizza: true } : {}) }; };
+function addDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const fmtD = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+async function carregarEscala(sem) {
+  if (ESC_SUJO && !confirm('Você mudou a escala e não salvou. Sair mesmo assim?')) return;
+  ESC_SUJO = false;
+  const r = await fetch('/api/escala' + (sem || ESC_SEM ? '?semana=' + (sem || ESC_SEM) : ''));
+  if (!r.ok) return;
+  ESC = await r.json(); ESC_SEM = ESC.semana; renderEscala();
+}
+function renderEscala() {
+  const g = ESC.grade, nomes = Object.keys(g), dono = ROLE === 'd';
+  const hojeIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  $('esc-titulo').textContent = `Semana de ${fmtD(ESC.semana)} a ${fmtD(addDias(ESC.semana, 6))}`;
+  $('esc-edit').classList.toggle('hide', !ESC.editado);
+  $('esc-reset').classList.toggle('hide', !ESC.editado);
+  $('esc-salvar').disabled = !ESC_SUJO;
+  $('esc-sub').textContent = dono ? 'Gira sozinha toda semana. Você pode mudar qualquer dia e salvar.' : 'Seus horários da semana. Dúvida ou troca? Fale com o Renan.';
+  const eu = nomes.find(n => EU && (n.toLowerCase() === EU.toLowerCase() || n.toLowerCase() === EU.toLowerCase().split(' ')[0]));
+  if (eu) {
+    const tot = g[eu].reduce((a, t) => a + hT(t), 0);
+    $('esc-minha').innerHTML = `<h2>Sua semana, ${esc(eu)} · ${tot}h</h2><div class="minha">${g[eu].map((t, i) => `<div class="${t ? '' : 'f'} ${addDias(ESC.semana, i) === hojeIso ? 'hoje' : ''}"><b>${DIAS[i]} ${fmtD(addDias(ESC.semana, i))}</b>${tTxt(t)}</div>`).join('')}</div>`;
+    $('esc-minha').classList.remove('hide');
+  } else $('esc-minha').classList.add('hide');
+  const cel = (n, i, t) => dono
+    ? `<select data-n="${esc(n)}" data-d="${i}">${(TURNOS.some(([k]) => k === tKey(t)) ? TURNOS : TURNOS.concat([[tKey(t), tTxt(t)]])).map(([k, l]) => `<option value="${k}" ${k === tKey(t) ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+    : `<span class="${!t ? 'folga' : t.pizza ? 'pz' : ''}">${tTxt(t)}</span>`;
+  const noite = DIAS.map((_, i) => nomes.filter(n => { const t = g[n][i]; return t && t.fim >= '22:00'; }).length);
+  const almoco = DIAS.map((_, i) => nomes.filter(n => { const t = g[n][i]; return t && t.ini <= '12:00'; }).length);
+  $('esc-tab').innerHTML = `<table class="esc"><thead><tr><th></th>${DIAS.map((d, i) => `<th>${d}<br><span class="muted">${fmtD(addDias(ESC.semana, i))}</span></th>`).join('')}<th>Horas</th></tr></thead>
+    <tbody>${nomes.map(n => `<tr class="${n === eu ? 'eu' : ''}"><td><b>${esc(n)}</b></td>${g[n].map((t, i) => `<td>${cel(n, i, t)}</td>`).join('')}<td><b>${g[n].reduce((a, t) => a + hT(t), 0)}h</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Almoço</td>${almoco.map(x => `<td>${x}</td>`).join('')}<td></td></tr><tr><td>Noite</td>${noite.map(x => `<td style="${x < 2 ? 'color:var(--red);font-weight:600' : ''}">${x}</td>`).join('')}<td></td></tr></tfoot></table>`;
+  if (dono && ESC.cfg) {
+    ESC.cfg.equipe.forEach((n, i) => { if ($('esc-n' + i) && document.activeElement !== $('esc-n' + i)) $('esc-n' + i).value = n; });
+    $('esc-sms').checked = !!ESC.cfg.sms;
+    const com = (ESC.equipeAcessos || []).filter(x => x.sms).map(x => x.nome);
+    $('esc-smsinfo').textContent = com.length ? `Recebem por SMS: ${com.join(', ')}.` : 'Para receber por SMS, cadastre o celular de cada um em Acessos (função Cozinha, mesmo nome da escala).';
+  }
+}
+function textoEscala() {
+  const g = ESC.grade;
+  return `Escala da cozinha · semana ${fmtD(ESC.semana)} a ${fmtD(addDias(ESC.semana, 6))}\n` + Object.keys(g).map(n => `\n*${n}* (${g[n].reduce((a, t) => a + hT(t), 0)}h)\n` + g[n].map((t, i) => `${DIAS[i]}: ${tTxt(t)}`).join('\n')).join('\n');
+}
+
+// ---------- acessos ----------
+let AC = [];
+async function carregarAcessos() {
+  const r = await fetch('/api/acessos'); if (!r.ok) return;
+  AC = (await r.json()).acessos || [];
+  $('ac-lista').innerHTML = AC.length ? AC.map(a => `<tr><td><b>${esc(a.nome)}</b></td><td>${a.funcao === 'cozinha' ? 'Cozinha' : 'Frente'}</td><td class="hide-m tel">${esc(a.tel || '—')}</td><td class="hide-m">${a.ultimo ? esc(fmtDataHora(a.ultimo)) : 'nunca entrou'}</td>
+    <td><span class="pill ${a.ativo ? 'usado' : 'aguardando'}">${a.ativo ? 'ativo' : 'desativado'}</span></td>
+    <td style="white-space:nowrap"><button class="btn ghost sm" data-acedit="${a.id}" type="button">Editar</button> <button class="btn ghost sm" data-actog="${a.id}" type="button">${a.ativo ? 'Desativar' : 'Ativar'}</button></td></tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty">Nenhum login ainda. Crie o primeiro acima.</div></td></tr>';
+}
+function limparAc() { $('ac-id').value = ''; $('ac-nome').value = ''; $('ac-pin').value = ''; $('ac-tel').value = ''; $('ac-funcao').value = 'cozinha'; $('ac-tit').textContent = 'Criar login'; $('ac-salvar').textContent = 'Criar login'; $('ac-pin').placeholder = ''; $('ac-cancelar').classList.add('hide'); $('ac-err').textContent = ''; }
+async function salvarAc(dados) {
+  const r = await fetch('/api/acessos/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('ac-err').textContent = j.erro || 'Não salvou.'; return false; }
+  return true;
+}
+$('ac-form').onsubmit = async e => {
+  e.preventDefault(); $('ac-err').textContent = '';
+  const id = Number($('ac-id').value) || 0, a = AC.find(x => x.id === id);
+  if (await salvarAc({ id, nome: $('ac-nome').value, funcao: $('ac-funcao').value, pin: $('ac-pin').value, tel: $('ac-tel').value, ativo: a ? !!a.ativo : true })) {
+    const pin = $('ac-pin').value, nome = $('ac-nome').value; limparAc(); await carregarAcessos();
+    if (pin) $('ac-err').innerHTML = `<span style="color:var(--green)">Pronto. ${esc(nome)} entra em sambabrazilmiami.com/admin com o PIN ${esc(pin)}.</span>`;
+  }
+};
+$('ac-cancelar').onclick = limparAc;
+$('ac-lista').onclick = async e => {
+  const ed = e.target.closest('[data-acedit]'), tg = e.target.closest('[data-actog]');
+  if (ed) { const a = AC.find(x => x.id === +ed.dataset.acedit); $('ac-id').value = a.id; $('ac-nome').value = a.nome; $('ac-funcao').value = a.funcao; $('ac-tel').value = a.tel || ''; $('ac-pin').value = ''; $('ac-pin').placeholder = 'deixe vazio para manter'; $('ac-tit').textContent = 'Editar ' + a.nome; $('ac-salvar').textContent = 'Salvar'; $('ac-cancelar').classList.remove('hide'); window.scrollTo(0, 0); }
+  if (tg) { const a = AC.find(x => x.id === +tg.dataset.actog); if (a.ativo && !confirm(`Desativar ${a.nome}? Ele sai do painel na hora.`)) return; if (await salvarAc({ id: a.id, nome: a.nome, funcao: a.funcao, tel: a.tel || '', ativo: !a.ativo })) carregarAcessos(); }
+};
+$('atalhos').onclick = e => { const b = e.target.closest('[data-ir]'); if (b) mostrar(b.dataset.ir); };
+$('esc-ant').onclick = () => carregarEscala(addDias(ESC_SEM, -7));
+$('esc-prox').onclick = () => carregarEscala(addDias(ESC_SEM, 7));
+$('esc-tab').onchange = e => { const s = e.target.closest('select[data-n]'); if (!s) return; ESC.grade[s.dataset.n][+s.dataset.d] = kT(s.value); ESC_SUJO = true; renderEscala(); };
+$('esc-salvar').onclick = async () => {
+  const r = await fetch('/api/escala/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ semana: ESC_SEM, grade: ESC.grade }) });
+  if (r.ok) { ESC_SUJO = false; carregarEscala(ESC_SEM); } else alert('Não salvou. Tente de novo.');
+};
+$('esc-reset').onclick = async () => { if (!confirm('Apagar as mudanças desta semana e voltar ao rodízio automático?')) return; await fetch('/api/escala/resetar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ semana: ESC_SEM }) }); ESC_SUJO = false; carregarEscala(ESC_SEM); };
+$('esc-txt').onclick = async () => { try { await navigator.clipboard.writeText(textoEscala()); $('esc-txt').textContent = 'Copiado'; setTimeout(() => $('esc-txt').textContent = 'Copiar escala como texto', 1500); } catch (e) { prompt('Copie:', textoEscala()); } };
+$('esc-eq').onclick = async () => {
+  const r = await fetch('/api/escala/cfg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ equipe: [0, 1, 2].map(i => $('esc-n' + i).value) }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) return alert(j.erro || 'Não salvou.'); ESC_SUJO = false; carregarEscala(ESC_SEM);
+};
+$('esc-sms').onchange = async () => { await fetch('/api/escala/cfg', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sms: $('esc-sms').checked }) }); };
 
 // ---------- eventos ----------
 $('lform').onsubmit = async e => {

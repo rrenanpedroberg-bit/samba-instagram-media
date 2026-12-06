@@ -65,7 +65,7 @@ textarea.inp{min-height:84px;resize:vertical}
   <div id="login" class="lbox hide">
     <img src="https://sambabrazilmiami.com/img/logo.png" alt="Samba Brazil" style="width:220px;height:auto">
     <h1 style="margin-top:10px">Lista de compras</h1>
-    <p class="sub">Digite o PIN da equipe</p>
+    <p class="sub">Digite o seu PIN</p>
     <form id="lform"><input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="margin-top:14px;text-align:center;font-size:20px"><button class="btn" style="width:100%;margin-top:12px">Entrar</button><div class="err" id="lerr"></div></form>
   </div>
 
@@ -173,6 +173,7 @@ async function iniciar() {
   $('login').classList.add('hide'); $('app').classList.remove('hide'); $('foot').classList.remove('hide');
   $('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   ler(); render();
+  try { const q = await (await fetch('/api/quem')).json(); if (q.nome && q.nome !== 'Dono' && !$('quem').value.trim()) { $('quem').value = q.nome; guardar(); } } catch (e) {}
 }
 iniciar();
 </script>
