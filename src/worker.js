@@ -11,6 +11,8 @@ const SITE = 'https://sambabrazilmiami.com';
 const CUPONS = 'https://samba-cupons.rrenanpedroberg.workers.dev';
 const TWILIO_MSID = 'MG65a33207191446c302901acf7f8736f2';
 const EMAIL_FROM = 'Samba Brazil <hello@sambabrazilmiami.com>';
+const EMAIL_RESPOSTA = 'sambabrazilmiami@gmail.com'; // respostas dos clientes caem aqui
+const EMAIL_POR_RODADA = 60; // envio aos poucos (a cada 15 min) para não cair no spam
 const LOTE = 40;            // envios por rodada (limite de subrequests do Cloudflare)
 const tentativas = new Map();
 
@@ -485,7 +487,7 @@ async function enviarLote(env) {
         await marcar(m.id, 'failed', String(r.code || r.st) + ' ' + String(r.message || '').slice(0, 120));
       }
     } else if (m.channel === 'email') {
-      if (!can.email) continue;
+      if (!can.email || emails.length >= EMAIL_POR_RODADA) continue;
       emails.push(m);
     }
   }
@@ -498,7 +500,7 @@ async function enviarLote(env) {
     const payload = await Promise.all(grupo.map(async m => {
       const mt = lerMeta(m.subject);
       const unsub = await linkSair(env, m.to_addr);
-      return { from: EMAIL_FROM, to: [m.to_addr], subject: mt.assunto, html: emailHtml(env, { corpo: m.body, titulo: mt.assunto, lang: mt.lang, unsub, foto: mt.foto, code: mt.code, ate: mt.ate, oferta: ofs[mt.oferta] || null }), text: limparParaEmail(m.body) + '\n\n' + unsub,
+      return { from: EMAIL_FROM, reply_to: EMAIL_RESPOSTA, to: [m.to_addr], subject: mt.assunto, html: emailHtml(env, { corpo: m.body, titulo: mt.assunto, lang: mt.lang, unsub, foto: mt.foto, code: mt.code, ate: mt.ate, oferta: ofs[mt.oferta] || null }), text: limparParaEmail(m.body) + '\n\n' + unsub,
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
     }));
     const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -645,7 +647,7 @@ async function campanha(req, env, p) {
     if (canal === 'email') {
       const unsub = await linkSair(env, para);
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: EMAIL_FROM, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub, foto: midia,
+        body: JSON.stringify({ from: EMAIL_FROM, reply_to: EMAIL_RESPOSTA, to: [para], subject: '[TESTE] ' + preencher(pega(b.assunto) || b.titulo || 'Samba Brazil', c), html: emailHtml(env, { corpo, titulo: preencher(pega(b.assunto) || b.titulo || '', c), lang: l, unsub, foto: midia,
           code: b.cupom && c.code && c.code !== 'SAMBA-TEST' && !c.redeemed_at && new Date(c.expires_at) > Date.now() ? c.code : '', ate: c.expires_at,
           oferta: ofCode ? { code: ofCode, ...oferta } : null }), text: limparParaEmail(corpo) }) });
       let j = {}; try { j = await r.json(); } catch (e) {}
@@ -757,6 +759,34 @@ async function twilioStatus(req, env) {
   }
   return new Response('', { status: 204 });
 }
+async function importarContatos(env, b) {
+  const rows = Array.isArray(b.rows) ? b.rows.slice(0, 20000) : [];
+  const origem = String(b.origem || 'planilha').slice(0, 30), agora = new Date().toISOString();
+  const ok = rows.map(r => ({ nome: String(r.name || r.nome || '').trim().slice(0, 80), email: String(r.email || '').trim().toLowerCase().slice(0, 120),
+    phone: r.phone ? telE164(r.phone) : null, pedidos: Number(r.ordersCount || r.pedidos) || null, gasto: Number(r.totalPriceAmount || r.gasto) || null,
+    ultimo: r.lastOrderCreationDate || r.ultimo_pedido || null })).filter(r => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(r.email));
+  let n = 0;
+  for (let i = 0; i < ok.length; i += 50) {
+    const res = await env.DB.batch(ok.slice(i, i + 50).map(r => env.DB.prepare(
+      `INSERT INTO contatos (nome, email, phone, origem, pedidos, gasto, ultimo_pedido, lang, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,'en',?8)
+       ON CONFLICT(email) DO UPDATE SET nome=CASE WHEN excluded.nome != '' THEN excluded.nome ELSE contatos.nome END, phone=COALESCE(excluded.phone, contatos.phone),
+       pedidos=COALESCE(excluded.pedidos, contatos.pedidos), gasto=COALESCE(excluded.gasto, contatos.gasto), ultimo_pedido=COALESCE(excluded.ultimo_pedido, contatos.ultimo_pedido)`)
+      .bind(r.nome, r.email, r.phone, origem, r.pedidos, r.gasto, r.ultimo, agora)));
+    n += res.reduce((a, x) => a + (x.meta.changes || 0), 0);
+  }
+  return { ok: true, recebidos: rows.length, validos: ok.length, gravados: n };
+}
+// importação vinda de outro site (ex.: painel do Sauce), com token de 15 min gerado pelo dono
+const CORS_IMP = { 'Access-Control-Allow-Origin': 'https://dashboard.getsauce.com', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
+async function importarPublico(req, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_IMP });
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const r = await env.DB.prepare("SELECT value FROM settings WHERE key='import_token'").first();
+  let t = {}; try { t = JSON.parse(r ? r.value : '{}'); } catch (e) {}
+  if (!t.t || t.ate < Date.now() || !igual(String(b.token || ''), t.t)) return json({ erro: 'token' }, 403, CORS_IMP);
+  await env.DB.prepare("DELETE FROM settings WHERE key='import_token'").run();
+  return json(await importarContatos(env, b), 200, CORS_IMP);
+}
 async function painelExtra(req, env, p) {
   let b = {}; try { b = await req.json(); } catch (e) {}
   if (p === '/api/regras') return json({ ok: true, regras: await salvarRegras(env, b) });
@@ -774,21 +804,12 @@ async function painelExtra(req, env, p) {
     await env.DB.prepare('DELETE FROM imagens WHERE id = ?1').bind(String(b.id || '')).run();
     return json({ ok: true });
   }
-  if (p === '/api/contatos/importar') {
-    const rows = Array.isArray(b.rows) ? b.rows.slice(0, 5000) : [];
-    const origem = String(b.origem || 'site').slice(0, 30), agora = new Date().toISOString();
-    const ok = rows.map(r => ({ nome: String(r.name || r.nome || '').trim().slice(0, 80), email: String(r.email || '').trim().toLowerCase().slice(0, 120),
-      phone: r.phone ? telE164(r.phone) : null, pedidos: Number(r.ordersCount || r.pedidos) || null, gasto: Number(r.totalPriceAmount || r.gasto) || null,
-      ultimo: r.lastOrderCreationDate || r.ultimo_pedido || null })).filter(r => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(r.email));
-    let n = 0;
-    for (let i = 0; i < ok.length; i += 50) {
-      const res = await env.DB.batch(ok.slice(i, i + 50).map(r => env.DB.prepare(
-        `INSERT INTO contatos (nome, email, phone, origem, pedidos, gasto, ultimo_pedido, lang, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,'en',?8)
-         ON CONFLICT(email) DO UPDATE SET nome=excluded.nome, phone=excluded.phone, pedidos=excluded.pedidos, gasto=excluded.gasto, ultimo_pedido=excluded.ultimo_pedido`)
-        .bind(r.nome, r.email, r.phone, origem, r.pedidos, r.gasto, r.ultimo, agora)));
-      n += res.reduce((a, x) => a + (x.meta.changes || 0), 0);
-    }
-    return json({ ok: true, recebidos: rows.length, validos: ok.length, gravados: n });
+  if (p === '/api/contatos/importar') return json(await importarContatos(env, b));
+  if (p === '/api/import-token') {
+    const t = novoCodigo(24);
+    await env.DB.prepare("INSERT INTO settings (key, value, updated_at) VALUES ('import_token', ?1, ?2) ON CONFLICT(key) DO UPDATE SET value=?1, updated_at=?2")
+      .bind(JSON.stringify({ t, ate: Date.now() + 15 * 60 * 1000 }), new Date().toISOString()).run();
+    return json({ ok: true, token: t });
   }
   if (p === '/api/cliente/apagar') {
     const ids = (Array.isArray(b.ids) ? b.ids : [b.id]).map(Number).filter(Boolean).slice(0, 500);
@@ -841,6 +862,7 @@ export default {
     if (p === '/' || p === '/index.html') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
     if (p === '/pub/cupom') return cupomPublico(env, url);
     if (p === '/pub/oferta') return ofertaPublica(env, url);
+    if (p === '/pub/importar') return importarPublico(req, env);
     const mi = p.match(/^\/pub\/img\/(i[a-z0-9]{6,20})\.jpg$/); if (mi) return imagemPublica(env, mi[1]);
     if (p === '/twilio/sms' && req.method === 'POST') return twilioEntrada(req, env);
     if (p === '/twilio/status' && req.method === 'POST') return twilioStatus(req, env);
@@ -861,7 +883,7 @@ export default {
         if (p === '/api/campanha/enviar') ctx.waitUntil(enviarLote(env));
         return r;
       }
-      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder', '/api/cliente/apagar', '/api/contatos/importar'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
+      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder', '/api/cliente/apagar', '/api/contatos/importar', '/api/import-token'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
       if (p === '/api/rodar' && req.method === 'POST') { const a = await rodarAutomacoes(env); const e = await enviarLote(env); return json({ ...a, ...e }); }
     }
     return new Response('Not found', { status: 404 });

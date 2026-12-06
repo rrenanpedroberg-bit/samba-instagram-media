@@ -280,7 +280,8 @@ td.ck{width:34px}td.ck input,th input{width:17px;height:17px;cursor:pointer}
       <p class="h1sub" id="cli-sub"></p>
       <div class="tools">
         <input class="inp" id="busca" type="search" placeholder="Buscar nome, celular, e-mail ou cupom">
-        <a class="btn ghost sm" href="/api/planilha" id="csv">Planilha</a>
+        <a class="btn ghost sm" href="/api/planilha" id="csv">Baixar planilha</a>
+        <button class="btn ghost sm" id="imp-abrir" type="button">Importar lista de e-mails</button>
       </div>
       <div class="chips" id="filtros"></div>
       <div class="selbar hide" id="selbar"><b id="sel-n"></b><button class="btn sm" id="sel-camp">Mandar mensagem para eles</button><button class="btn ghost sm" id="sel-limpar">Limpar seleção</button><button class="btn ghost sm danger" id="sel-apagar">Excluir</button></div>
@@ -641,9 +642,9 @@ async function apagarClientes(ids) {
 function contatosSite() { const em = new Set(D.clientes.map(c => (c.email || '').toLowerCase())); const out = new Set((D.optouts || []).map(o => o.addr)); return (D.contatos || []).filter(c => !em.has(c.email) && !out.has(c.email)); }
 function renderGrupos() {
   const cs = contatosSite();
-  $('gcards').innerHTML = `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">Clientes do site (delivery)</div>
-    <div class="big">${cs.length}</div><p>Pediram pelo seu site do Sauce. Só e-mail (não aceitaram SMS). Convide para o cadastro: lá eles aceitam SMS e ganham a entrada grátis.</p>
-    <div class="acts"><button class="btn ghost sm" id="ver-site">Ver lista</button><button class="btn sm" data-camp="site">Criar campanha</button></div></div>` + GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
+  $('gcards').innerHTML = `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">Lista de e-mails importada</div>
+    <div class="big">${cs.length}</div><p>Clientes que vieram de planilha ou do delivery (ex.: site do Sauce). Só e-mail. Convide para o cadastro: lá eles aceitam SMS e ganham a entrada grátis.</p>
+    <div class="acts"><button class="btn ghost sm" id="ver-site">Ver lista</button><button class="btn ghost sm" id="imp-abrir2">Importar</button><button class="btn sm" data-camp="site">Criar campanha</button></div></div>` + GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
     <div class="big">${D.clientes.filter(g.f).length}</div><p>${esc(g.desc)}</p>
     <div class="acts"><button class="btn ghost sm" data-ver="${g.id}">Ver clientes</button><button class="btn sm" data-camp="${g.id}">Criar campanha</button></div></div>`).join('');
 }
@@ -681,11 +682,11 @@ const OFERTAS = [
   { t: 'Convite clientes do site', g: 'site', canal: 'email', f: 'hero-mesa', a: { en: '{nome}, a free appetizer is waiting for you at Samba Brazil', pt: '', es: '' },
     m: { en: `Hi {nome}! Thank you for ordering from Samba Brazil. We would love to welcome you at our restaurant at 7438 Collins Ave, Miami Beach.
 
-Join our VIP list in 20 seconds and get a FREE appetizer on your next visit, plus a birthday dessert and exclusive offers: sambabrazilmiami.com/menu/?src=email
+Join our VIP list in 20 seconds and get a free appetizer on your next visit, plus a birthday dessert and exclusive offers: sambabrazilmiami.com/menu/?src=email
 
 Oi {nome}! Obrigado por pedir no Samba Brazil. Queremos te receber no nosso salão, na 7438 Collins Ave.
 
-Entre na nossa lista VIP em 20 segundos e ganhe uma entrada GRÁTIS na sua próxima visita, além de sobremesa no aniversário e ofertas exclusivas: sambabrazilmiami.com/menu/?src=email`, pt: '', es: '' } },
+Entre na nossa lista VIP em 20 segundos e ganhe uma entrada grátis na sua próxima visita, além de sobremesa no aniversário e ofertas exclusivas: sambabrazilmiami.com/menu/?src=email`, pt: '', es: '' } },
   { t: 'Sentimos sua falta', g: 'vencido', f: 'picanha', of: ['10% off na conta', '7'], a: { pt: 'Sentimos sua falta, {nome}!', en: 'We miss you, {nome}!', es: '¡Te extrañamos, {nome}!' },
     m: { pt: 'Samba Brazil: Sentimos sua falta, {nome}! Volte esta semana e ganhe 10% off na conta. Mostre o QR ao garçom: {oferta} Responda STOP para sair.',
          en: 'Samba Brazil: We miss you, {nome}! Come back this week for 10% off your bill. Show this QR to your server: {oferta} Reply STOP to opt out.',
@@ -711,7 +712,7 @@ Entre na nossa lista VIP em 20 segundos e ganhe uma entrada GRÁTIS na sua próx
          en: 'Samba Brazil: New on the menu! See the dish on your table in 3D: sambabrazilmiami.com/menu Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Nuevo en el menú! Mira el plato en tu mesa en 3D: sambabrazilmiami.com/menu Responde STOP para salir.' } },
 ];
-const GRUPOS_CAMP = [['manual', 'Escolher clientes…'], ['site', 'Clientes do site (delivery, só e-mail)'], ['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
+const GRUPOS_CAMP = [['manual', 'Escolher clientes…'], ['site', 'Lista de e-mails importada (só e-mail)'], ['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
 let fotoSel = '', publicoN = 0;
 function campos(el, pref, rows) {
   $(el).innerHTML = LINGS.map(([l, n]) => `<div><label for="${pref}-${l}">${n}</label>${rows ? `<textarea class="inp" id="${pref}-${l}"></textarea><div class="count" id="${pref}-${l}-n"></div>` : `<input class="inp" id="${pref}-${l}">`}</div>`).join('');
@@ -1119,9 +1120,50 @@ function abrirCliente(id) {
 const nomeCamp = id => { const c = (D.campanhas || []).find(x => x.id === id); return c ? 'campanha "' + c.title + '"' : 'campanha'; };
 function verSite() {
   const cs = contatosSite();
-  $('drawer').innerHTML = `<button class="x" id="fechar" aria-label="Fechar">×</button><h3>Clientes do site</h3><p class="muted" style="margin:6px 0 14px">${cs.length} pessoas · importados do Sauce · já tiramos quem se cadastrou pelo QR</p>
+  $('drawer').innerHTML = `<button class="x" id="fechar" aria-label="Fechar">×</button><h3>Lista de e-mails importada</h3><p class="muted" style="margin:6px 0 14px">${cs.length} pessoas · já tiramos quem se cadastrou pelo QR e quem cancelou${(() => { const o = {}; cs.forEach(c => o[c.origem || 'planilha'] = (o[c.origem || 'planilha'] || 0) + 1); return ' · ' + Object.entries(o).map(([k, v]) => esc(k) + ': ' + v).join(', '); })()}</p>
     <div class="list">${cs.map(c => `<div class="row" style="cursor:default"><div class="av">${esc(iniciais(c.nome))}</div><div class="n"><b>${esc(c.nome)}</b><span>${esc(c.email)} · ${c.pedidos || 0} pedidos · $${Math.round(c.gasto || 0)}${c.ultimo_pedido ? ' · último ' + esc(fmtDataAno(c.ultimo_pedido)) : ''}</span></div></div>`).join('')}</div>`;
   $('veil').classList.remove('hide'); $('drawer').classList.remove('hide'); $('fechar').onclick = fecharCliente;
+}
+// ---------- importar planilha (CSV ou Excel) ----------
+let impRows = [];
+const COLS = { name: /^(nome|name|full ?name|cliente|customer|customer ?name|guest)$/i, first: /^(first ?name|primeiro ?nome|nome ?pr)/i, last: /^(last ?name|sobrenome|surname)/i,
+  email: /e-?mail/i, phone: /(phone|telefone|celular|mobile|cell|whats)/i };
+function carregarXlsx() { return window.XLSX ? Promise.resolve() : new Promise((ok, err) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = err; document.head.appendChild(s); }); }
+function abrirImport() {
+  $('drawer').innerHTML = `<button class="x" id="fechar" aria-label="Fechar">×</button><h3>Importar lista de e-mails</h3>
+    <p class="muted" style="margin:8px 0 14px">Planilha em Excel ou CSV com nome e e-mail (telefone é opcional). Exporte do seu sistema de delivery, do POS ou de qualquer lista que você já tenha. Esses contatos recebem <b>só e-mail</b>: SMS só depois que a pessoa se cadastra e aceita.</p>
+    <label class="l">De onde vem essa lista</label><input class="inp" id="imp-origem" value="planilha" style="margin-bottom:12px">
+    <input type="file" id="imp-file" accept=".csv,.xlsx,.xls,text/csv" class="inp">
+    <div id="imp-prev" style="margin-top:14px"></div>`;
+  $('veil').classList.remove('hide'); $('drawer').classList.remove('hide'); $('fechar').onclick = fecharCliente;
+  $('imp-file').onchange = async () => {
+    const f = $('imp-file').files[0]; if (!f) return;
+    $('imp-prev').innerHTML = '<p class="muted">Lendo…</p>';
+    try {
+      await carregarXlsx();
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      const lin = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+      let hi = lin.findIndex(r => r.some(c => COLS.email.test(String(c))));
+      if (hi < 0) hi = 0;
+      const head = lin[hi].map(c => String(c).trim()), idx = k => head.findIndex(h => COLS[k].test(h));
+      const ie = idx('email'), iname = idx('name'), ifst = idx('first'), ilst = idx('last'), iph = idx('phone');
+      impRows = lin.slice(hi + 1).map(r => ({ name: iname >= 0 ? r[iname] : [ifst >= 0 ? r[ifst] : '', ilst >= 0 ? r[ilst] : ''].join(' ').trim(), email: ie >= 0 ? String(r[ie]).trim() : (r.find(c => /@/.test(c)) || ''), phone: iph >= 0 ? r[iph] : '' }))
+        .filter(r => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(r.email));
+      const ja = new Set(D.clientes.map(c => (c.email || '').toLowerCase())), jaImp = new Set((D.contatos || []).map(c => c.email));
+      const novos = impRows.filter(r => !ja.has(r.email.toLowerCase()) && !jaImp.has(r.email.toLowerCase())).length;
+      $('imp-prev').innerHTML = `<p><b>${impRows.length}</b> e-mails válidos de ${lin.length - hi - 1} linhas · <b>${novos}</b> novos (o resto já está no painel)</p>
+        <p class="muted">Colunas encontradas: e-mail ${ie >= 0 ? '✓' : '(achei pelo @)'} · nome ${iname >= 0 || ifst >= 0 ? '✓' : '—'} · telefone ${iph >= 0 ? '✓' : '—'}</p>
+        <div class="list" style="margin:8px 0 12px">${impRows.slice(0, 5).map(r => `<div class="row" style="cursor:default"><div class="n"><b>${esc(r.name || '(sem nome)')}</b><span>${esc(r.email)}</span></div></div>`).join('')}</div>
+        <button class="btn" id="imp-ok" ${impRows.length ? '' : 'disabled'}>Importar ${impRows.length} contatos</button> <span class="muted" id="imp-res"></span>`;
+      $('imp-ok').onclick = async () => {
+        $('imp-ok').disabled = true; $('imp-res').textContent = 'Importando…';
+        const r = await fetch('/api/contatos/importar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origem: $('imp-origem').value.trim() || 'planilha', rows: impRows }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { $('imp-res').textContent = `Pronto: ${j.validos} contatos na lista.`; await carregar(); renderGrupos(); }
+        else { $('imp-res').textContent = 'Não importou. Tente de novo.'; $('imp-ok').disabled = false; }
+      };
+    } catch (e) { $('imp-prev').innerHTML = '<p style="color:var(--red)">Não consegui ler esse arquivo. Salve como Excel (.xlsx) ou CSV e tente de novo.</p>'; }
+  };
 }
 function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classList.add('hide'); }
 
@@ -1243,6 +1285,7 @@ $('sel-todos').onchange = () => { (window.__visiveis || []).forEach(id => $('sel
 $('sel-limpar').onclick = () => { SEL.clear(); renderClientes(); };
 $('sel-apagar').onclick = () => apagarClientes([...SEL]);
 $('sel-camp').onclick = irCampanhaManual;
+$('imp-abrir').onclick = abrirImport;
 $('c-grupo').addEventListener('change', renderManual); $('c-canal').addEventListener('change', renderManual);
 $('cm-busca').oninput = renderManual;
 $('cm-lista').onchange = e => { const ck = e.target.closest('[data-msel]'); if (!ck) return; const id = Number(ck.dataset.msel); ck.checked ? SEL.add(id) : SEL.delete(id); renderManual(); contarPublico(); };
@@ -1253,6 +1296,7 @@ $('r-acento').onchange = salvarRegras;
 $('m-lista').onclick = e => { const c = e.target.closest('[data-conv]'); if (c) abrirConversa(c.dataset.conv); };
 $('gcards').onclick = e => {
   if (e.target.closest('#ver-site')) { verSite(); return; }
+  if (e.target.closest('#imp-abrir2')) { abrirImport(); return; }
   const c = e.target.closest('[data-camp]');
   if (c) { if (c.dataset.camp === 'site') { mostrar('campanhas'); usarOferta(OFERTAS[0]); return; } const g = GRUPOS_CAMP.find(x => x[0] === c.dataset.camp); if (g) $('c-grupo').value = g[0]; mostrar('campanhas'); contarPublico(); return; }
   const b = e.target.closest('[data-ver]'); if (b) { filtro = b.dataset.ver; busca = ''; $('busca').value = ''; renderClientes(); mostrar('clientes'); } };
