@@ -3,6 +3,8 @@
 // Secrets: PAINEL_SENHA (dono), GARCOM_PIN (garçom = mesmo PIN da tela antiga),
 //          RESEND_API_KEY (campanhas por e-mail), TWILIO_SID + TWILIO_TOKEN (SMS).
 import PAGE from './page.html';
+import COMPRAS from './compras.html';
+import { CATALOGO } from './compras.js';
 
 const COOKIE = 'sp';
 const DIAS_SESSAO = 30;
@@ -11,6 +13,7 @@ const SITE = 'https://sambabrazilmiami.com';
 const CUPONS = 'https://samba-cupons.rrenanpedroberg.workers.dev';
 const TWILIO_MSID = 'MG65a33207191446c302901acf7f8736f2';
 const EMAIL_FROM = 'Samba Brazil <hello@sambabrazilmiami.com>';
+const RENAN_TEL = '+17863188347'; // recebe o aviso das listas de compras
 const EMAIL_RESPOSTA = 'sambabrazilmiami@gmail.com'; // respostas dos clientes caem aqui
 const EMAIL_POR_RODADA = 60; // envio aos poucos (a cada 15 min) para não cair no spam
 const LOTE = 40;            // envios por rodada (limite de subrequests do Cloudflare)
@@ -59,6 +62,7 @@ async function prepararBanco(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS ofertas (code TEXT PRIMARY KEY, campaign_id INTEGER, phone TEXT, nome TEXT, label TEXT NOT NULL, inicio TEXT NOT NULL, fim TEXT NOT NULL, used_at TEXT, used_by TEXT, created_at TEXT, lang TEXT)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_ofertas_phone ON ofertas(phone)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS contatos (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, email TEXT UNIQUE, phone TEXT, origem TEXT, pedidos INTEGER, gasto REAL, ultimo_pedido TEXT, lang TEXT, created_at TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS compras (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, quem TEXT, role TEXT, itens TEXT NOT NULL, obs TEXT, n INTEGER, status TEXT DEFAULT \'nova\', done_at TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS imagens (id TEXT PRIMARY KEY, nome TEXT, mime TEXT NOT NULL, data TEXT NOT NULL, bytes INTEGER, created_at TEXT)'),
   ]);
   // colunas novas (v3): uma por vez, ignora se já existe
@@ -852,6 +856,38 @@ async function painelExtra(req, env, p) {
   return json({ erro: 'rota' }, 404);
 }
 
+// ---------------- lista de compras ----------------
+async function compras(req, env, p, role) {
+  let b = {}; if (req.method === 'POST') { try { b = await req.json(); } catch (e) {} }
+  if (p === '/api/compras/catalogo') {
+    const u = await env.DB.prepare('SELECT itens FROM compras ORDER BY id DESC LIMIT 1').first();
+    let ultima = null; try { ultima = u ? JSON.parse(u.itens) : null; } catch (e) {}
+    return json({ catalogo: CATALOGO, ultima });
+  }
+  if (p === '/api/compras/enviar') {
+    const itens = (Array.isArray(b.itens) ? b.itens : []).slice(0, 400).map(x => ({ secao: String(x.secao || '').slice(0, 10), secaoNome: String(x.secaoNome || '').slice(0, 40),
+      nome: String(x.nome || '').slice(0, 60), cod: String(x.cod || '').slice(0, 12), qtd: Math.max(0, Math.min(999, Math.round(Number(x.qtd) || 0))), extra: !!x.extra })).filter(x => x.nome && x.qtd > 0);
+    if (!itens.length) return json({ erro: 'vazia' }, 400);
+    const quem = String(b.quem || '').trim().slice(0, 40), obs = String(b.obs || '').trim().slice(0, 1000);
+    const r = await env.DB.prepare('INSERT INTO compras (created_at, quem, role, itens, obs, n) VALUES (?1,?2,?3,?4,?5,?6)')
+      .bind(new Date().toISOString(), quem, role, JSON.stringify(itens), obs, itens.length).run();
+    let aviso = false;
+    if (canais(env).sms) { try { aviso = (await twilio(env, { to: RENAN_TEL, body: `Samba: nova lista de compras de ${quem || 'equipe'} (${itens.length} itens). Ver no painel: ${SELF}/#compras` })).ok; } catch (e) {} }
+    return json({ ok: true, id: r.meta.last_row_id, aviso });
+  }
+  if (role !== 'd') return json({ erro: 'so_dono' }, 403);
+  if (p === '/api/compras/lista') {
+    const { results } = await env.DB.prepare('SELECT * FROM compras ORDER BY id DESC LIMIT 30').all();
+    return json({ listas: results.map(x => ({ ...x, itens: JSON.parse(x.itens) })) });
+  }
+  if (p === '/api/compras/status') {
+    const st = b.status === 'comprada' ? 'comprada' : 'nova';
+    await env.DB.prepare('UPDATE compras SET status=?1, done_at=?2 WHERE id=?3').bind(st, st === 'comprada' ? new Date().toISOString() : null, Number(b.id) || 0).run();
+    return json({ ok: true });
+  }
+  return json({ erro: 'rota' }, 404);
+}
+
 // ---------------- roteador ----------------
 export default {
   async fetch(req, env, ctx) {
@@ -860,6 +896,7 @@ export default {
     const p = url.pathname;
     await prepararBanco(env);
     if (p === '/' || p === '/index.html') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
+    if (p === '/compras' || p === '/compras/') return new Response(COMPRAS, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
     if (p === '/pub/cupom') return cupomPublico(env, url);
     if (p === '/pub/oferta') return ofertaPublica(env, url);
     if (p === '/pub/importar') return importarPublico(req, env);
@@ -874,6 +911,7 @@ export default {
       if (!role) return json({ erro: 'login' }, 401);
       if (p === '/api/quem') return json({ role, canais: canais(env), pin: !!env.GARCOM_PIN || env.MOCK_CUPONS === '1' });
       if (p.startsWith('/api/g/') && req.method === 'POST') return garcom(req, env, p, role);
+      if (p.startsWith('/api/compras/')) return compras(req, env, p, role);
       if (role !== 'd') return json({ erro: 'so_dono' }, 403);
       if (p === '/api/dados') return json(await dados(env));
       if (p === '/api/planilha') return planilha(env);

@@ -195,6 +195,12 @@ td.ck{width:34px}td.ck input,th input{width:17px;height:17px;cursor:pointer}
 .reply textarea{min-height:46px;flex:1}
 .warnp{color:var(--gold2)!important;margin-top:6px!important}
 .pill.agendada{color:var(--gold2);border-color:#5c4a26}
+details.lista{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.lista>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+details.lista>summary::-webkit-details-marker{display:none}
+details.lista .corpo{padding:0 16px 16px}
+.cpsec{margin-top:12px}.cpsec h4{margin:0 0 6px;font-size:13px;color:var(--gold2);text-transform:uppercase;letter-spacing:.5px}
+.cpit{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px}.cpit b{width:34px;text-align:right;font-variant-numeric:tabular-nums}.cpit span.c{color:var(--mute);font-size:12.5px;margin-left:auto}
 /* mobile */
 @media (max-width:860px){
   #app{display:block}
@@ -208,7 +214,8 @@ td.ck{width:34px}td.ck input,th input{width:17px;height:17px;cursor:pointer}
   .two,.three,.groups,.offers,.gwrap,.langs,.form .row2,.cwrap,.inbox{grid-template-columns:1fr}
   .phonecard{position:static}
   .tab .badge{position:absolute;margin:0 0 0 22px;top:2px}
-  .tab{position:relative}
+  .tab{position:relative;flex:0 0 auto;min-width:62px}
+  nav{overflow-x:auto;scrollbar-width:none}
   .kpi .val{font-size:26px}
   .hide-m{display:none}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
@@ -242,6 +249,7 @@ td.ck{width:34px}td.ck input,th input{width:17px;height:17px;cursor:pointer}
     <button class="tab dono" data-v="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Grupos</button>
     <button class="tab dono" data-v="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg>Campanhas</button>
     <button class="tab dono" data-v="msgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Mensagens<i class="badge hide" id="m-badge"></i></button>
+    <button class="tab dono" data-v="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/></svg>Compras<i class="badge hide" id="cp-badge"></i></button>
     <button class="tab dono" data-v="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Automações</button>
     <button class="tab" data-v="garcom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>Dar baixa</button>
     <div class="fim"><button class="tab" id="sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>Sair</button></div>
@@ -392,6 +400,13 @@ td.ck{width:34px}td.ck input,th input{width:17px;height:17px;cursor:pointer}
         <div class="tablewrap"><table><thead><tr><th>Data</th><th>Campanha</th><th>Canal</th><th>Enviados</th><th>Entregues</th><th>Vieram</th><th class="hide-m">Falhas / pulados</th><th>Status</th></tr></thead><tbody id="c-hist"></tbody></table></div>
         <div class="empty" id="c-hist-vazio">Nenhuma campanha ainda.</div>
       </div>
+    </section>
+
+    <!-- COMPRAS -->
+    <section id="v-compras" class="hide">
+      <h1>Compras</h1>
+      <p class="h1sub">Listas semanais feitas pela equipe. Link para o responsável: <a href="/compras" target="_blank" id="cp-link">samba-painel…/compras</a> <button class="btn ghost sm" id="cp-copiar" type="button">Copiar link</button> (entra com o PIN do garçom)</p>
+      <div id="cp-listas"></div>
     </section>
 
     <!-- MENSAGENS -->
@@ -1189,9 +1204,27 @@ async function carregar() {
   const j = await r.json();
   j.clientes.sort((a, b) => b.created_at.localeCompare(a.created_at));
   D = enriquecer(j);
-  renderInicio(); renderClientes(); renderGrupos(); renderCampanhas(); renderAuto(); renderMsgs();
+  renderInicio(); renderClientes(); renderGrupos(); renderCampanhas(); renderAuto(); renderMsgs(); carregarCompras();
 }
 const recarregar = carregar;
+let CP = [];
+async function carregarCompras() {
+  try { const r = await fetch('/api/compras/lista'); if (!r.ok) return; CP = (await r.json()).listas || []; } catch (e) { return; }
+  const novas = CP.filter(x => x.status === 'nova').length;
+  $('cp-badge').textContent = novas; $('cp-badge').classList.toggle('hide', !novas);
+  $('cp-link').textContent = location.origin.replace('https://', '') + '/compras';
+  $('cp-listas').innerHTML = CP.length ? CP.map((l, i) => {
+    const sec = {}; l.itens.forEach(x => (sec[x.secaoNome] = sec[x.secaoNome] || []).push(x));
+    return `<details class="lista" ${i === 0 ? 'open' : ''}><summary><b>${esc(fmtDataHora(l.created_at))}</b><span class="muted">${esc(l.quem || 'equipe')} · ${l.n} itens</span><span class="pill ${l.status === 'comprada' ? 'usado' : 'aguardando'}" style="margin-left:auto">${l.status === 'comprada' ? 'comprada' : 'nova'}</span></summary>
+      <div class="corpo">${Object.entries(sec).map(([n, its]) => `<div class="cpsec"><h4>${esc(n)}</h4>${its.map(x => `<div class="cpit"><b>${x.qtd}</b><span>${esc(x.nome)}${x.extra ? ' <em class="muted">(adicionado)</em>' : ''}</span>${x.cod ? `<span class="c">cód. ${esc(x.cod)}</span>` : ''}</div>`).join('')}</div>`).join('')}
+      ${l.obs ? `<p style="margin-top:12px"><b>Observações:</b> ${esc(l.obs)}</p>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-cptxt="${l.id}">Copiar como texto</button><button class="btn ghost sm" data-cpst="${l.id}" data-st="${l.status === 'comprada' ? 'nova' : 'comprada'}">${l.status === 'comprada' ? 'Voltar para nova' : 'Marcar como comprada'}</button></div></div></details>`;
+  }).join('') : '<div class="card"><div class="empty">Nenhuma lista ainda. Mande o link acima para quem faz a lista.</div></div>';
+}
+function textoLista(l) {
+  const sec = {}; l.itens.forEach(x => (sec[x.secaoNome] = sec[x.secaoNome] || []).push(x));
+  return `Lista de compras Samba Brazil · ${fmtDataHora(l.created_at)} · ${l.quem || ''}\n` + Object.entries(sec).map(([n, its]) => `\n*${n}*\n` + its.map(x => `${x.qtd}x ${x.nome}${x.cod ? ' (cód. ' + x.cod + ')' : ''}`).join('\n')).join('\n') + (l.obs ? `\n\nObs.: ${l.obs}` : '');
+}
 
 // ---------- eventos ----------
 $('lform').onsubmit = async e => {
@@ -1286,6 +1319,13 @@ $('sel-limpar').onclick = () => { SEL.clear(); renderClientes(); };
 $('sel-apagar').onclick = () => apagarClientes([...SEL]);
 $('sel-camp').onclick = irCampanhaManual;
 $('imp-abrir').onclick = abrirImport;
+$('cp-copiar').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + '/compras'); $('cp-copiar').textContent = 'Copiado ✓'; } catch (e) { prompt('Copie o link:', location.origin + '/compras'); } };
+$('cp-listas').onclick = async e => {
+  const t = e.target.closest('[data-cptxt]');
+  if (t) { const l = CP.find(x => x.id == t.dataset.cptxt); try { await navigator.clipboard.writeText(textoLista(l)); t.textContent = 'Copiado ✓'; } catch (err) { prompt('Copie:', textoLista(l)); } return; }
+  const st = e.target.closest('[data-cpst]');
+  if (st) { await fetch('/api/compras/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Number(st.dataset.cpst), status: st.dataset.st }) }); carregarCompras(); }
+};
 $('c-grupo').addEventListener('change', renderManual); $('c-canal').addEventListener('change', renderManual);
 $('cm-busca').oninput = renderManual;
 $('cm-lista').onchange = e => { const ck = e.target.closest('[data-msel]'); if (!ck) return; const id = Number(ck.dataset.msel); ck.checked ? SEL.add(id) : SEL.delete(id); renderManual(); contarPublico(); };
@@ -1306,7 +1346,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('[data-id]'); if (r && D) { e.preventDefault(); abrirCliente(r.dataset.id); } });
 $('veil').onclick = fecharCliente;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharCliente(); });
-try { const v = sessionStorage.getItem('painel_v'); if (v && $('v-' + v)) mostrar(v); } catch (e) {}
+try { const h = location.hash.slice(1); const v = h && $('v-' + h) ? h : sessionStorage.getItem('painel_v'); if (v && $('v-' + v)) mostrar(v); } catch (e) {}
 carregar().catch(() => { $('login').classList.remove('hide'); });
 </script>
 </body>

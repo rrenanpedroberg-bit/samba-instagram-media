@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121212">
+<title>Lista de compras · Samba Brazil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--card2:#24221f;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c;--green:#3fb771;--red:#e0705f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.top img{width:92px;height:auto}
+h1{font-family:'Playfair Display',serif;font-size:24px;margin:0;line-height:1.15}
+.sub{color:var(--mute);font-size:13.5px;margin:2px 0 0}
+.tools{display:flex;gap:8px;margin:14px 0 6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+.inp:focus{border-color:var(--gold)}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;padding:0 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--gold);color:#1a1307;border-color:var(--gold);font-weight:600}
+.sec{margin-top:18px}
+.sh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px 12px 0 0;font-weight:700;font-size:15px;color:#121212}
+.sh .n{margin-left:auto;font-size:12.5px;font-weight:600;background:rgba(0,0,0,.18);color:#121212;border-radius:999px;padding:2px 9px}
+.list{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px}
+.it{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-top:1px solid var(--line);min-height:58px}
+.it:first-child{border-top:0}
+.it .nm{flex:1;min-width:0;font-size:15.5px}
+.it .nm small{display:block;color:var(--mute);font-size:12px}
+.it.tem{background:rgba(212,162,76,.08)}
+.it.tem .nm{font-weight:600;color:var(--gold2)}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qb{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:24px;font-weight:600;line-height:1;cursor:pointer;display:grid;place-items:center;user-select:none;touch-action:manipulation}
+.qb.mais{background:var(--gold);color:#1a1307;border-color:var(--gold)}
+.qb:active{transform:scale(.94)}
+.qb:disabled{opacity:.35}
+.qv{width:34px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.qv.zero{color:#5a554d}
+.extra{display:flex;gap:8px;padding:10px 10px 12px 14px;border-top:1px solid var(--line)}
+.extra .inp{padding:10px 12px;font-size:15px}
+.extra button{flex:none;border:0;background:var(--card2);border-radius:10px;padding:0 14px;color:var(--gold2);font-weight:600;cursor:pointer}
+.del{border:0;background:none;color:var(--mute);font-size:20px;padding:0 6px;cursor:pointer}
+textarea.inp{min-height:84px;resize:vertical}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(18,18,18,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.foot .in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.foot .cnt{flex:1;font-size:13.5px;color:var(--mute)}
+.foot .cnt b{color:var(--ink);font-size:16px}
+.btn{background:var(--gold);color:#1a1307;border:0;border-radius:14px;padding:15px 18px;font-weight:700;font-size:15.5px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;margin-top:30px}
+.msg h2{margin:0 0 6px;font-family:'Playfair Display',serif}
+.lbox{max-width:360px;margin:12vh auto 0;text-align:center}
+.err{color:var(--red);font-size:13.5px;min-height:18px;margin-top:8px}
+.who{display:flex;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" class="lbox hide">
+    <img src="https://sambabrazilmiami.com/img/logo.png" alt="Samba Brazil" style="width:220px;height:auto">
+    <h1 style="margin-top:10px">Lista de compras</h1>
+    <p class="sub">Digite o PIN da equipe</p>
+    <form id="lform"><input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" style="margin-top:14px;text-align:center;font-size:20px"><button class="btn" style="width:100%;margin-top:12px">Entrar</button><div class="err" id="lerr"></div></form>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="top"><img src="https://sambabrazilmiami.com/img/logo.png" alt=""><div><h1>Lista semanal de compras</h1><p class="sub" id="hoje"></p></div></div>
+    <div class="who"><input class="inp" id="quem" placeholder="Seu nome (quem fez a lista)"></div>
+    <div class="tools">
+      <input class="inp" id="busca" type="search" placeholder="Procurar item…">
+      <button class="chip" id="so">Só marcados</button>
+    </div>
+    <div id="secs"></div>
+    <div class="sec"><div class="sh" style="background:#b9ae9c">📝 Observações</div><div class="list" style="padding:12px"><textarea class="inp" id="obs" placeholder="Ex.: Sacola tamanho P · marca do óleo · algo urgente"></textarea></div></div>
+    <p class="sub" style="margin-top:14px;text-align:center"><button class="btn ghost" id="limpar" style="padding:10px 14px;font-size:13.5px">Zerar tudo</button> <button class="btn ghost" id="repetir" style="padding:10px 14px;font-size:13.5px">Copiar a última lista</button></p>
+  </div>
+
+  <div id="ok" class="msg hide"><h2>Enviada! ✅</h2><p class="sub" id="okt">O Renan recebeu a lista.</p><button class="btn" style="margin-top:14px" onclick="location.reload()">Fazer outra lista</button></div>
+</div>
+<div class="foot hide" id="foot"><div class="in"><div class="cnt"><b id="n">0</b> itens marcados<br><span id="salvo">rascunho salvo neste celular</span></div><button class="btn" id="enviar" disabled>Enviar para o Renan</button></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let CAT = [], Q = {}, EX = {}, ULT = null, so = false;
+const KEY = 'samba_compras_rascunho';
+function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ Q, EX, obs: $('obs').value, quem: $('quem').value, em: Date.now() })); } catch (e) {} }
+function ler() { try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && Date.now() - r.em < 6 * 864e5) { Q = r.Q || {}; EX = r.EX || {}; $('obs').value = r.obs || ''; } if (r && r.quem) $('quem').value = r.quem; } catch (e) {} }
+function total() { return Object.values(Q).filter(v => v > 0).length + Object.values(EX).flat().filter(x => x.q > 0).length; }
+function linha(id, nome, cod, q, extra) {
+  return `<div class="it ${q ? 'tem' : ''}" data-it="${esc(id)}" ${extra ? `data-ex="${esc(extra)}"` : ''}><div class="nm">${esc(nome)}${cod ? `<small>cód. ${esc(cod)}</small>` : ''}</div>
+    ${extra ? `<button class="del" data-del aria-label="Tirar">×</button>` : ''}
+    <div class="qty"><button class="qb" data-d="-1" ${q ? '' : 'disabled'} aria-label="Menos">−</button><span class="qv ${q ? '' : 'zero'}">${q || 0}</span><button class="qb mais" data-d="1" aria-label="Mais">+</button></div></div>`;
+}
+function render() {
+  const b = $('busca').value.trim().toLowerCase();
+  $('secs').innerHTML = CAT.map(s => {
+    const its = s.itens.filter(i => (!b || i.nome.toLowerCase().includes(b)) && (!so || Q[i.id] > 0));
+    const exs = (EX[s.id] || []).map((x, k) => ({ ...x, k })).filter(x => (!b || x.nome.toLowerCase().includes(b)) && (!so || x.q > 0));
+    if ((b || so) && !its.length && !exs.length) return '';
+    const n = s.itens.filter(i => Q[i.id] > 0).length + (EX[s.id] || []).filter(x => x.q > 0).length;
+    return `<div class="sec"><div class="sh" style="background:${s.cor}">${s.icone} ${esc(s.nome)}${n ? `<span class="n">${n}</span>` : ''}</div><div class="list">
+      ${its.map(i => linha(i.id, i.nome, i.cod, Q[i.id] || 0)).join('')}
+      ${exs.map(x => linha(s.id + ':' + x.k, x.nome, '', x.q, s.id + ':' + x.k)).join('')}
+      ${so || b ? '' : `<div class="extra"><input class="inp" placeholder="Outro item de ${esc(s.nome.toLowerCase())}…" data-novo="${s.id}"><button data-add="${s.id}">Adicionar</button></div>`}
+    </div></div>`;
+  }).join('') || '<p class="sub" style="text-align:center;margin-top:30px">Nada por aqui.</p>';
+  const t = total(); $('n').textContent = t; $('enviar').disabled = !t;
+}
+function mudar(el, d) {
+  const it = el.closest('[data-it]'), ex = it.dataset.ex;
+  let q;
+  if (ex) { const [sid, k] = ex.split(':'); const x = EX[sid][k]; x.q = Math.max(0, (x.q || 0) + d); q = x.q; }
+  else { const id = it.dataset.it; Q[id] = Math.max(0, (Q[id] || 0) + d); q = Q[id]; if (!q) delete Q[id]; }
+  it.querySelector('.qv').textContent = q; it.querySelector('.qv').classList.toggle('zero', !q); it.classList.toggle('tem', !!q);
+  it.querySelector('[data-d="-1"]').disabled = !q;
+  if (navigator.vibrate) navigator.vibrate(8);
+  const t = total(); $('n').textContent = t; $('enviar').disabled = !t; guardar();
+  const sh = it.closest('.sec').querySelector('.sh .n');
+}
+function addExtra(sid) {
+  const inp = document.querySelector(`[data-novo="${sid}"]`), nome = inp.value.trim(); if (!nome) return;
+  (EX[sid] = EX[sid] || []).push({ nome: nome.slice(0, 60), q: 1 }); guardar(); render();
+  setTimeout(() => { const i = document.querySelector(`[data-novo="${sid}"]`); if (i) i.focus(); }, 0);
+}
+$('secs').addEventListener('click', e => {
+  const q = e.target.closest('[data-d]'); if (q) { mudar(q, Number(q.dataset.d)); return; }
+  const a = e.target.closest('[data-add]'); if (a) { addExtra(a.dataset.add); return; }
+  const d = e.target.closest('[data-del]'); if (d) { const [sid, k] = d.closest('[data-it]').dataset.ex.split(':'); EX[sid].splice(Number(k), 1); guardar(); render(); }
+});
+$('secs').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.novo) { e.preventDefault(); addExtra(e.target.dataset.novo); } });
+$('busca').oninput = render;
+$('so').onclick = () => { so = !so; $('so').classList.toggle('on', so); render(); };
+$('obs').oninput = guardar; $('quem').oninput = guardar;
+$('limpar').onclick = () => { if (confirm('Zerar todas as quantidades?')) { Q = {}; EX = {}; $('obs').value = ''; guardar(); render(); } };
+$('repetir').onclick = () => {
+  if (!ULT) { alert('Ainda não tem lista anterior.'); return; }
+  if (total() && !confirm('Trocar o que está marcado pela última lista enviada?')) return;
+  Q = {}; EX = {};
+  const porNome = {}; CAT.forEach(s => s.itens.forEach(i => porNome[s.id + '|' + i.nome] = i.id));
+  ULT.forEach(x => { const id = porNome[x.secao + '|' + x.nome]; if (id) Q[id] = x.qtd; else (EX[x.secao] = EX[x.secao] || []).push({ nome: x.nome, q: x.qtd }); });
+  guardar(); render();
+};
+$('enviar').onclick = async () => {
+  if (!$('quem').value.trim()) { $('quem').focus(); alert('Escreva seu nome antes de enviar.'); return; }
+  const itens = [];
+  CAT.forEach(s => { s.itens.forEach(i => { if (Q[i.id] > 0) itens.push({ secao: s.id, secaoNome: s.nome, nome: i.nome, cod: i.cod, qtd: Q[i.id] }); }); (EX[s.id] || []).forEach(x => { if (x.q > 0) itens.push({ secao: s.id, secaoNome: s.nome, nome: x.nome, cod: '', qtd: x.q, extra: true }); }); });
+  if (!confirm(`Enviar a lista com ${itens.length} itens para o Renan?`)) return;
+  $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
+  try {
+    const r = await fetch('/api/compras/enviar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itens, obs: $('obs').value, quem: $('quem').value.trim() }) });
+    if (r.status === 401) { location.reload(); return; }
+    if (!r.ok) throw new Error();
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    $('app').classList.add('hide'); $('foot').classList.add('hide'); $('ok').classList.remove('hide');
+  } catch (e) { alert('Não enviou. Confira a internet e tente de novo (a lista continua salva).'); $('enviar').disabled = false; $('enviar').textContent = 'Enviar para o Renan'; }
+};
+$('lform').onsubmit = async e => {
+  e.preventDefault(); $('lerr').textContent = '';
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: $('pin').value }) });
+  if (r.ok) iniciar(); else $('lerr').textContent = r.status === 429 ? 'Muitas tentativas. Espere 10 minutos.' : 'PIN errado.';
+};
+async function iniciar() {
+  const r = await fetch('/api/compras/catalogo');
+  if (r.status === 401) { $('login').classList.remove('hide'); $('pin').focus(); return; }
+  const j = await r.json(); CAT = j.catalogo; ULT = j.ultima;
+  $('login').classList.add('hide'); $('app').classList.remove('hide'); $('foot').classList.remove('hide');
+  $('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  ler(); render();
+}
+iniciar();
+</script>
+</body>
+</html>
