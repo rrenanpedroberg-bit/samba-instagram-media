@@ -163,6 +163,12 @@ details.more summary{cursor:pointer;color:var(--gold2);font-size:13px;margin-top
 select.inp{padding-right:34px}
 .dts{display:flex;gap:8px;flex-wrap:wrap}.dts .inp{flex:1 1 180px}
 .ithread .bub{max-width:min(88%,360px)}
+.selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;margin-bottom:12px;position:sticky;top:8px;z-index:5}
+.btn.danger{color:var(--red);border-color:#5e332c}
+td.ck{width:34px}td.ck input,th input{width:17px;height:17px;cursor:pointer}
+.mlist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.mrow{display:flex;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.mrow:first-child{border-top:0}.mrow.off{opacity:.5;cursor:default}.mrow input{width:17px;height:17px;flex:none}
 .ofbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
 .cwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .phonecard{position:sticky;top:16px}
@@ -277,9 +283,10 @@ select.inp{padding-right:34px}
         <a class="btn ghost sm" href="/api/planilha" id="csv">Planilha</a>
       </div>
       <div class="chips" id="filtros"></div>
+      <div class="selbar hide" id="selbar"><b id="sel-n"></b><button class="btn sm" id="sel-camp">Mandar mensagem para eles</button><button class="btn ghost sm" id="sel-limpar">Limpar seleção</button><button class="btn ghost sm danger" id="sel-apagar">Excluir</button></div>
       <div class="card" style="padding:4px 8px">
         <div class="tablewrap"><table>
-          <thead><tr><th>Nome</th><th>Celular</th><th class="hide-m">E-mail</th><th class="hide-m">Cadastro</th><th>Cupom</th><th class="hide-m">Aniversário</th></tr></thead>
+          <thead><tr><th style="width:34px"><input type="checkbox" id="sel-todos" title="Selecionar todos da lista"></th><th>Nome</th><th>Celular</th><th class="hide-m">E-mail</th><th class="hide-m">Cadastro</th><th>Cupom</th><th class="hide-m">Aniversário</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table></div>
         <div class="empty" id="semres" style="padding:14px 10px" hidden>Nenhum cliente nesse filtro.</div>
@@ -311,6 +318,14 @@ select.inp{padding-right:34px}
               <div><label class="l" for="c-canal">Canal</label><select class="inp" id="c-canal"><option value="sms">SMS</option><option value="email">E-mail</option></select></div>
               <div><label class="l" for="c-grupo">Para quem</label><select class="inp" id="c-grupo"></select></div>
             </div>
+          </div>
+          <div class="ofbox hide" id="c-manual">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+              <input class="inp" id="cm-busca" type="search" placeholder="Buscar nome, celular ou e-mail" style="flex:1;min-width:180px;padding:9px 12px">
+              <button class="btn ghost sm" id="cm-todos" type="button">Marcar todos da busca</button><button class="btn ghost sm" id="cm-nenhum" type="button">Desmarcar todos</button>
+            </div>
+            <div class="mlist" id="cm-lista"></div>
+            <div class="muted" id="cm-n" style="margin-top:8px"></div>
           </div>
           <div>
             <label class="l" id="c-foto-lab">Imagem</label>
@@ -601,11 +616,26 @@ function renderClientes() {
     (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) ||
     (c.code || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)));
   $('cli-sub').textContent = `${rows.length} de ${D.clientes.length} clientes`;
+  window.__visiveis = rows.map(c => c.id);
   $('tbody').innerHTML = rows.map(c => `<tr data-id="${c.id}">
-    <td><b>${esc(c.name)}</b></td><td class="mute tel">${esc(fmtTel(c.phone))}</td>
+    <td class="ck"><input type="checkbox" data-sel="${c.id}" ${SEL.has(c.id) ? 'checked' : ''}></td><td><b>${esc(c.name)}</b></td><td class="mute tel">${esc(fmtTel(c.phone))}</td>
     <td class="mute hide-m">${esc(c.email || '—')}</td><td class="mute hide-m">${esc(fmtDataAno(c.created_at))}</td>
     <td><span class="pill ${c.st}">${NOME_ST[c.st]}</span></td><td class="mute hide-m">${esc(fmtAniv(c.bday) || '—')}</td></tr>`).join('');
   $('semres').hidden = rows.length > 0;
+  $('sel-todos').checked = rows.length > 0 && rows.every(c => SEL.has(c.id));
+  renderSelbar();
+}
+const SEL = new Set();
+function renderSelbar() {
+  $('selbar').classList.toggle('hide', !SEL.size);
+  $('sel-n').textContent = `${SEL.size} ${SEL.size === 1 ? 'cliente selecionado' : 'clientes selecionados'}`;
+}
+async function apagarClientes(ids) {
+  const nomes = D.clientes.filter(c => ids.includes(c.id)).map(c => c.name);
+  if (!confirm(`Excluir ${ids.length === 1 ? nomes[0] : ids.length + ' clientes'} de vez?\n\nApaga o cadastro, o cupom, as visitas e as ofertas não usadas, e cancela as mensagens que ainda não saíram. Não dá para desfazer.`)) return false;
+  const r = await fetch('/api/cliente/apagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
+  if (!r.ok) { alert('Não consegui excluir. Tente de novo.'); return false; }
+  ids.forEach(id => SEL.delete(id)); await carregar(); return true;
 }
 function renderGrupos() {
   $('gcards').innerHTML = GRUPOS.slice(1).map(g => `<div class="card grp"><div class="lab" style="color:var(--mute);font-size:13px">${esc(g.nome)}</div>
@@ -668,7 +698,7 @@ const OFERTAS = [
          en: 'Samba Brazil: New on the menu! See the dish on your table in 3D: sambabrazilmiami.com/menu Reply STOP to opt out.',
          es: 'Samba Brazil: ¡Nuevo en el menú! Mira el plato en tu mesa en 3D: sambabrazilmiami.com/menu Responde STOP para salir.' } },
 ];
-const GRUPOS_CAMP = [['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
+const GRUPOS_CAMP = [['manual', 'Escolher clientes…'], ['todos', 'Todos'], ['novos', 'Novos (30 dias)'], ['ativo', 'Cupom ativo'], ['usado', 'Usaram o cupom'], ['vencido', 'Cupom venceu'], ['aniv', 'Aniversário no mês']];
 let fotoSel = '', publicoN = 0;
 function campos(el, pref, rows) {
   $(el).innerHTML = LINGS.map(([l, n]) => `<div><label for="${pref}-${l}">${n}</label>${rows ? `<textarea class="inp" id="${pref}-${l}"></textarea><div class="count" id="${pref}-${l}-n"></div>` : `<input class="inp" id="${pref}-${l}">`}</div>`).join('');
@@ -749,7 +779,7 @@ async function contarPublico() {
     $('t-para').inputMode = canal === 'sms' ? 'tel' : 'email';
     renderPics(); atualizarPrevia();
     try {
-      const r = await fetch('/api/campanha/contar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ canal, grupo: $('c-grupo').value }) });
+      const r = await fetch('/api/campanha/contar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ canal, grupo: $('c-grupo').value, ids: [...SEL] }) });
       const j = await r.json();
       const ok = j.canais && j.canais[canal];
       publicoN = j.total;
@@ -765,10 +795,23 @@ function usarOferta(o) {
   LINGS.forEach(([l]) => { $('c-assunto-' + l).value = o.a[l]; $('c-txt-' + l).value = o.m[l]; });
   $('c-of').checked = !!o.of; $('c-of-det').classList.toggle('hide', !o.of);
   if (o.of) { $('c-of-label').value = o.of[0]; rapido(o.of[1]); }
-  contarPublico();
+  renderManual(); contarPublico();
+}
+function irCampanhaManual() { $('c-grupo').value = 'manual'; mostrar('campanhas'); renderManual(); contarPublico(); }
+function podeReceber(c, canal) { return canal === 'sms' ? !!c.consent && !(D.optouts || []).some(o => o.addr === telE164(c.phone)) : !!c.email; }
+function renderManual() {
+  const on = $('c-grupo').value === 'manual';
+  $('c-manual').classList.toggle('hide', !on); if (!on) return;
+  const canal = $('c-canal').value, q = $('cm-busca').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rows = D.clientes.filter(c => !q || (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone || '').replace(/\D/g, '').includes(qd)));
+  window.__manualVis = rows.filter(c => podeReceber(c, canal)).map(c => c.id);
+  $('cm-lista').innerHTML = rows.map(c => { const ok = podeReceber(c, canal);
+    return `<label class="mrow ${ok ? '' : 'off'}"><input type="checkbox" data-msel="${c.id}" ${SEL.has(c.id) ? 'checked' : ''} ${ok ? '' : 'disabled'}><span><b>${esc(c.name)}</b> <span class="muted">${esc(fmtTel(c.phone))}${c.email ? ' · ' + esc(c.email) : ''}</span>${ok ? '' : `<em class="muted"> · ${canal === 'sms' ? 'não aceitou SMS' : 'sem e-mail'}</em>`}</span></label>`; }).join('') || '<div class="empty">Ninguém com essa busca.</div>';
+  const validos = D.clientes.filter(c => SEL.has(c.id) && podeReceber(c, canal)).length;
+  $('cm-n').textContent = `${SEL.size} marcados${validos !== SEL.size ? ` · ${validos} podem receber por ${canal === 'sms' ? 'SMS' : 'e-mail'}` : ''}`;
 }
 function corpoCampanha() {
-  const b = { canal: $('c-canal').value, cupom: $('c-cupom').checked, foto: fotoSel, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {}, oferta: lerOferta() };
+  const b = { ids: [...SEL], canal: $('c-canal').value, cupom: $('c-cupom').checked, foto: fotoSel, grupo: $('c-grupo').value, titulo: $('c-titulo').value || 'Campanha', txt: {}, assunto: {}, oferta: lerOferta() };
   LINGS.forEach(([l]) => { b.txt[l] = $('c-txt-' + l).value; b.assunto[l] = $('c-assunto-' + l).value; });
   if (!$('c-agendar').disabled && $('c-agendar').value) b.agendar = new Date($('c-agendar').value).toISOString();
   return b;
@@ -791,7 +834,7 @@ function renderCampanhas() {
     $('tpls').innerHTML = OFERTAS.map((o, i) => `<button class="chip" data-o="${i}">${esc(o.t)}</button>`).join('');
     usarOferta(OFERTAS[1]);
   }
-  renderPics();
+  renderPics(); renderManual();
   const H = D.campanhas || [];
   $('c-hist-vazio').hidden = H.length > 0;
   $('c-hist').innerHTML = H.map(c => {
@@ -1049,8 +1092,11 @@ function abrirCliente(id) {
       <dt>SMS (60 dias)</dt><dd>${sms.length ? sms.map(e => esc(fmtData(e.sent_at || e.created_at)) + ' · ' + esc(AUTO_N[e.auto] || nomeCamp(e.campaign_id)) + (e.dlv ? ' · ' + esc(DLV[e.dlv] || e.dlv) : e.status !== 'sent' ? ' · ' + esc(e.status === 'skipped' ? 'pulado (' + (e.err || '') + ')' : e.status) : '')).join('<br>') : '—'}</dd>
       <dt>Ofertas QR</dt><dd>${ofs.length ? ofs.map(o => esc(o.label) + ' · ' + (o.used_at ? '<span style="color:var(--green)">usou ' + esc(fmtData(o.used_at)) + '</span>' : 'até ' + esc(fmtData(o.fim)))).join('<br>') : '—'}</dd>
       <dt>Respostas</dt><dd>${resp ? `${resp} · <a href="#" data-conv-abrir="${esc(tel)}">abrir conversa</a>` : '—'}${saiu ? '<br><span style="color:var(--red)">Saiu da lista de SMS (STOP)</span>' : ''}</dd>
-    </dl>`;
+    </dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="d-msg">Mandar mensagem só para ele(a)</button><button class="btn ghost sm danger" id="d-apagar">Excluir cliente</button></div>`;
   $('veil').classList.remove('hide'); $('drawer').classList.remove('hide');
+  $('d-apagar').onclick = async () => { if (await apagarClientes([c.id])) fecharCliente(); };
+  $('d-msg').onclick = () => { SEL.clear(); SEL.add(c.id); fecharCliente(); irCampanhaManual(); };
   $('fechar').onclick = fecharCliente;
 }
 const nomeCamp = id => { const c = (D.campanhas || []).find(x => x.id === id); return c ? 'campanha "' + c.title + '"' : 'campanha'; };
@@ -1169,6 +1215,16 @@ $('c-hist').onclick = async e => {
   await fetch('/api/campanha/cancelar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: Number(b.dataset.cancel) }) });
   carregar();
 };
+$('tbody').addEventListener('click', e => { const ck = e.target.closest('[data-sel]'); if (!ck) return; e.stopPropagation(); const id = Number(ck.dataset.sel); ck.checked ? SEL.add(id) : SEL.delete(id); $('sel-todos').checked = (window.__visiveis || []).every(i => SEL.has(i)); renderSelbar(); }, true);
+$('sel-todos').onchange = () => { (window.__visiveis || []).forEach(id => $('sel-todos').checked ? SEL.add(id) : SEL.delete(id)); renderClientes(); };
+$('sel-limpar').onclick = () => { SEL.clear(); renderClientes(); };
+$('sel-apagar').onclick = () => apagarClientes([...SEL]);
+$('sel-camp').onclick = irCampanhaManual;
+$('c-grupo').addEventListener('change', renderManual); $('c-canal').addEventListener('change', renderManual);
+$('cm-busca').oninput = renderManual;
+$('cm-lista').onchange = e => { const ck = e.target.closest('[data-msel]'); if (!ck) return; const id = Number(ck.dataset.msel); ck.checked ? SEL.add(id) : SEL.delete(id); renderManual(); contarPublico(); };
+$('cm-todos').onclick = () => { (window.__manualVis || []).forEach(id => SEL.add(id)); renderManual(); contarPublico(); };
+$('cm-nenhum').onclick = () => { SEL.clear(); renderManual(); contarPublico(); };
 $('r-mes').onchange = () => { avisoRegras(); salvarRegras(); };
 $('r-acento').onchange = salvarRegras;
 $('m-lista').onclick = e => { const c = e.target.closest('[data-conv]'); if (c) abrirConversa(c.dataset.conv); };

@@ -546,8 +546,9 @@ const GRUPOS = {
   vencido: c => !c.redeemed_at && new Date(c.expires_at) <= Date.now(),
   aniv: c => c.bday && c.bday.slice(5, 7) === hojeNY().slice(5, 7),
 };
-async function publico(env, grupo, canal) {
-  const f = GRUPOS[grupo] || GRUPOS.todos;
+async function publico(env, grupo, canal, ids) {
+  const sel = new Set((Array.isArray(ids) ? ids : []).map(Number));
+  const f = grupo === 'manual' ? c => sel.has(Number(c.id)) : (GRUPOS[grupo] || GRUPOS.todos);
   const { results } = await env.DB.prepare('SELECT * FROM signups').all();
   const optouts = new Set((await env.DB.prepare('SELECT addr FROM optouts').all()).results.map(r => r.addr));
   return results.filter(f).filter(c => canal === 'email' ? (c.email && !optouts.has(c.email)) : (c.consent && !optouts.has(telE164(c.phone))));
@@ -587,7 +588,7 @@ async function campanha(req, env, p) {
   let b = {}; try { b = await req.json(); } catch (e) {}
   const canal = b.canal === 'sms' ? 'sms' : 'email';
   const midia = fotoValida(b.foto) ? b.foto : '';
-  if (p === '/api/campanha/contar') return json({ total: (await publico(env, b.grupo, canal)).length, canais: canais(env) });
+  if (p === '/api/campanha/contar') return json({ total: (await publico(env, b.grupo, canal, b.ids)).length, canais: canais(env) });
   const oferta = lerOferta(b);
   if (oferta && oferta.erro) return json({ erro: 'oferta' }, 400);
   if (p === '/api/campanha/previa') {
@@ -638,7 +639,7 @@ async function campanha(req, env, p) {
     if (oferta) for (const l of ['en', 'pt', 'es']) txt[l] = comOferta(txt[l]);
     let quando = null;
     if (b.agendar) { const q = new Date(b.agendar); if (isNaN(q)) return json({ erro: 'data' }, 400); if (q > Date.now() + 60000) quando = q.toISOString(); }
-    const lista = await publico(env, b.grupo, canal);
+    const lista = await publico(env, b.grupo, canal, b.ids);
     const titulo = String(b.titulo || 'Campanha').slice(0, 80);
     const cr = await env.DB.prepare('INSERT INTO campaigns (created_at, title, channel, audience, total, status, media, send_after, oferta_label, oferta_inicio, oferta_fim) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)')
       .bind(new Date().toISOString(), titulo, canal, String(b.grupo || 'todos'), lista.length, quando ? 'agendada' : 'enviando', midia || null, quando,
@@ -749,6 +750,22 @@ async function painelExtra(req, env, p) {
     await env.DB.prepare('DELETE FROM imagens WHERE id = ?1').bind(String(b.id || '')).run();
     return json({ ok: true });
   }
+  if (p === '/api/cliente/apagar') {
+    const ids = (Array.isArray(b.ids) ? b.ids : [b.id]).map(Number).filter(Boolean).slice(0, 500);
+    if (!ids.length) return json({ erro: 'vazio' }, 400);
+    const ph = ids.map((_, i) => '?' + (i + 1)).join(',');
+    const rows = (await env.DB.prepare(`SELECT id, phone, email FROM signups WHERE id IN (${ph})`).bind(...ids).all()).results;
+    for (const c of rows) {
+      const tel = telE164(c.phone);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE outbox SET status='skipped', err='cliente_excluido' WHERE status='pending' AND (phone=?1 OR to_addr=?2 OR to_addr=?3)").bind(c.phone, tel, c.email || '-'),
+        env.DB.prepare('DELETE FROM ofertas WHERE phone=?1 AND used_at IS NULL').bind(c.phone),
+        env.DB.prepare('DELETE FROM visits WHERE phone=?1').bind(c.phone),
+        env.DB.prepare('DELETE FROM signups WHERE id=?1').bind(c.id),
+      ]);
+    }
+    return json({ ok: true, apagados: rows.length });
+  }
   if (p === '/api/lidas') {
     await env.DB.prepare('UPDATE inbox SET lido = 1 WHERE de = ?1').bind(String(b.de || '')).run();
     return json({ ok: true });
@@ -804,7 +821,7 @@ export default {
         if (p === '/api/campanha/enviar') ctx.waitUntil(enviarLote(env));
         return r;
       }
-      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
+      if (['/api/regras', '/api/img', '/api/img/apagar', '/api/lidas', '/api/responder', '/api/cliente/apagar'].includes(p) && req.method === 'POST') return painelExtra(req, env, p);
       if (p === '/api/rodar' && req.method === 'POST') { const a = await rodarAutomacoes(env); const e = await enviarLote(env); return json({ ...a, ...e }); }
     }
     return new Response('Not found', { status: 404 });
