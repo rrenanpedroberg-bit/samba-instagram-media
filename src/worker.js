@@ -881,7 +881,7 @@ async function compras(req, env, p, role) {
     return json({ listas: results.map(x => ({ ...x, itens: JSON.parse(x.itens) })) });
   }
   if (p === '/api/compras/status') {
-    const st = b.status === 'comprada' ? 'comprada' : 'nova';
+    const st = ['comprada', 'carrinho'].includes(b.status) ? b.status : 'nova';
     await env.DB.prepare('UPDATE compras SET status=?1, done_at=?2 WHERE id=?3').bind(st, st === 'comprada' ? new Date().toISOString() : null, Number(b.id) || 0).run();
     return json({ ok: true });
   }
