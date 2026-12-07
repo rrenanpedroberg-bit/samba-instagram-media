@@ -29,6 +29,7 @@ const EMAIL_FROM = 'Samba Brazil <hello@sambabrazilmiami.com>';
 const RENAN_TEL = '+17863188347'; // recebe o aviso das listas de compras
 const EMAIL_RESPOSTA = 'sambabrazilmiami@gmail.com'; // respostas dos clientes caem aqui
 const EMAIL_POR_RODADA = 60; // envio aos poucos (a cada 15 min) para não cair no spam
+const EMAIL_POR_DIA = 95;     // plano grátis da Resend: 100 e-mails por dia (dia UTC); o resto fica na fila para o dia seguinte
 const LOTE = 40;            // envios por rodada (limite de subrequests do Cloudflare)
 const tentativas = new Map();
 
@@ -88,6 +89,16 @@ async function prepararBanco(env) {
     try { await env.DB.prepare(sql).run(); } catch (e) {}
   }
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_outbox_sid ON outbox(sid)').run(); } catch (e) {}
+  try {
+    const ja = await env.DB.prepare("SELECT value FROM settings WHERE key='migr_c5_reenvio'").first();
+    if (!ja) {
+      await env.DB.batch([
+        env.DB.prepare("UPDATE outbox SET status='pending', err=NULL, sent_at=NULL, send_after='2026-12-07T15:31:00.000Z' WHERE campaign_id=5 AND channel='email' AND ((status='failed' AND err LIKE '%daily email sending quota%') OR (status='sent' AND sent_at >= '2026-12-06T17:45:00' AND sent_at < '2026-12-06T18:00:00'))"),
+        env.DB.prepare("UPDATE campaigns SET status='enviando' WHERE id=5"),
+        env.DB.prepare("INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('migr_c5_reenvio', '1', ?1)").bind(new Date().toISOString()),
+      ]);
+    }
+  } catch (e) { console.log('migr_c5', e && e.message); }
   pronto = true;
 }
 
@@ -535,6 +546,9 @@ async function enviarLote(env) {
   let chamadas = 0, enviados = 0;
   const marcar = (id, status, err) => env.DB.prepare('UPDATE outbox SET status=?1, sent_at=?2, err=?3, month=?5 WHERE id=?4').bind(status, new Date().toISOString(), err || null, id, mes).run();
   const emails = [];
+  const diaUTC = new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z';
+  const jaHoje = ((await env.DB.prepare("SELECT COUNT(*) AS n FROM outbox WHERE channel='email' AND status='sent' AND sent_at >= ?1").bind(diaUTC).first()) || {}).n || 0;
+  const cotaEmail = Math.max(0, EMAIL_POR_DIA - jaHoje);
   for (const m of results) {
     if (chamadas >= LOTE) break;
     if (optouts.has(m.to_addr)) { await marcar(m.id, 'skipped', 'optout'); continue; }
@@ -555,7 +569,7 @@ async function enviarLote(env) {
         await marcar(m.id, 'failed', String(r.code || r.st) + ' ' + String(r.message || '').slice(0, 120));
       }
     } else if (m.channel === 'email') {
-      if (!can.email || emails.length >= EMAIL_POR_RODADA) continue;
+      if (!can.email || emails.length >= Math.min(EMAIL_POR_RODADA, cotaEmail)) continue;
       emails.push(m);
     }
   }
@@ -572,7 +586,7 @@ async function enviarLote(env) {
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
     }));
     const r = await fetch('https://api.resend.com/emails/batch', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    if (r.status === 401 || r.status === 403) break; // chave errada: deixa na fila
+    if (r.status === 401 || r.status === 403 || r.status === 429) break; // chave errada ou limite diário da Resend: deixa na fila
     const ok = r.ok; let err = ''; if (!ok) { try { err = JSON.stringify(await r.json()).slice(0, 150); } catch (e) { err = String(r.status); } }
     for (const m of grupo) { await marcar(m.id, ok ? 'sent' : 'failed', ok ? null : err); if (ok) enviados++; }
   }
