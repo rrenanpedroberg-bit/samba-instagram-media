@@ -770,6 +770,19 @@ async function cupomPublico(env, url) {
   const status = c.redeemed_at ? 'used' : agora < new Date(c.valid_from || c.created_at) ? 'not_yet' : agora > new Date(c.expires_at) ? 'expired' : 'valid';
   return json({ code: c.code, nome: primeiroNome(c.name), status, valid_from: c.valid_from || c.created_at, expires_at: c.expires_at, lang: c.lang }, 200, corsPub);
 }
+// Cadastro repetido: o cardápio pergunta antes de cadastrar se o celular ou o e-mail já existem
+async function existePublico(req, env) {
+  const cab = { ...corsPub, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cab });
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const cc = String(b.cc || '').replace(/\D/g, ''); let n = String(b.phone || '').replace(/\D/g, '');
+  if (cc === '1' && n.length === 11 && n[0] === '1') n = n.slice(1);
+  const email = String(b.email || '').trim().toLowerCase();
+  const tel = n.length >= 6 ? cc + n : '';
+  const limpo = "replace(replace(replace(replace(replace(phone,'+',''),'-',''),' ',''),'(',''),')','')";
+  const r = await env.DB.prepare(`SELECT COALESCE(MAX(?1 IS NOT NULL AND ${limpo} = ?1), 0) AS tel, COALESCE(MAX(?2 IS NOT NULL AND lower(trim(email)) = ?2), 0) AS email FROM signups`).bind(tel || null, email || null).first();
+  return json({ existe: !!(r && (r.tel || r.email)), por: r && r.tel ? 'tel' : r && r.email ? 'email' : null }, 200, cab);
+}
 async function sair(env, url, req) {
   const e = url.searchParams.get('e') || '', t = url.searchParams.get('t') || '';
   const ok = e && igual(t, (await hmac(env.PAINEL_SENHA || 'x', 'sair:' + e)).slice(0, 24));
@@ -1103,6 +1116,7 @@ export default {
     if (p === '/compras' || p === '/compras/') return new Response(COMPRAS, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
     if (p === '/pub/cupom') return cupomPublico(env, url);
     if (p === '/pub/oferta') return ofertaPublica(env, url);
+    if (p === '/pub/existe') return existePublico(req, env);
     if (p === '/pub/importar') return importarPublico(req, env);
     const mi = p.match(/^\/pub\/img\/(i[a-z0-9]{6,20})\.jpg$/); if (mi) return imagemPublica(env, mi[1]);
     if (p === '/twilio/sms' && req.method === 'POST') return twilioEntrada(req, env);
