@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regras do Time Samba · Samba Brazil</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+.top{text-align:center}.top img{width:min(220px,60vw);height:auto}
+h1{font:700 30px/1.15 'Playfair Display',serif;margin:10px 0 4px;text-align:center}
+.sub{color:var(--mute);text-align:center;margin:0 0 14px;font-size:14px}
+.lang{display:flex;justify-content:center;gap:6px;margin:0 0 18px}
+.lang button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 14px;font:600 14px Figtree,sans-serif;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.key{background:linear-gradient(160deg,#3b2d14,#1c1b19 70%);border:1px solid #4a3a1c;border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.key b{color:var(--gold2)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-top:12px}
+h2{font-size:17px;margin:0 0 6px}
+ul{margin:0;padding-left:20px}li{margin:4px 0;color:#e9dfcf}
+.foot{color:var(--mute);font-size:13px;text-align:center;margin-top:20px}
+a{color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/menu/"><img src="/img/logo.png" alt="Samba Brazil" width="900" height="472"></a></div>
+  <h1 id="h"></h1>
+  <p class="sub" id="upd"></p>
+  <div class="lang" role="group" aria-label="Language"><button data-l="pt">Português</button><button data-l="en">English</button><button data-l="es">Español</button></div>
+  <div id="c"></div>
+  <p class="foot"><a href="/menu/" id="back"></a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></p>
+</div>
+<script>
+{
+const R={
+pt:{h:'Regras do Time Samba',upd:'Atualizado em dezembro de 2026',back:'Voltar ao cardápio',
+key:'<b>Regra principal:</b> um cupom ou prêmio por mesa, por visita. Cupons e prêmios não se somam entre si nem com outras promoções.',
+s:[['Para todos os cupons e prêmios',['Só valem no salão, para consumo no restaurante (não valem para delivery nem para viagem).','Um cupom ou prêmio por mesa, por visita, mesmo que a mesa tenha várias pessoas cadastradas.','Não se somam com o Executivo (almoço), com outras promoções nem com outros cupons.','Não têm valor em dinheiro, não dão troco e não podem ser trocados por outro item.','São pessoais: valem para o celular cadastrado e não podem ser transferidos ou vendidos.','O garçom precisa escanear o QR (cartão, cupom ou mensagem) ou encontrar o cliente pelo telefone antes de lançar a conta.','Prêmio vencido não é renovado.']],
+['Cadastro',['Um cadastro por pessoa: o mesmo celular ou e-mail não pode se cadastrar de novo.','Os dados precisam ser verdadeiros. Cadastros falsos ou repetidos são cancelados.']],
+['Brigadeiro de boas-vindas',['Para quem se cadastra pelo QR da mesa, durante a visita.','Vale só no dia do cadastro, um por pessoa.','Não vale para cadastro feito por convite de amigo ou por e-mail.']],
+['Entrada grátis do cadastro',['Vale a partir do dia seguinte ao cadastro, por 14 dias.','Qualquer entrada de até $16. Acima disso, paga-se a diferença.','É preciso pedir pelo menos um prato principal na mesma conta.']],
+['Carimbos',['O cadastro já vale o 1º carimbo.','Um carimbo por dia, por telefone, registrado pelo garçom.','5º carimbo: uma bebida grátis (refrigerante ou suco). 10º carimbo: uma entrada grátis de até $16, pedindo um prato principal.','Os prêmios dos carimbos valem 60 dias. Depois do 10º, o cartão recomeça.']],
+['Traga um amigo',['O amigo precisa ser um cliente novo (celular e e-mail nunca cadastrados).','O amigo ganha uma entrada grátis, com as mesmas regras da entrada do cadastro.','Quem indicou ganha 10% de desconto na próxima conta quando o amigo vier e usar o cupom. Vale 30 dias.','Não vale indicar a si mesmo ou usar outro número próprio.']],
+['Aniversário',['Uma sobremesa grátis durante a semana do aniversário, com consumo na mesa.','A data precisa estar no cadastro antes da semana do aniversário.']],
+['Geral',['A taxa de serviço de 18% pode ser aplicada sobre o valor da conta.','O Samba Brazil pode mudar ou encerrar o programa e cancelar prêmios em caso de abuso ou fraude.','Em caso de dúvida, vale a decisão da gerência.']]]},
+en:{h:'Team Samba Rules',upd:'Updated December 2026',back:'Back to menu',
+key:'<b>Main rule:</b> one coupon or reward per table, per visit. Coupons and rewards cannot be combined with each other or with other promotions.',
+s:[['All coupons and rewards',['Dine-in only (not valid for delivery or takeout).','One coupon or reward per table, per visit, even if several people at the table are members.','Cannot be combined with the Lunch Special, other promotions or other coupons.','No cash value, no change given, and cannot be exchanged for another item.','Personal: valid only for the registered phone number; cannot be transferred or sold.','Your server must scan your QR (card, coupon or message) or find you by phone before closing the bill.','Expired rewards are not renewed.']],
+['Sign-up',['One sign-up per person: the same phone or email cannot sign up again.','Information must be real. Fake or duplicate sign-ups are cancelled.']],
+['Welcome brigadeiro',['For guests who sign up with the table QR during their visit.','Valid on the sign-up day only, one per person.','Not valid for sign-ups made through a friend invite or by email.']],
+['Free appetizer from sign-up',['Valid from the day after sign-up, for 14 days.','Any appetizer up to $16. Above that, you pay the difference.','At least one main dish must be ordered on the same bill.']],
+['Stamps',['Signing up counts as your 1st stamp.','One stamp per day, per phone, added by your server.','5th stamp: one free drink (soda or juice). 10th stamp: a free appetizer up to $16 with a main dish.','Stamp rewards are valid for 60 days. After the 10th stamp, your card starts over.']],
+['Bring a friend',['Your friend must be a new guest (phone and email never registered).','Your friend gets a free appetizer under the same rules as the sign-up appetizer.','You get 10% off your next bill once your friend visits and uses their coupon. Valid 30 days.','You cannot refer yourself or another number of your own.']],
+['Birthday',['One free dessert during your birthday week, when dining in.','Your birthday must be in your profile before your birthday week.']],
+['General',['An 18% service charge may be added to your bill.','Samba Brazil may change or end the program and cancel rewards in case of abuse or fraud.','In case of doubt, the manager’s decision is final.']]]},
+es:{h:'Reglas del Team Samba',upd:'Actualizado en diciembre de 2026',back:'Volver al menú',
+key:'<b>Regla principal:</b> un cupón o premio por mesa, por visita. Los cupones y premios no se combinan entre sí ni con otras promociones.',
+s:[['Todos los cupones y premios',['Solo en el restaurante (no válidos para delivery ni para llevar).','Un cupón o premio por mesa, por visita, aunque haya varias personas registradas en la mesa.','No se combinan con el Ejecutivo (almuerzo), otras promociones ni otros cupones.','No tienen valor en efectivo, no dan cambio y no se cambian por otro producto.','Son personales: valen para el celular registrado y no se transfieren ni se venden.','Tu mesero debe escanear tu QR (tarjeta, cupón o mensaje) o encontrarte por teléfono antes de cerrar la cuenta.','Los premios vencidos no se renuevan.']],
+['Registro',['Un registro por persona: el mismo celular o email no puede registrarse otra vez.','Los datos deben ser reales. Los registros falsos o repetidos se cancelan.']],
+['Brigadeiro de bienvenida',['Para quien se registra con el QR de la mesa durante su visita.','Válido solo el día del registro, uno por persona.','No válido para registros por invitación de un amigo o por email.']],
+['Entrada gratis del registro',['Válida desde el día siguiente al registro, por 14 días.','Cualquier entrada de hasta $16. Si cuesta más, se paga la diferencia.','Se debe pedir al menos un plato principal en la misma cuenta.']],
+['Sellos',['El registro cuenta como tu 1er sello.','Un sello por día, por teléfono, registrado por el mesero.','5º sello: una bebida gratis (refresco o jugo). 10º sello: una entrada gratis de hasta $16 con un plato principal.','Los premios de sellos valen 60 días. Después del 10º, la tarjeta empieza de nuevo.']],
+['Trae a un amigo',['Tu amigo debe ser un cliente nuevo (celular y email nunca registrados).','Tu amigo recibe una entrada gratis con las mismas reglas de la entrada del registro.','Tú recibes 10% de descuento en tu próxima cuenta cuando tu amigo venga y use su cupón. Válido 30 días.','No puedes invitarte a ti mismo ni usar otro número tuyo.']],
+['Cumpleaños',['Un postre gratis durante la semana de tu cumpleaños, consumiendo en el restaurante.','La fecha debe estar en tu registro antes de la semana del cumpleaños.']],
+['General',['Se puede agregar un cargo por servicio del 18% a la cuenta.','Samba Brazil puede cambiar o terminar el programa y cancelar premios en caso de abuso o fraude.','En caso de duda, la decisión de la gerencia es final.']]]}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let lang=(new URLSearchParams(location.search).get('l')||(navigator.language||'').slice(0,2));if(!R[lang])lang='en';
+function draw(){const r=R[lang];document.documentElement.lang=lang==='pt'?'pt-BR':lang;document.title=r.h+' · Samba Brazil';
+  document.getElementById('h').textContent=r.h;document.getElementById('upd').textContent=r.upd;document.getElementById('back').textContent=r.back;
+  document.getElementById('c').innerHTML='<div class="key">'+r.key+'</div>'+r.s.map(([t,l])=>'<section><h2>'+esc(t)+'</h2><ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('');
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;draw();}));
+draw();
+}
+</script>
+</body>
+</html>
