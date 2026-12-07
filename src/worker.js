@@ -77,6 +77,7 @@ async function prepararBanco(env) {
   }
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_outbox_sid ON outbox(sid)').run(); } catch (e) {}
   try {
+    await env.DB.prepare("UPDATE rewards SET expires_at=?1 WHERE type='brigadeiro' AND used_at IS NULL AND expires_at > ?1 AND phone IN (SELECT phone FROM signups WHERE table_no IS NULL OR table_no = '' OR table_no = '900' OR ref_by IS NOT NULL)").bind(new Date().toISOString()).run();
     const ja = await env.DB.prepare("SELECT value FROM settings WHERE key='migr_c5_reenvio'").first();
     if (!ja) {
       await env.DB.batch([
@@ -310,8 +311,8 @@ async function garantirPremios(env, c) {
     const ja = (await env.DB.prepare("SELECT type, COUNT(*) AS n FROM rewards WHERE phone = ?1 AND type IN ('brigadeiro','carimbo_bebida','carimbo_entrada') GROUP BY type").bind(c.phone).all()).results;
     const tem = t => (ja.find(x => x.type === t) || { n: 0 }).n;
     const novos = [];
-    // brigadeiro só para quem se cadastrou no restaurante (não vale para convite de amigo nem convite por e-mail)
-    if (!tem('brigadeiro') && !c.ref_by && String(c.table_no || '') !== '900' && diaNY(c.created_at) === hojeNY())
+    // brigadeiro só para quem se cadastrou pelo QR da mesa (o cardápio manda table_no); não vale pelo site, convite de amigo ou e-mail
+    if (!tem('brigadeiro') && !c.ref_by && c.table_no != null && String(c.table_no) !== '' && String(c.table_no) !== '900' && diaNY(c.created_at) === hojeNY())
       novos.push(['brigadeiro', '🍫 Brigadeiro de boas-vindas', fimDoDiaNY()]);
     const n = await carimbos(env, c.phone);
     const ganhouBebida = Math.floor((n + 5) / 10), ganhouEntrada = Math.floor(n / 10);
