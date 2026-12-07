@@ -297,11 +297,12 @@ async function cupons(env, path, body) {
 // Cadastro vale 1 carimbo. 5º carimbo = bebida grátis, 10º = entrada grátis; depois o cartão recomeça.
 const CARIMBOS = { bebida: { a: 5, label: '🥤 Bebida grátis (5º carimbo)' }, entrada: { a: 10, label: '🍤 Entrada grátis (10º carimbo)' } };
 const DIAS_PREMIO = 60;
+const CARIMBOS_DESDE = '2026-12-06'; // programa de carimbos começou aqui; visitas antes disso (testes) não contam
 const fimDoDiaNY = () => { const p = nyParts(); return new Date(Date.now() + (24 - (Number(p.hour) % 24)) * 3600e3).toISOString(); };
 const paraData = v => { const t = String(v || ''); return new Date(/^\d{4}-\d\d-\d\d \d/.test(t) ? t.replace(' ', 'T') + 'Z' : t); };
 const diaNY = iso => { const d = paraData(iso); if (isNaN(d)) return ''; const p = nyParts(d); return `${p.year}-${p.month}-${p.day}`; };
 async function carimbos(env, phone) {
-  const v = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits WHERE phone = ?1').bind(phone).first();
+  const v = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits WHERE phone = ?1 AND day >= ?2').bind(phone, CARIMBOS_DESDE).first();
   return (v ? v.n : 0) + 1;
 }
 async function garantirPremios(env, c) {
@@ -351,7 +352,7 @@ async function anexarVisitas(env, rows) {
     const s = await env.DB.prepare('SELECT phone FROM signups WHERE code = ?1').bind(row.code).first();
     if (!s) continue;
     const v = await env.DB.prepare('SELECT COUNT(*) AS n, MAX(day) AS ultima FROM visits WHERE phone = ?1').bind(s.phone).first();
-    row.visitas = v.n; row.ultima_visita = v.ultima; row.visitou_hoje = v.ultima === hojeNY(); row.carimbos = v.n + 1;
+    row.visitas = v.n; row.ultima_visita = v.ultima; row.visitou_hoje = v.ultima === hojeNY(); row.carimbos = await carimbos(env, s.phone);
   }
   return rows;
 }
@@ -407,7 +408,7 @@ async function garcom(req, env, p, role) {
     const v = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits WHERE phone = ?1').bind(s.phone).first();
     await garantirPremios(env, s);
     const novos = (await env.DB.prepare("SELECT label FROM rewards WHERE phone = ?1 AND used_at IS NULL AND expires_at > ?2 AND type LIKE 'carimbo_%' AND created_at > ?3").bind(s.phone, new Date().toISOString(), new Date(Date.now() - 60e3).toISOString()).all()).results;
-    return json({ ok: true, nova, visitas: v.n, carimbos: v.n + 1, nome: s.name, novos: nova ? novos.map(x => x.label) : [] });
+    return json({ ok: true, nova, visitas: v.n, carimbos: await carimbos(env, s.phone), nome: s.name, novos: nova ? novos.map(x => x.label) : [] });
   }
   return json({ erro: 'rota' }, 404);
 }
