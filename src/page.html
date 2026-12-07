@@ -251,6 +251,7 @@ details.lista .corpo{padding:0 16px 16px}
   .tools .inp{flex:1;max-width:none}
   .tools .btn{flex:none}
 }
+.carimbos{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 2px}.carimbos .cb{width:26px;height:26px;border-radius:50%;border:1.5px dashed #6b604f;display:grid;place-items:center;font-size:11px;color:#8a7f6e}.carimbos .cb.on{background:#d4a24c;border:0;color:#1a1408;font-weight:700}
 </style>
 </head>
 <body>
@@ -1132,6 +1133,7 @@ function mostrarCliente(d) {
   if (d.status === 'used') info += `<p>Usado em ${esc(fmtCurta(d.redeemed_at))}</p>`;
   if (d.status === 'expired') info += `<p>Venceu em ${esc(fmtCurta(d.expires_at))}</p>`;
   info += `<p>${d.visitas ? d.visitas + (d.visitas === 1 ? ' visita registrada' : ' visitas registradas') + (d.visitou_hoje ? ' · já contou hoje' : '') : 'Nenhuma visita registrada ainda'}</p>`;
+  if (d.carimbos) { const k = ((d.carimbos - 1) % 10) + 1; info += `<p class="carimbos">${Array.from({ length: 10 }, (_, i) => `<span class="cb${i < k ? ' on' : ''}">${i === 4 ? '🥤' : i === 9 ? '🍤' : i < k ? '✓' : i + 1}</span>`).join('')}</p><p>Carimbos: <b style="color:var(--ink)">${k} de 10</b> · bebida no 5º, entrada no 10º</p>`; }
   const acts = [];
   if (d.status === 'valid') acts.push(`<button class="btn green big" data-baixa="${esc(d.code)}">Dar baixa na entrada grátis</button>`);
   (d.rewards || []).forEach(x => acts.push(`<button class="btn big" data-premio="${x.id}">🎁 Usar: ${esc(x.label)}</button>`));
@@ -1172,7 +1174,7 @@ $('gres').addEventListener('click', async e => {
       b.textContent = d.ok ? '✔ Prêmio usado. Lance no Clover.' : 'Já usado ou vencido';
     } else {
       const [, d] = await gpost('/api/g/visita', { code: b.dataset.visita });
-      b.textContent = d.nova ? `✔ Visita registrada (${d.visitas} no total)` : 'Já contou visita hoje';
+      b.textContent = d.nova ? `✔ Visita registrada · ${((d.carimbos - 1) % 10) + 1} de 10 carimbos` + ((d.novos || []).length ? ` · Ganhou: ${d.novos.join(', ')}` : '') : 'Já contou visita hoje';
     }
   } catch (err) { b.disabled = false; }
 });
