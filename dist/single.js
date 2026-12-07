@@ -797,6 +797,65 @@ async function existePublico(req, env) {
   const r = await env.DB.prepare(`SELECT COALESCE(MAX(?1 IS NOT NULL AND ${limpo} = ?1), 0) AS tel, COALESCE(MAX(?2 IS NOT NULL AND lower(trim(email)) = ?2), 0) AS email FROM signups`).bind(tel || null, email || null).first();
   return json({ existe: !!(r && (r.tel || r.email)), por: r && r.tel ? 'tel' : r && r.email ? 'email' : null }, 200, cab);
 }
+// ---------------- Meu Samba Rewards (página do cliente, sem senha) ----------------
+const linkConta = code => `${SITE}/conta/?${curto(code)}`;
+const cabPub = { ...corsPub, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' };
+async function contaPublica(env, url) {
+  const code = 'SAMBA-' + curto(url.searchParams.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(code).first();
+  if (!c) return json({ status: 'not_found' }, 404, cabPub);
+  await garantirPremios(env, c);
+  const agora = Date.now(), iso = new Date().toISOString();
+  const status = c.redeemed_at ? 'used' : agora < new Date(c.valid_from || c.created_at) ? 'not_yet' : agora > new Date(c.expires_at) ? 'expired' : 'valid';
+  const n = await carimbos(env, c.phone);
+  const [pr, of, am] = await env.DB.batch([
+    env.DB.prepare('SELECT label, expires_at FROM rewards WHERE phone = ?1 AND used_at IS NULL AND expires_at > ?2 ORDER BY expires_at').bind(c.phone, iso),
+    env.DB.prepare('SELECT label, inicio, fim FROM ofertas WHERE phone = ?1 AND used_at IS NULL AND fim > ?2 ORDER BY inicio').bind(c.phone, iso),
+    env.DB.prepare('SELECT COUNT(*) AS n, SUM(redeemed_at IS NOT NULL) AS vieram FROM signups WHERE ref_by = ?1').bind(c.code),
+  ]);
+  const a = (am.results[0] || {});
+  return json({ nome: primeiroNome(c.name), code: c.code, lang: c.lang, status, valid_from: c.valid_from || c.created_at, expires_at: c.expires_at,
+    carimbos: ((n - 1) % 10) + 1, total: n, premios: pr.results, ofertas: of.results, amigos: a.n || 0, amigos_vieram: a.vieram || 0, aniversario: !!c.bday }, 200, cabPub);
+}
+const CONTA_TXT = {
+  en: { sms: 'Samba Brazil: here is your Samba Rewards card: {link} Reply STOP to opt out.', assunto: 'Your Samba Rewards card', corpo: 'Hi {nome}! Here is your Samba Rewards card with your stamps, rewards and your QR for the server:' , btn: 'Open my card' },
+  pt: { sms: 'Samba Brazil: aqui esta seu cartao Samba Rewards: {link} Responda STOP para sair.', assunto: 'Seu cartão Samba Rewards', corpo: 'Oi, {nome}! Aqui está seu cartão Samba Rewards, com seus carimbos, prêmios e o QR para mostrar ao garçom:', btn: 'Abrir meu cartão' },
+  es: { sms: 'Samba Brazil: aqui esta tu tarjeta Samba Rewards: {link} Responde STOP para salir.', assunto: 'Tu tarjeta Samba Rewards', corpo: '¡Hola, {nome}! Aquí está tu tarjeta Samba Rewards con tus sellos, premios y tu QR para el mesero:', btn: 'Abrir mi tarjeta' },
+};
+async function contaLink(req, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabPub });
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const cc = String(b.cc || '').replace(/\D/g, ''); let n = String(b.phone || '').replace(/\D/g, '');
+  if (cc === '1' && n.length === 11 && n[0] === '1') n = n.slice(1);
+  if (n.length < 6) return json({ ok: false, erro: 'telefone' }, 400, cabPub);
+  const limpo = "replace(replace(replace(replace(replace(phone,'+',''),'-',''),' ',''),'(',''),')','')";
+  const s = await env.DB.prepare(`SELECT * FROM signups WHERE ${limpo} = ?1 ORDER BY id DESC LIMIT 1`).bind(cc + n).first();
+  if (!s) return json({ ok: false, erro: 'nao_cadastrado' }, 200, cabPub);
+  const ontem = new Date(Date.now() - 864e5).toISOString();
+  const ja = await env.DB.prepare("SELECT COUNT(*) AS n FROM outbox WHERE auto='conta_link' AND phone=?1 AND created_at > ?2").bind(s.phone, ontem).first();
+  if ((ja && ja.n) >= 3) return json({ ok: false, erro: 'limite' }, 200, cabPub);
+  const t = CONTA_TXT[lingua(s)], link = linkConta(s.code), agora = new Date().toISOString();
+  const optSms = await env.DB.prepare('SELECT 1 FROM optouts WHERE addr = ?1').bind(s.phone).first();
+  const can = canais(env);
+  let via = null, para = '', corpo = '';
+  if (can.sms && s.consent && String(s.phone).startsWith('+1') && !optSms) {
+    corpo = t.sms.replace('{link}', link);
+    const r = await twilio(env, { to: s.phone, body: corpo });
+    if (r.ok) { via = 'sms'; para = s.phone; }
+  }
+  if (!via && can.email && s.email && /^\S+@\S+\.\S+$/.test(s.email)) {
+    corpo = t.corpo.replace('{nome}', primeiroNome(s.name)) + ' ' + link;
+    const html = `<div style="font-family:Arial,sans-serif;background:#121212;color:#f6efe3;padding:28px;text-align:center"><img src="${SITE}/img/email/logo.png" width="200" alt="Samba Brazil" style="display:block;margin:0 auto 18px"><p style="font-size:17px;line-height:1.5">${esc(t.corpo.replace('{nome}', primeiroNome(s.name)))}</p><p><a href="${link}" style="display:inline-block;background:#d4a24c;color:#1a1408;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:12px">${esc(t.btn)}</a></p><p style="font-size:13px;color:#b9ae9c">7438 Collins Ave, Miami Beach</p></div>`;
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: EMAIL_FROM, reply_to: EMAIL_RESPOSTA, to: [s.email], subject: t.assunto, html, text: corpo }) });
+    if (r.ok) { via = 'email'; para = s.email; }
+  }
+  if (!via) return json({ ok: false, erro: 'sem_canal' }, 200, cabPub);
+  await env.DB.prepare("INSERT INTO outbox (created_at, auto, channel, phone, to_addr, body, status, sent_at, month) VALUES (?1, 'conta_link', ?2, ?3, ?4, ?5, 'sent', ?1, ?6)")
+    .bind(agora, via, s.phone, para, corpo, mesNY()).run();
+  const mostra = via === 'sms' ? '•••' + String(para).slice(-4) : String(para).replace(/^(.).*(@.*)$/, '$1•••$2');
+  return json({ ok: true, via, para: mostra }, 200, cabPub);
+}
 async function sair(env, url, req) {
   const e = url.searchParams.get('e') || '', t = url.searchParams.get('t') || '';
   const ok = e && igual(t, (await hmac(env.PAINEL_SENHA || 'x', 'sair:' + e)).slice(0, 24));
@@ -1131,6 +1190,8 @@ export default {
     if (p === '/pub/cupom') return cupomPublico(env, url);
     if (p === '/pub/oferta') return ofertaPublica(env, url);
     if (p === '/pub/existe') return existePublico(req, env);
+    if (p === '/pub/conta') return req.method === 'OPTIONS' ? new Response(null, { status: 204, headers: cabPub }) : contaPublica(env, url);
+    if (p === '/pub/conta/link') return contaLink(req, env);
     if (p === '/pub/importar') return importarPublico(req, env);
     const mi = p.match(/^\/pub\/img\/(i[a-z0-9]{6,20})\.jpg$/); if (mi) return imagemPublica(env, mi[1]);
     if (p === '/twilio/sms' && req.method === 'POST') return twilioEntrada(req, env);
