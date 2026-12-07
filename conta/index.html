@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Samba Rewards · Samba Brazil</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="My Samba Rewards">
+<meta property="og:description" content="Your stamps, rewards and QR at Samba Brazil, Miami Beach.">
+<meta property="og:image" content="https://sambabrazilmiami.com/img/og-rewards-v4.jpg">
+<link rel="icon" href="/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm table-side host · IDEA the customer's own Samba card · COLOUR charcoal, Samba gold, Brazil green for success
+   TYPE Playfair Display names + Figtree · LAYOUT one phone column: card (QR + stamps) → rewards → invite → love */
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c;--green:#1f8a4c;--on:#1a1408}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:18px 18px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top img{width:130px;height:auto}
+.lang{display:flex;gap:4px}.lang button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 10px;font:600 13px Figtree,sans-serif;min-height:36px;cursor:pointer}
+.lang button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+h1{font:700 28px/1.15 'Playfair Display',serif;margin:18px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{border-radius:24px;padding:18px;background:linear-gradient(160deg,#3b2d14 0,#1c1b19 60%);border:1px solid #4a3a1c}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline}.card .hd b{font:700 20px 'Playfair Display',serif;color:var(--gold2)}.card .hd span{color:var(--mute);font-size:13px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:14px 0 6px}
+.d{aspect-ratio:1;border-radius:50%;border:1.5px dashed #6b604f;display:grid;place-items:center;font-size:11px;color:#8a7f6e}
+.d.on{background:var(--gold);border:0;color:var(--on);font-weight:700}.d.p{border:1.5px solid var(--gold2);font-size:13px}
+.prog{font-size:14px;color:#e9dcc4}
+.qr{width:190px;margin:16px auto 4px;background:#fff;border-radius:16px;padding:12px}.qr svg{display:block;width:100%;height:auto}
+.code{text-align:center;font:700 20px Figtree;letter-spacing:.06em;color:var(--gold2)}.qrn{text-align:center;color:var(--mute);font-size:13px;margin:2px 0 0}
+section{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+h2{font-size:17px;margin:0 0 10px}
+.pr{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pr:first-of-type{border-top:0}
+.pr .ic{width:38px;height:38px;border-radius:12px;background:#2b261d;display:grid;place-items:center;font-size:19px;flex:none}
+.pr b{display:block;font-size:15px}.pr small{color:var(--mute);font-size:13px}
+.none{color:var(--mute);font-size:14px;margin:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;min-height:52px;font:700 16px Figtree,sans-serif;cursor:pointer;background:var(--gold);color:var(--on);text-decoration:none;margin-top:10px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,.lang button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.stat{display:flex;gap:10px;margin-top:4px}.stat div{flex:1;background:#151413;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold2)}.stat span{font-size:12px;color:var(--mute)}
+.wbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:12px;font:600 15px Figtree,sans-serif;margin-top:8px;opacity:.6}
+.wbtn.apple{background:#000;color:#fff;border:1px solid #444}.wbtn.google{background:#fff;color:#1f1f1f}
+.soon{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.phrow{display:flex;gap:8px}
+select,input{background:#151413;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:0 12px;font:16px Figtree,sans-serif;min-height:50px}
+input{flex:1;width:100%}
+.msg{margin:10px 0 0;font-size:14px}.ok{color:#7fe0a6}.err{color:#ff8a7a}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}.foot a{color:var(--gold2)}
+.load{color:var(--mute);text-align:center;padding:60px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/menu/"><img src="/img/logo.png" alt="Samba Brazil" width="900" height="472"></a>
+    <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="pt">PT</button><button data-l="es">ES</button></div></div>
+
+  <div id="load" class="load"></div>
+
+  <div id="login" hidden>
+    <h1 data-t="loginH"></h1>
+    <p class="sub" data-t="loginP"></p>
+    <section style="margin-top:0">
+      <form id="f" novalidate>
+        <label for="phone"><span data-t="phone"></span></label>
+        <div class="phrow"><select id="cc" aria-label="Country code"><option value="1">🇺🇸 +1</option><option value="55">🇧🇷 +55</option><option value="52">🇲🇽 +52</option><option value="57">🇨🇴 +57</option><option value="54">🇦🇷 +54</option><option value="58">🇻🇪 +58</option><option value="351">🇵🇹 +351</option><option value="34">🇪🇸 +34</option><option value="44">🇬🇧 +44</option></select>
+          <input type="tel" id="phone" inputmode="tel" autocomplete="tel-national" placeholder="(305) 555-0123"></div>
+        <button class="btn" id="send" type="submit" data-t="send"></button>
+        <p class="msg" id="lmsg" role="status"></p>
+      </form>
+    </section>
+    <a class="btn ghost" href="/menu/" data-t="notMember"></a>
+  </div>
+
+  <div id="acc" hidden>
+    <h1 id="hi"></h1>
+    <p class="sub" data-t="accP"></p>
+    <div class="card">
+      <div class="hd"><b>Samba Rewards</b><span id="cnt"></span></div>
+      <div class="dots" id="dots"></div>
+      <div class="prog" id="prog"></div>
+      <div class="qr" id="qr" aria-hidden="true"></div>
+      <div class="code" id="code"></div>
+      <p class="qrn" data-t="qrn"></p>
+    </div>
+
+    <section>
+      <h2 data-t="rwH"></h2>
+      <div id="rw"></div>
+    </section>
+
+    <section>
+      <h2 data-t="refH"></h2>
+      <p class="none" data-t="refP"></p>
+      <div class="stat"><div><b id="am">0</b><span data-t="amN"></span></div><div><b id="av">0</b><span data-t="avN"></span></div></div>
+      <button class="btn" id="share" data-t="share"></button>
+    </section>
+
+    <section>
+      <h2 data-t="walletH"></h2>
+      <div class="wbtn apple" aria-disabled="true"><span data-t="apple"></span></div>
+      <div class="wbtn google" aria-disabled="true"><span data-t="google"></span></div>
+      <p class="soon" data-t="soon"></p>
+    </section>
+
+    <section style="text-align:center">
+      <h2 data-t="loveH"></h2>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach">★ <span data-t="rev"></span></a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.instagram.com/sambabrazilmb/">◎ <span data-t="ig"></span></a>
+      <a class="btn" href="/menu/" data-t="menu"></a>
+    </section>
+    <p class="foot"><a id="rules" href="/regras/" data-t="rules"></a> · <a href="#" id="out" data-t="out"></a></p>
+  </div>
+</div>
+<script>
+{
+const API='https://samba-painel.rrenanpedroberg.workers.dev';
+const T={
+en:{load:'Loading your card…',loginH:'My Samba Rewards',loginP:'Enter the phone number you signed up with and we\'ll send you a link to your card.',phone:'Mobile number',send:'Send me my link',notMember:'Not a member yet? Join on the menu',sending:'Sending…',sentSms:'Done! We texted your link to the number ending in {x}.',sentEmail:'Done! We emailed your link to {x}.',errNo:'We couldn\'t find this number. Check it or sign up on the menu.',errLim:'We already sent your link a few times today. Check your texts and email.',errCh:'We can\'t send to this number. Ask your server to find you by phone.',errNet:'Could not connect. Try again.',hi:'Hi, {n}!',accP:'Show this card to your server on every visit.',cnt:'{k} of 10 stamps',prog5:'{r} more to your free drink',prog10:'{r} more to your free appetizer',progDone:'Your card is full: enjoy your reward!',qrn:'Your server scans this QR',rwH:'Your rewards',noRw:'No rewards right now. Keep collecting stamps!',ate:'valid until {d}',from:'from {d}',welcome:'Free appetizer (welcome)',refH:'Invite friends, get 10% off',refP:'Your friend gets a free appetizer. When they come in, you get 10% off your next bill (valid 30 days).',amN:'friends invited',avN:'came in',share:'Share my invite',copied:'Link copied!',shareTx:'{n} is inviting you to Samba Rewards, the loyalty program of Samba Brazil in Miami Beach! 🇧🇷 Get a free appetizer, member-only offers and much more:',walletH:'Add to your phone',apple:'Add to Apple Wallet',google:'Add to Google Wallet',soon:'Coming soon',loveH:'Enjoying Samba?',rev:'Leave us a Google review',ig:'Follow us on Instagram',menu:'See the menu',rules:'Program rules',out:'Not you? Sign out'},
+pt:{load:'Carregando seu cartão…',loginH:'Meu Samba Rewards',loginP:'Digite o celular que você usou no cadastro e a gente manda o link do seu cartão.',phone:'Celular',send:'Me manda o link',notMember:'Ainda não é membro? Cadastre-se no cardápio',sending:'Enviando…',sentSms:'Pronto! Mandamos o link por SMS para o número final {x}.',sentEmail:'Pronto! Mandamos o link para o e-mail {x}.',errNo:'Não achamos esse número. Confira ou cadastre-se no cardápio.',errLim:'Já mandamos seu link algumas vezes hoje. Confira suas mensagens e e-mail.',errCh:'Não conseguimos mandar para esse número. Peça ao garçom para buscar pelo telefone.',errNet:'Não conseguimos conectar. Tente de novo.',hi:'Oi, {n}!',accP:'Mostre este cartão ao garçom em toda visita.',cnt:'{k} de 10 carimbos',prog5:'Faltam {r} para sua bebida grátis',prog10:'Faltam {r} para sua entrada grátis',progDone:'Cartão completo: aproveite seu prêmio!',qrn:'O garçom escaneia este QR',rwH:'Seus prêmios',noRw:'Nenhum prêmio agora. Continue juntando carimbos!',ate:'vale até {d}',from:'a partir de {d}',welcome:'Entrada grátis (boas-vindas)',refH:'Convide amigos e ganhe 10% off',refP:'Seu amigo ganha uma entrada grátis. Quando ele vier, você ganha 10% off na sua próxima conta (vale 30 dias).',amN:'amigos convidados',avN:'já vieram',share:'Compartilhar meu convite',copied:'Link copiado!',shareTx:'{n} está te convidando para o Samba Rewards, o programa de fidelidade do Samba Brazil em Miami Beach! 🇧🇷 Ganhe uma entrada grátis, ofertas exclusivas e muito mais:',walletH:'Coloque no celular',apple:'Adicionar à Apple Wallet',google:'Adicionar ao Google Wallet',soon:'Em breve',loveH:'Está gostando do Samba?',rev:'Deixe sua avaliação no Google',ig:'Siga a gente no Instagram',menu:'Ver o cardápio',rules:'Regras do programa',out:'Não é você? Sair'},
+es:{load:'Cargando tu tarjeta…',loginH:'Mi Samba Rewards',loginP:'Escribe el celular con el que te registraste y te enviamos el enlace de tu tarjeta.',phone:'Celular',send:'Envíame mi enlace',notMember:'¿Aún no eres miembro? Regístrate en el menú',sending:'Enviando…',sentSms:'¡Listo! Enviamos el enlace por SMS al número que termina en {x}.',sentEmail:'¡Listo! Enviamos el enlace al email {x}.',errNo:'No encontramos este número. Revísalo o regístrate en el menú.',errLim:'Ya enviamos tu enlace varias veces hoy. Revisa tus mensajes y email.',errCh:'No podemos enviar a este número. Pide a tu mesero que te busque por teléfono.',errNet:'No pudimos conectar. Inténtalo de nuevo.',hi:'¡Hola, {n}!',accP:'Muestra esta tarjeta a tu mesero en cada visita.',cnt:'{k} de 10 sellos',prog5:'Te faltan {r} para tu bebida gratis',prog10:'Te faltan {r} para tu entrada gratis',progDone:'Tarjeta completa: ¡disfruta tu premio!',qrn:'Tu mesero escanea este QR',rwH:'Tus premios',noRw:'Ningún premio ahora. ¡Sigue juntando sellos!',ate:'válido hasta {d}',from:'desde {d}',welcome:'Entrada gratis (bienvenida)',refH:'Invita amigos y gana 10%',refP:'Tu amigo recibe una entrada gratis. Cuando venga, tú recibes 10% en tu próxima cuenta (válido 30 días).',amN:'amigos invitados',avN:'ya vinieron',share:'Compartir mi invitación',copied:'¡Enlace copiado!',shareTx:'¡{n} te invita a Samba Rewards, el programa de fidelidad de Samba Brazil en Miami Beach! 🇧🇷 Recibe una entrada gratis, ofertas exclusivas y mucho más:',walletH:'Agrégala a tu celular',apple:'Agregar a Apple Wallet',google:'Agregar a Google Wallet',soon:'Muy pronto',loveH:'¿Te gusta Samba?',rev:'Déjanos tu reseña en Google',ig:'Síguenos en Instagram',menu:'Ver el menú',rules:'Reglas del programa',out:'¿No eres tú? Salir'}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const qs=location.search.replace(/^\?/,'').split('&')[0];
+let code=(/^[A-Za-z0-9-]{4,14}$/.test(qs)&&!qs.includes('='))?qs.replace(/^samba-?/i,''):((new URLSearchParams(location.search).get('c'))||'');
+if(!code){const s=store.get('samba_signup');if(s&&s.code)code=String(s.code).replace(/^SAMBA-/i,'');}
+let lang=(navigator.language||'en').slice(0,2);if(!T[lang])lang='en';
+let D=null;
+const fmtD=iso=>new Date(iso).toLocaleDateString(lang==='pt'?'pt-BR':lang==='es'?'es-US':'en-US',{month:'short',day:'numeric'});
+function texts(){const t=T[lang];document.documentElement.lang=lang==='pt'?'pt-BR':lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t[el.dataset.t]});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  $('load').textContent=t.load;$('rules').href='/regras/?l='+lang;if(D)draw();}
+let qrLib=null;
+function loadQR(){if(!qrLib)qrLib=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';x.onload=ok;x.onerror=no;document.head.appendChild(x);});return qrLib;}
+function draw(){const t=T[lang],k=D.carimbos;
+  $('hi').textContent=t.hi.replace('{n}',D.nome||'');
+  $('cnt').textContent=t.cnt.replace('{k}',k);
+  $('dots').innerHTML=Array.from({length:10},(_,i)=>`<div class="d${i<k?' on':''}${(i===4||i===9)&&i>=k?' p':''}">${i===4?'🥤':i===9?'🍤':i<k?'✓':i+1}</div>`).join('');
+  $('prog').textContent=k>=10?t.progDone:k<5?t.prog5.replace('{r}',5-k):t.prog10.replace('{r}',10-k);
+  $('code').textContent=D.code;
+  const items=[];
+  if(D.status==='valid'||D.status==='not_yet')items.push(['🍤',t.welcome,D.status==='valid'?t.ate.replace('{d}',fmtD(D.expires_at)):t.from.replace('{d}',fmtD(D.valid_from))]);
+  (D.premios||[]).forEach(p=>items.push(['🎁',p.label.replace(/^\S+\s/,''),t.ate.replace('{d}',fmtD(p.expires_at))]));
+  (D.ofertas||[]).forEach(o=>items.push(['🎟',o.label,t.ate.replace('{d}',fmtD(o.fim))]));
+  $('rw').innerHTML=items.length?items.map(([i,l,s])=>`<div class="pr"><span class="ic">${i}</span><div><b>${esc(l)}</b><small>${esc(s)}</small></div></div>`).join(''):`<p class="none">${esc(t.noRw)}</p>`;
+  $('am').textContent=D.amigos||0;$('av').textContent=D.amigos_vieram||0;
+}
+async function abrir(){
+  $('load').hidden=false;
+  try{const r=await fetch(API+'/pub/conta?c='+encodeURIComponent(code));
+    if(r.status===404){store.del('samba_conta');code='';return mostrarLogin();}
+    D=await r.json();
+  }catch(e){$('load').textContent=T[lang].errNet;return;}
+  store.set('samba_conta',{code:D.code});
+  if(!new URLSearchParams(location.search).get('l')&&T[D.lang]&&!localStorage.getItem('samba_lang'))lang=D.lang;
+  texts();$('load').hidden=true;$('acc').hidden=false;draw();
+  loadQR().then(()=>{const q=qrcode(0,'M');q.addData('https://sambabrazilmiami.com/c/?'+D.code.replace(/^SAMBA-/i,''));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}).catch(()=>{});
+}
+function mostrarLogin(){$('load').hidden=true;$('acc').hidden=true;$('login').hidden=false;}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('samba_lang',lang)}catch(e){}texts();}));
+$('cc').addEventListener('change',()=>{$('phone').placeholder=$('cc').value==='1'?'(305) 555-0123':$('cc').value==='55'?'(11) 91234-5678':'';});
+$('f').addEventListener('submit',async e=>{e.preventDefault();const t=T[lang];const m=$('lmsg');
+  $('send').disabled=true;m.className='msg';m.textContent=t.sending;
+  try{const r=await fetch(API+'/pub/conta/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cc:$('cc').value,phone:$('phone').value})});const d=await r.json();
+    if(d.ok){m.className='msg ok';m.textContent=(d.via==='sms'?t.sentSms:t.sentEmail).replace('{x}',d.para.replace(/^•••/,''));}
+    else{m.className='msg err';m.textContent=d.erro==='nao_cadastrado'||d.erro==='telefone'?t.errNo:d.erro==='limite'?t.errLim:t.errCh;$('send').disabled=false;}
+  }catch(err){m.className='msg err';m.textContent=t.errNet;$('send').disabled=false;}});
+$('share').addEventListener('click',async()=>{const t=T[lang];const url='https://sambabrazilmiami.com/convite/?ref='+encodeURIComponent(D.code)+'&de='+encodeURIComponent(D.nome||'');const tx=t.shareTx.replace('{n}',D.nome||'');
+  try{if(navigator.share){await navigator.share({title:'Samba Rewards',text:tx,url});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(tx+' '+url);$('share').textContent=t.copied;setTimeout(()=>{$('share').textContent=t.share},2000)}catch(e){}});
+$('out').addEventListener('click',e=>{e.preventDefault();store.del('samba_conta');store.del('samba_signup');code='';history.replaceState(null,'','/conta/');D=null;mostrarLogin();texts();});
+try{const sl=localStorage.getItem('samba_lang');if(sl&&T[sl])lang=sl;}catch(e){}
+const ql=new URLSearchParams(location.search).get('l');if(ql&&T[ql])lang=ql;
+texts();
+if(!code){const c=store.get('samba_conta');if(c&&c.code)code=String(c.code).replace(/^SAMBA-/i,'');}
+if(code)abrir();else mostrarLogin();
+}
+</script>
+</body>
+</html>
