@@ -105,7 +105,7 @@ input{flex:1;width:100%}
     <section>
       <h2 data-t="walletH"></h2>
       <a class="wbtn apple" id="wApple" href="#"><span data-t="apple"></span></a>
-      <div class="wbtn google" id="wGoogle" aria-disabled="true" hidden><span data-t="google"></span></div>
+      <a class="wbtn google" id="wGoogle" href="#" hidden><span data-t="google"></span></a>
       <p class="soon" id="wSoon" data-t="soon" hidden></p>
     </section>
 
@@ -119,6 +119,8 @@ input{flex:1;width:100%}
   </div>
 </div>
 <script>
+const GW_ON=false; // Google Wallet: ligar quando o Google aprovar a publicação
+
 {
 const API='https://samba-painel.rrenanpedroberg.workers.dev';
 const T={
@@ -146,7 +148,7 @@ function draw(){const t=T[lang],k=D.carimbos;
   $('dots').innerHTML=Array.from({length:10},(_,i)=>`<div class="d${i<k?' on':''}${(i===4||i===9)&&i>=k?' p':''}">${i===4?'🥤':i===9?'🍤':i<k?'✓':i+1}</div>`).join('');
   $('prog').textContent=k>=10?t.progDone:k<5?t.prog5.replace('{r}',5-k):t.prog10.replace('{r}',10-k);
   $('code').textContent=D.code;
-  { const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); $('wApple').href=API+'/pub/wallet/'+D.code.replace(/^SAMBA-/i,'')+'.pkpass'; $('wApple').hidden=!ios; $('wGoogle').hidden=ios; $('wSoon').hidden=ios; }
+  { const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); $('wApple').href=API+'/pub/wallet/'+D.code.replace(/^SAMBA-/i,'')+'.pkpass'; $('wApple').hidden=!ios; $('wGoogle').href=API+'/pub/gwallet/'+D.code.replace(/^SAMBA-/i,''); $('wGoogle').hidden=ios||!GW_ON; $('wSoon').hidden=ios||GW_ON; }
   const items=[];
   if(D.status==='valid'||D.status==='not_yet')items.push(['🍤',t.welcome,D.status==='valid'?t.ate.replace('{d}',fmtD(D.expires_at)):t.from.replace('{d}',fmtD(D.valid_from))]);
   (D.premios||[]).forEach(p=>items.push(['🎁',p.label.replace(/^\S+\s/,''),t.ate.replace('{d}',fmtD(p.expires_at))]));
