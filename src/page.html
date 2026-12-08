@@ -353,6 +353,11 @@ details.lista .corpo{padding:0 16px 16px}
         <p class="h1sub" style="margin:4px 0 10px">Aparece na tela de bloqueio de quem tem o cartão Samba Rewards no iPhone. Use no máximo 1 ou 2 por semana. Escreva em inglês, curtinho.</p>
         <textarea id="wal-txt" maxlength="180" rows="2" style="width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font:inherit" placeholder="Ex.: Feijoada Saturday! 🇧🇷 Show your card for a stamp."></textarea>
         <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn" id="wal-env">Mandar para todos os cartões</button><span id="wal-st" style="font-size:13px;opacity:.8"></span></div>
+        <h2 style="margin-top:18px">Frase quando o cliente passa perto do Samba</h2>
+        <p class="h1sub" style="margin:4px 0 10px">Aparece sozinha na tela de bloqueio de quem está a uns 300 m do restaurante (sem notificação). Normalmente muda sozinha: prêmio esperando, aniversário, carimbos faltando, Feijoada Day, almoço, pizza e “It's picanha o'clock”. Aqui você pode pôr uma frase especial por alguns dias. Em inglês, até 90 letras.</p>
+        <input class="inp" id="fr-txt" maxlength="90" style="width:100%;box-sizing:border-box" placeholder="Ex.: Brazil plays today! ⚽ Watch the game at Samba">
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><label style="font-size:13px">Até <input type="date" id="fr-fim" class="inp" style="width:auto"></label><button class="btn" id="fr-env">Usar esta frase</button><button class="btn ghost" id="fr-tira">Voltar ao automático</button></div>
+        <p id="fr-st" style="font-size:13px;opacity:.8;margin:8px 0 0"></p>
       </div>
       <div class="card" style="margin-bottom:14px">
         <h2>Ofertas prontas</h2>
@@ -551,6 +556,19 @@ details.lista .corpo{padding:0 16px 16px}
         </div>
         <div><div id="gres"></div></div>
       </div>
+      <details class="card" style="margin-top:16px">
+        <summary style="cursor:pointer;font-weight:700;font-size:17px">📋 Regras do Samba Rewards (para responder o cliente)</summary>
+        <div style="line-height:1.55;margin-top:10px">
+          <p><b>Regra principal:</b> um cupom ou prêmio por mesa, por visita. Não soma com outro cupom, com o Executivo nem com outras promoções. Só no salão (não vale delivery nem para viagem).</p>
+          <p><b>🍫 Brigadeiro de boas-vindas:</b> quem se cadastra pelo QR da mesa ganha 1 brigadeiro, <b>só no dia do cadastro</b>. Não vale para cadastro pelo site, por convite de amigo ou por e-mail. Escaneie o cartão e toque em “Dar brigadeiro + registrar visita”.</p>
+          <p><b>🍤 Entrada grátis do cadastro:</b> vale <b>a partir do dia seguinte</b>, por 14 dias. Qualquer entrada de até $16 (acima disso paga a diferença), pedindo pelo menos um prato principal.</p>
+          <p><b>Carimbos:</b> o cadastro já é o 1º carimbo. 1 carimbo por visita (máximo 1 por dia), registrado por você ao escanear. <b>5º carimbo:</b> refrigerante ou suco grátis. <b>10º carimbo:</b> entrada grátis de até $16, pedindo um prato principal. Os prêmios valem 60 dias. Depois do 10º, o cartão recomeça.</p>
+          <p><b>👥 Traga um amigo:</b> o cliente manda o link dele. O amigo (cliente novo) ganha uma entrada grátis. Quando o amigo vier e usar a entrada, quem indicou ganha <b>10% off na próxima conta</b>, válido 30 dias. Pode indicar quantos amigos quiser.</p>
+          <p><b>🎂 Aniversário:</b> sobremesa grátis na semana do aniversário, comendo no salão. A data precisa estar no cadastro antes.</p>
+          <p><b>Cartão no celular:</b> fica na Apple Wallet ou no Google Wallet e atualiza sozinho (carimbos e prêmios). Se o cliente não tiver, busque pelo telefone.</p>
+          <p><b>Taxa de serviço:</b> 18% pode ser aplicada na conta. Prêmio vencido não é renovado. Na dúvida, chame a gerência.</p>
+        </div>
+      </details>
     </section>
   </main>
 </div>
@@ -1292,6 +1310,8 @@ function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classLis
 async function walStatus(r) {
   try { const j = r || await (await fetch('/api/wallet')).json();
     const visto = j.mensageiro ? Math.round((Date.now() - new Date(j.mensageiro)) / 60000) : null;
+    let fc = null; try { fc = j.fraseCfg ? JSON.parse(j.fraseCfg) : null; } catch (e) {}
+    $('fr-st').textContent = fc && fc.texto ? `Frase especial agora: “${fc.texto}”` + (fc.fim ? ` até ${new Date(fc.fim).toLocaleDateString('pt-BR', { timeZone: TZ })}` : '') : `Automático. Frase geral agora: “${j.fraseAgora || ''}”`;
     $('wal-st').textContent = `${j.cartoes} cartão(ões) na Wallet` + (j.mensagem ? ` · último aviso: “${j.mensagem.texto}”` : '') + (visto == null ? ' · mensageiro ainda não conectado' : visto > 10 ? ` · ⚠️ mensageiro parado há ${visto} min` : ' · mensageiro ligado ✓');
   } catch (e) {}
 }
@@ -1303,6 +1323,12 @@ $('wal-env').onclick = async () => {
   $('wal-env').disabled = false;
   if (r.ok) { $('wal-txt').value = ''; walStatus(await r.json()); } else $('wal-st').textContent = 'Erro ao mandar';
 };
+async function frase(body) {
+  const r = await fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.ok) { $('fr-txt').value = ''; walStatus(await r.json()); } else $('fr-st').textContent = 'Erro ao salvar';
+}
+$('fr-env').onclick = () => { const t = $('fr-txt').value.trim(); if (!t) return; const d = $('fr-fim').value; frase({ frase: t, fim: d ? new Date(d + 'T23:59:00-05:00').toISOString() : null }); };
+$('fr-tira').onclick = () => frase({ frase: '' });
 function mostrar(v) {
   if (v === 'campanhas') walStatus();
   if (ROLE === 'g') v = 'garcom';

@@ -314,13 +314,13 @@ async function garantirPremios(env, c) {
     const novos = [];
     // brigadeiro só para quem se cadastrou pelo QR da mesa (o cardápio manda table_no); não vale pelo site, convite de amigo ou e-mail
     if (!tem('brigadeiro') && !c.ref_by && c.table_no != null && String(c.table_no) !== '' && String(c.table_no) !== '900' && diaNY(c.created_at) === hojeNY())
-      novos.push(['brigadeiro', '🍫 Brigadeiro de boas-vindas', fimDoDiaNY()]);
+      novos.push(['brigadeiro', '🍫 Brigadeiro de boas-vindas', fimDoDiaNY(), 'fid:brigadeiro:' + c.phone]);
     const n = await carimbos(env, c.phone);
     const ganhouBebida = Math.floor((n + 5) / 10), ganhouEntrada = Math.floor(n / 10);
     const ate = new Date(Date.now() + DIAS_PREMIO * 864e5).toISOString();
-    for (let i = tem('carimbo_bebida'); i < ganhouBebida; i++) novos.push(['carimbo_bebida', CARIMBOS.bebida.label, ate]);
-    for (let i = tem('carimbo_entrada'); i < ganhouEntrada; i++) novos.push(['carimbo_entrada', CARIMBOS.entrada.label, ate]);
-    if (novos.length) await env.DB.batch(novos.map(([t, l, e]) => env.DB.prepare('INSERT INTO rewards (phone, type, label, created_at, expires_at, source) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(c.phone, t, l, agora, e, 'fidelidade')));
+    for (let i = tem('carimbo_bebida'); i < ganhouBebida; i++) novos.push(['carimbo_bebida', CARIMBOS.bebida.label, ate, `fid:carimbo_bebida:${c.phone}:${i + 1}`]);
+    for (let i = tem('carimbo_entrada'); i < ganhouEntrada; i++) novos.push(['carimbo_entrada', CARIMBOS.entrada.label, ate, `fid:carimbo_entrada:${c.phone}:${i + 1}`]);
+    if (novos.length) await env.DB.batch(novos.map(([t, l, e, src]) => env.DB.prepare('INSERT OR IGNORE INTO rewards (phone, type, label, created_at, expires_at, source) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(c.phone, t, l, agora, e, src)));
   } catch (e) { console.log('garantirPremios', e && e.message); return { erro: String(e && e.message) }; }
 }
 async function cupomDoBanco(env, c) {

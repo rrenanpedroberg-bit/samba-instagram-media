@@ -149,12 +149,13 @@ async function assinatura(env, manifest) {
 // ---------- dados do cliente ----------
 const NOMES = { brigadeiro: 'Free brigadeiro', carimbo_bebida: 'Free soda or juice', carimbo_entrada: 'Free appetizer' };
 const dataCurta = iso => { const d = new Date(String(iso).replace(' ', 'T') + (/[zZ+]/.test(String(iso).slice(10)) ? '' : 'Z')); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }); };
+const dataNY = iso => { const d = new Date(String(iso).replace(' ', 'T') + (/[zZ+]/.test(String(iso).slice(10)) ? '' : 'Z')); return isNaN(d) ? '' : d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); };
 const primeiro = n => String(n || '').trim().split(/\s+/).slice(0, 2).join(' ').slice(0, 24) || 'Member';
 const sqlData = col => `CASE WHEN ${col} LIKE '____-__-__ %' THEN replace(${col},' ','T')||'Z' ELSE ${col} END`;
 
 // Mudou o visual do cartão? Atualize esta data para os iPhones baixarem o cartão novo.
 const DESIGN_DESDE = '2026-12-08T12:58:00Z';
-async function ultimaMudanca(env, c) {
+async function ultimaMudanca(env, c, apple) {
   const qs = [
     `SELECT MAX(${sqlData('created_at')}) AS t FROM signups WHERE phone = ?1`,
     `SELECT MAX(${sqlData('redeemed_at')}) AS t FROM signups WHERE phone = ?1`,
@@ -165,7 +166,17 @@ async function ultimaMudanca(env, c) {
   const iso = new Date().toISOString();
   qs.push("SELECT updated_at AS t FROM settings WHERE key = 'wallet_msg' AND ?1 = ?1");
   const rs = await env.DB.batch(qs.map(q => q.includes('?2') ? env.DB.prepare(q).bind(c.phone, iso) : env.DB.prepare(q).bind(c.phone)));
-  const t = [...rs.map(r => (r.results[0] || {}).t).filter(Boolean), DESIGN_DESDE].sort().pop();
+  const extra = [];
+  if (apple) {
+    extra.push(inicioFaixa().toISOString());
+    const [fr, rg] = await env.DB.batch([
+      env.DB.prepare("SELECT updated_at AS t FROM settings WHERE key = 'wallet_frase'"),
+      env.DB.prepare('SELECT MIN(created_at) AS t FROM wallet_reg WHERE serial = ?1').bind(c.code),
+    ]);
+    const f = (fr.results[0] || {}).t; if (f) extra.push(f);
+    const r = (rg.results[0] || {}).t; if (r) extra.push(new Date(new Date(r).getTime() + 3000).toISOString());
+  }
+  const t = [...rs.map(r => (r.results[0] || {}).t).filter(Boolean), ...extra, DESIGN_DESDE].sort().pop();
   const d = new Date(t || c.created_at);
   return isNaN(d) ? new Date(0) : new Date(Math.floor(d.getTime() / 1000) * 1000);
 }
@@ -192,13 +203,50 @@ async function dadosCartao(env, c, h) {
   const listaPremios = premios.length ? premios.map(p => `• ${p.nome}${p.hoje ? ' — today only' : p.ate && !p.depois ? ` — valid until ${dataCurta(p.ate)}` : ''}`).join('\n') : 'No rewards right now. Keep collecting stamps!';
   return { iso, shown, prox, pontos, resumo, listaPremios, premios, prontos };
 }
+// ---------- frase da tela bloqueada (perto do restaurante) ----------
+const nyAgora = (d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false, weekday: 'short' })
+    .formatToParts(d).filter(x => x.type !== 'literal').map(x => [x.type, x.value]));
+  return { dia: `${p.year}-${p.month}-${p.day}`, hora: Number(p.hour) % 24, sem: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) };
+};
+// faixas do dia em que a frase geral muda: 0h, 12h, 17h, 22h (horário de Miami)
+const FAIXAS = [0, 12, 17, 22];
+function inicioFaixa(d = new Date()) {
+  const n = nyAgora(d), h = FAIXAS.filter(x => x <= n.hora).pop();
+  // volta no tempo até a hora da faixa (no máx. 12h, em passos de 1 min não precisa: acha pelo relógio)
+  const t = new Date(d.getTime() - ((n.hora - h) * 3600e3) - (d.getUTCMinutes() * 60e3) - (d.getUTCSeconds() * 1e3) - d.getUTCMilliseconds());
+  return t;
+}
+function fraseGeral(d = new Date()) {
+  const { hora, sem } = nyAgora(d), feijoada = sem === 3 || sem === 6 || sem === 0, util = sem >= 1 && sem <= 5;
+  if (hora >= 17 && hora < 22) return 'Pizza night at Samba 🍕 Stop by!';
+  if (feijoada && hora < 17) return 'Today is Feijoada Day 🇧🇷 Stop by Samba Brazil';
+  if (util && hora >= 12 && hora < 17) return 'Lunch special is on 🍽 Stop by Samba Brazil';
+  return "It's picanha o'clock 🔥 Samba Brazil is right around the corner";
+}
+async function fraseCampanha(env) {
+  const v = await cfg(env, 'wallet_frase'); if (!v) return null;
+  try { const f = JSON.parse(v), ag = new Date().toISOString(); return f.texto && (!f.inicio || f.inicio <= ag) && (!f.fim || f.fim > ag) ? f : null; } catch (e) { return null; }
+}
+async function fraseLocal(env, c, d) {
+  const brig = d.prontos.find(p => p.hoje);
+  if (brig) return '🍫 Your free brigadeiro is waiting! Show this card to your server';
+  if (d.prontos.length) return `🎁 Your ${d.resumo === `${d.prontos.length} rewards` ? 'rewards are' : d.resumo.toLowerCase() + ' is'} waiting at Samba Brazil`;
+  const hoje = nyAgora().dia;
+  if (c.bday && String(c.bday).slice(5, 10) === hoje.slice(5)) return '🎂 Happy birthday! Celebrate with us at Samba Brazil';
+  const camp = await fraseCampanha(env); if (camp) return camp.texto;
+  const falta = d.shown < 5 ? 5 - d.shown : d.shown < 10 ? 10 - d.shown : 0;
+  if (falta && falta <= 2) return `You're ${falta} stamp${falta > 1 ? 's' : ''} away from a free ${d.shown < 5 ? 'drink 🥤' : 'appetizer 🍤'} Stop by Samba!`;
+  return fraseGeral();
+}
 async function montarPass(env, c, h) {
-  const { shown, prox, pontos, resumo, listaPremios, prontos } = await dadosCartao(env, c, h);
+  const dd = await dadosCartao(env, c, h);
+  const { shown, prox, pontos, resumo, listaPremios, prontos } = dd;
   const pass = {
     formatVersion: 1, passTypeIdentifier: PASS_TYPE, teamIdentifier: TEAM, serialNumber: c.code,
     organizationName: 'Samba Brazil Restaurant', description: 'Samba Rewards card',
     foregroundColor: 'rgb(246,236,212)', backgroundColor: 'rgb(10,46,26)', labelColor: 'rgb(226,189,102)', footerBackgroundColor: 'rgb(10,46,26)',
-    locations: [{ latitude: 25.8602, longitude: -80.1208, relevantText: 'You are near Samba Brazil! Show your Samba Rewards card 🇧🇷' }], maxDistance: 300,
+    locations: [{ latitude: 25.8602, longitude: -80.1208, relevantText: await fraseLocal(env, c, dd) }], maxDistance: 300,
     webServiceURL: h.self + '/wallet', authenticationToken: await token(env, c.code),
     barcodes: [{ format: 'PKBarcodeFormatQR', message: `${SITE}/c/?${String(c.code).replace(/^SAMBA-/i, '')}`, messageEncoding: 'iso-8859-1', altText: c.code }],
     posterGeneric: {
@@ -226,6 +274,16 @@ async function montarPass(env, c, h) {
       ],
     },
   };
+  // boas-vindas: no dia do cadastro; quando o cartão entra na Wallet, o texto muda e o iPhone mostra a notificação
+  if (dataNY(c.created_at) === nyAgora().dia) {
+    await garantirTabela(env);
+    const reg = await env.DB.prepare('SELECT 1 FROM wallet_reg WHERE serial = ?1 LIMIT 1').bind(c.code).first();
+    const brig = await env.DB.prepare("SELECT 1 FROM rewards WHERE phone = ?1 AND type = 'brigadeiro' LIMIT 1").bind(c.phone).first();
+    const val = !reg ? 'Thanks for joining Samba Rewards 🇧🇷'
+      : brig ? '🍫 Welcome to Samba Rewards! Your free brigadeiro is waiting today. Show this card to your server.'
+      : `🇧🇷 Welcome to Samba Rewards! Your free appetizer is ready from ${dataCurta(c.valid_from || c.created_at)}.`;
+    pass.storeCard.backFields.unshift({ key: 'welcome', label: 'Welcome', value: val, changeMessage: '%@' });
+  }
   const msg = await mensagem(env);
   if (msg) pass.storeCard.backFields.unshift({ key: 'aviso', label: 'News from Samba', value: msg.texto, changeMessage: '%@' });
   pass.posterGeneric.backFields = pass.storeCard.backFields;
@@ -283,7 +341,7 @@ async function fila(req, env, p) {
     for (const r of regs) {
       if (!(r.serial in cache)) {
         const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(r.serial).first();
-        cache[r.serial] = c ? (await ultimaMudanca(env, c)).getTime() : 0;
+        cache[r.serial] = c ? (await ultimaMudanca(env, c, true)).getTime() : 0;
       }
       const ref = new Date(r.pushed_at || r.created_at || 0).getTime();
       if (cache[r.serial] > ref) out.push({ device: r.device, token: r.push_token, serial: r.serial });
@@ -307,12 +365,17 @@ export async function walletDono(req, env) {
   await garantirTabela(env);
   if (req.method === 'POST') {
     let b = {}; try { b = await req.json(); } catch (e) {}
-    const texto = String(b.texto || '').trim().slice(0, 180);
-    if (!texto) return Response.json({ erro: 'texto' }, { status: 400 });
-    await setCfg(env, 'wallet_msg', JSON.stringify({ texto, at: new Date().toISOString() }));
+    if ('frase' in b) {
+      const texto = String(b.frase || '').trim().slice(0, 90);
+      await setCfg(env, 'wallet_frase', texto ? JSON.stringify({ texto, inicio: b.inicio || null, fim: b.fim || null }) : '');
+    } else {
+      const texto = String(b.texto || '').trim().slice(0, 180);
+      if (!texto) return Response.json({ erro: 'texto' }, { status: 400 });
+      await setCfg(env, 'wallet_msg', JSON.stringify({ texto, at: new Date().toISOString() }));
+    }
   }
   const n = await env.DB.prepare("SELECT COUNT(DISTINCT serial) AS n FROM wallet_reg WHERE push_token <> ''").first();
-  return Response.json({ ok: true, cartoes: n ? n.n : 0, mensagem: await mensagem(env), mensageiro: await cfg(env, 'wallet_fila_visto') });
+  return Response.json({ ok: true, cartoes: n ? n.n : 0, mensagem: await mensagem(env), fraseCfg: await cfg(env, 'wallet_frase'), fraseAgora: fraseGeral(), mensageiro: await cfg(env, 'wallet_fila_visto') });
 }
 
 // ---------- Google Wallet ----------
@@ -387,7 +450,7 @@ export async function walletRotas(req, env, url, h) {
     const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(code).first();
     if (!c) return new Response('Cartão não encontrado', { status: 404 });
     const zip = await montarPass(env, c, h);
-    const r = pkpass(zip, await ultimaMudanca(env, c));
+    const r = pkpass(zip, await ultimaMudanca(env, c, true));
     r.headers.set('Content-Disposition', `attachment; filename="SambaRewards.pkpass"`);
     return r;
   }
@@ -417,7 +480,7 @@ export async function walletRotas(req, env, url, h) {
     for (const r of regs) {
       const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(r.serial).first();
       if (!c) continue;
-      const t = Math.floor((await ultimaMudanca(env, c)).getTime() / 1000);
+      const t = Math.floor((await ultimaMudanca(env, c, true)).getTime() / 1000);
       if (!desde || t > desde) mudaram.push(r.serial);
       if (t > maior) maior = t;
     }
@@ -429,7 +492,7 @@ export async function walletRotas(req, env, url, h) {
     if (!(await autorizado(req, env, serial))) return vazio(401);
     const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(serial).first();
     if (!c) return vazio(404);
-    const ultima = await ultimaMudanca(env, c), ims = Date.parse(req.headers.get('If-Modified-Since') || '');
+    const ultima = await ultimaMudanca(env, c, true), ims = Date.parse(req.headers.get('If-Modified-Since') || '');
     if (ims && ultima.getTime() <= ims) return vazio(304);
     return pkpass(await montarPass(env, c, h), ultima);
   }
