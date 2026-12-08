@@ -112,6 +112,7 @@ export function objeto(d) {
     genericType: 'GENERIC_TYPE_UNSPECIFIED',
     hexBackgroundColor: '#0a2e1a',
     logo: { sourceUri: { uri: GW.site + '/img/wallet/gw-logo.png' }, contentDescription: txt('Samba Brazil') },
+    wideLogo: { sourceUri: { uri: GW.site + '/img/wallet/gw-wide-logo.png' }, contentDescription: txt('Samba Brazil Restaurant and Pizzas') },
     cardTitle: txt('Samba Rewards'),
     subheader: txt('Member'),
     header: txt(d.nome),
