@@ -334,6 +334,10 @@ async function gwClasse(env) {
   const r = await G.api(env, 'GET', '/genericClass/' + G.GW.classId);
   if (r.st === 404) { const i = await G.api(env, 'POST', '/genericClass', G.classe()); if (i.st >= 300) throw new Error('classe ' + JSON.stringify(i.j).slice(0, 300)); }
   else if (r.st >= 300) throw new Error('classe ' + r.st + ' ' + JSON.stringify(r.j).slice(0, 300));
+  else if (!r.j.classTemplateInfo || r.j.hexBackgroundColor !== '#0a2e1a') {
+    const u = await G.api(env, 'PUT', '/genericClass/' + G.GW.classId, { ...G.classe(), reviewStatus: r.j.reviewStatus === 'APPROVED' ? 'UNDER_REVIEW' : (r.j.reviewStatus || 'UNDER_REVIEW') });
+    if (u.st >= 300) throw new Error('classe put ' + JSON.stringify(u.j).slice(0, 300));
+  }
   gwClasseOk = true;
 }
 // Atualiza no Google os cartões Android que mudaram desde a última sincronização

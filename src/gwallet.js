@@ -88,6 +88,14 @@ export function classe() {
     issuerName: 'Samba Brazil Restaurant',
     reviewStatus: 'UNDER_REVIEW',
     multipleDevicesAndHoldersAllowedStatus: 'ONE_USER_ALL_DEVICES',
+    hexBackgroundColor: '#0a2e1a',
+    classTemplateInfo: { cardTemplateOverride: { cardRowTemplateInfos: [
+      { twoItems: {
+        startItem: { firstValue: { fields: [{ fieldPath: "object.textModulesData['stamps']" }] } },
+        endItem: { firstValue: { fields: [{ fieldPath: "object.textModulesData['rewards']" }] } },
+      } },
+      { oneItem: { item: { firstValue: { fields: [{ fieldPath: "object.textModulesData['next']" }] } } } },
+    ] } },
     linksModuleData: { uris: [
       { uri: GW.site + '/menu/', description: 'Menu', id: 'menu' },
       { uri: 'https://maps.google.com/?q=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach', description: 'Directions', id: 'mapa' },
@@ -107,11 +115,11 @@ export function objeto(d) {
     cardTitle: txt('Samba Rewards'),
     subheader: txt('Member'),
     header: txt(d.nome),
-    heroImage: { sourceUri: { uri: GW.site + '/img/wallet/gw-hero.jpg' }, contentDescription: txt('Picanha, rice, beans and vinaigrette') },
+    heroImage: { sourceUri: { uri: GW.site + `/img/wallet/gw-hero-${d.shown}.jpg` }, contentDescription: txt('Picanha, rice, beans and vinaigrette') },
     barcode: { type: 'QR_CODE', value: d.qr, alternateText: d.code },
     textModulesData: [
-      { id: 'stamps', header: 'Stamps', body: `${d.shown} / 10  ·  ${d.pontos}` },
-      { id: 'next', header: d.prox[1], body: d.prox[0] },
+      { id: 'stamps', header: 'Stamps', body: `${d.shown} / 10` },
+      { id: 'next', header: 'Next reward', body: `${d.prox[0]} ${d.prox[1]}` },
       { id: 'rewards', header: 'Rewards ready', body: d.resumo },
       { id: 'how', header: 'How it works', body: '1 stamp per visit. 5th stamp: free soda or juice. 10th stamp: free appetizer up to $16. One reward per table per visit.' },
       { id: 'invite', header: 'Invite a friend', body: `Your friend gets a free appetizer, and you get 10% off: ${d.convite}` },
