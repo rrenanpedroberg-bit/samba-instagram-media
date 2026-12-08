@@ -5,7 +5,7 @@
 import PAGE from './page.html';
 import COMPRAS from './compras.html';
 import { CATALOGO } from './compras.js';
-import { walletRotas } from './wallet.js';
+import { walletRotas, walletDono } from './wallet.js';
 
 const COOKIE = 'sp';
 const DIAS_SESSAO = 30;
@@ -1203,6 +1203,7 @@ export default {
       if (p.startsWith('/api/g/') && req.method === 'POST') return garcom(req, env, p, s.nome && s.uid ? `${role}:${s.nome}`.slice(0, 40) : role);
       if (role !== 'd') return json({ erro: 'so_dono' }, 403);
       if (p === '/api/acessos' || p.startsWith('/api/acessos/')) return acessos(req, env, p);
+      if (p === '/api/wallet') return walletDono(req, env);
       if (p === '/api/dados') return json(await dados(env));
       if (p === '/api/planilha') return planilha(env);
       if (p === '/api/auto' && req.method === 'POST') { let b = {}; try { b = await req.json(); } catch (e) {} return json({ ok: true, auto: await salvarAuto(env, b) }); }

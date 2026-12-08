@@ -162,6 +162,7 @@ async function ultimaMudanca(env, c) {
     'SELECT MAX(COALESCE(MAX(used_at), \'\'), COALESCE(MAX(CASE WHEN inicio <= ?2 THEN inicio END), \'\')) AS t FROM ofertas WHERE phone = ?1',
   ];
   const iso = new Date().toISOString();
+  qs.push("SELECT updated_at AS t FROM settings WHERE key = 'wallet_msg' AND ?1 = ?1");
   const rs = await env.DB.batch(qs.map(q => q.includes('?2') ? env.DB.prepare(q).bind(c.phone, iso) : env.DB.prepare(q).bind(c.phone)));
   const t = [...rs.map(r => (r.results[0] || {}).t).filter(Boolean), DESIGN_DESDE].sort().pop();
   const d = new Date(t || c.created_at);
@@ -220,6 +221,8 @@ async function montarPass(env, c, h) {
       ],
     },
   };
+  const msg = await mensagem(env);
+  if (msg) pass.storeCard.backFields.unshift({ key: 'aviso', label: 'News from Samba', value: msg.texto, changeMessage: '%@' });
   pass.posterGeneric.backFields = pass.storeCard.backFields;
   pass.posterGeneric.additionalInfoFields = pass.storeCard.backFields.slice(0, 2).map(f => ({ ...f, key: 'info_' + f.key }));
   const arq = { 'pass.json': strToU8(JSON.stringify(pass)) };
@@ -252,10 +255,66 @@ async function garantirTabela(env) {
   tabela = true;
 }
 
+async function mensagem(env) {
+  const v = await cfg(env, 'wallet_msg');
+  if (!v) return null;
+  try { const m = JSON.parse(v); return Date.now() - new Date(m.at).getTime() < 14 * 864e5 ? m : null; } catch (e) { return null; }
+}
+async function garantirColunas(env) {
+  try { await env.DB.prepare('ALTER TABLE wallet_reg ADD COLUMN pushed_at TEXT').run(); } catch (e) {}
+}
+// Fila de avisos para o mensageiro (roda fora do Cloudflare e fala com a Apple). Senha: só o hash fica aqui.
+const FILA_HASH = '3df83478a623435c02b65303046c07b578e1c980e8d6ba3e80437640b5719db9';
+async function filaOk(req) {
+  const t = req.headers.get('X-Fila') || '';
+  return t && hex(await crypto.subtle.digest('SHA-256', strToU8(t))) === FILA_HASH;
+}
+async function fila(req, env, p) {
+  if (!(await filaOk(req))) return vazio(401);
+  await garantirTabela(env); await garantirColunas(env);
+  if (p === '/pub/wallet/fila' && req.method === 'GET') {
+    const regs = (await env.DB.prepare("SELECT device, push_token, serial, pushed_at, created_at FROM wallet_reg WHERE push_token <> ''").all()).results;
+    const cache = {}, out = [];
+    for (const r of regs) {
+      if (!(r.serial in cache)) {
+        const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(r.serial).first();
+        cache[r.serial] = c ? (await ultimaMudanca(env, c)).getTime() : 0;
+      }
+      const ref = new Date(r.pushed_at || r.created_at || 0).getTime();
+      if (cache[r.serial] > ref) out.push({ device: r.device, token: r.push_token, serial: r.serial });
+    }
+    return Response.json({ itens: out, topic: PASS_TYPE });
+  }
+  if (p === '/pub/wallet/fila/ok' && req.method === 'POST') {
+    let b = {}; try { b = await req.json(); } catch (e) {}
+    const agora = new Date().toISOString();
+    for (const it of (b.itens || []).slice(0, 500)) {
+      if (it.invalido) await env.DB.prepare('DELETE FROM wallet_reg WHERE device=?1 AND serial=?2').bind(String(it.device), String(it.serial)).run();
+      else await env.DB.prepare('UPDATE wallet_reg SET pushed_at=?3 WHERE device=?1 AND serial=?2').bind(String(it.device), String(it.serial), agora).run();
+    }
+    await setCfg(env, 'wallet_fila_visto', agora);
+    return Response.json({ ok: true });
+  }
+  return vazio(404);
+}
+// Painel (só dono): status e mensagem para todos os cartões
+export async function walletDono(req, env) {
+  await garantirTabela(env);
+  if (req.method === 'POST') {
+    let b = {}; try { b = await req.json(); } catch (e) {}
+    const texto = String(b.texto || '').trim().slice(0, 180);
+    if (!texto) return Response.json({ erro: 'texto' }, { status: 400 });
+    await setCfg(env, 'wallet_msg', JSON.stringify({ texto, at: new Date().toISOString() }));
+  }
+  const n = await env.DB.prepare("SELECT COUNT(DISTINCT serial) AS n FROM wallet_reg WHERE push_token <> ''").first();
+  return Response.json({ ok: true, cartoes: n ? n.n : 0, mensagem: await mensagem(env), mensageiro: await cfg(env, 'wallet_fila_visto') });
+}
+
 // h = { garantirPremios, carimbos, self }
 export async function walletRotas(req, env, url, h) {
   const p = url.pathname;
   if (p === '/pub/wallet/csr') return new Response(await csr(env), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (p === '/pub/wallet/fila' || p === '/pub/wallet/fila/ok') return fila(req, env, p);
   if (p === '/pub/wallet/status') return Response.json({ certificado: !!PASS_CERT_PEM, chave: !!(await cfg(env, 'wallet_key')) });
   const mp = p.match(/^\/pub\/wallet\/([A-Za-z0-9-]{4,20})(?:\.pkpass)?$/);
   if (mp) {

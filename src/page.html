@@ -345,6 +345,12 @@ details.lista .corpo{padding:0 16px 16px}
       <h1>Campanhas</h1>
       <p class="h1sub">Escolha uma oferta pronta, o grupo e o canal. Cada cliente recebe na língua dele.</p>
       <div id="camp-status"></div>
+      <div class="card" style="margin-bottom:14px" id="wal-card">
+        <h2>Aviso na Apple Wallet <span style="font-weight:400;font-size:13px;opacity:.7">(grátis)</span></h2>
+        <p class="h1sub" style="margin:4px 0 10px">Aparece na tela de bloqueio de quem tem o cartão Samba Rewards no iPhone. Use no máximo 1 ou 2 por semana. Escreva em inglês, curtinho.</p>
+        <textarea id="wal-txt" maxlength="180" rows="2" style="width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font:inherit" placeholder="Ex.: Feijoada Saturday! 🇧🇷 Show your card for a stamp."></textarea>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn" id="wal-env">Mandar para todos os cartões</button><span id="wal-st" style="font-size:13px;opacity:.8"></span></div>
+      </div>
       <div class="card" style="margin-bottom:14px">
         <h2>Ofertas prontas</h2>
         <div class="tpl" id="tpls"></div>
@@ -1268,7 +1274,22 @@ function abrirImport() {
 }
 function fecharCliente() { $('veil').classList.add('hide'); $('drawer').classList.add('hide'); }
 
+async function walStatus(r) {
+  try { const j = r || await (await fetch('/api/wallet')).json();
+    const visto = j.mensageiro ? Math.round((Date.now() - new Date(j.mensageiro)) / 60000) : null;
+    $('wal-st').textContent = `${j.cartoes} cartão(ões) na Wallet` + (j.mensagem ? ` · último aviso: “${j.mensagem.texto}”` : '') + (visto == null ? ' · mensageiro ainda não conectado' : visto > 10 ? ` · ⚠️ mensageiro parado há ${visto} min` : ' · mensageiro ligado ✓');
+  } catch (e) {}
+}
+$('wal-env').onclick = async () => {
+  const texto = $('wal-txt').value.trim(); if (!texto) return;
+  if (!confirm('Mandar este aviso para todos os cartões da Wallet?\n\n' + texto)) return;
+  $('wal-env').disabled = true;
+  const r = await fetch('/api/wallet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }) });
+  $('wal-env').disabled = false;
+  if (r.ok) { $('wal-txt').value = ''; walStatus(await r.json()); } else $('wal-st').textContent = 'Erro ao mandar';
+};
 function mostrar(v) {
+  if (v === 'campanhas') walStatus();
   if (ROLE === 'g') v = 'garcom';
   if (ROLE === 'c') v = 'escala';
   if (v === 'escala') carregarEscala();
