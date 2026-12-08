@@ -793,8 +793,7 @@ async function contaPublica(env, url) {
   const code = 'SAMBA-' + curto(url.searchParams.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(code).first();
   if (!c) return json({ status: 'not_found' }, 404, cabPub);
-  const gp = await garantirPremios(env, c);
-  if (url.searchParams.get('dbg') === 'samba') return json({ table_no: c.table_no, tipo: typeof c.table_no, ref_by: c.ref_by, created_at: c.created_at, dia: diaNY(c.created_at), hoje: hojeNY(), gp }, 200, cabPub);
+  await garantirPremios(env, c);
   const agora = Date.now(), iso = new Date().toISOString();
   const status = c.redeemed_at ? 'used' : agora < new Date(c.valid_from || c.created_at) ? 'not_yet' : agora > new Date(c.expires_at) ? 'expired' : 'valid';
   const n = await carimbos(env, c.phone);
