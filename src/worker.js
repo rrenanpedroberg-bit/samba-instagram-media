@@ -5,6 +5,7 @@
 import PAGE from './page.html';
 import COMPRAS from './compras.html';
 import { CATALOGO } from './compras.js';
+import { walletRotas } from './wallet.js';
 
 const COOKIE = 'sp';
 const DIAS_SESSAO = 30;
@@ -1175,6 +1176,10 @@ export default {
     await prepararBanco(env);
     if (p === '/' || p === '/index.html') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
     if (p === '/compras' || p === '/compras/') return new Response(COMPRAS, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
+    if (p.startsWith('/pub/wallet/') || p.startsWith('/wallet/v1/')) {
+      const r = await walletRotas(req, env, url, { garantirPremios, carimbos, self: SELF });
+      if (r) return r;
+    }
     if (p === '/pub/cupom') return cupomPublico(env, url);
     if (p === '/pub/oferta') return ofertaPublica(env, url);
     if (p === '/pub/existe') return existePublico(req, env);
