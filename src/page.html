@@ -1180,6 +1180,12 @@ $('gres').addEventListener('click', async e => {
       b.textContent = d.ok ? '✔ Prêmio usado. Lance no Clover.' : 'Já usado ou vencido';
     } else {
       const [, d] = await gpost('/api/g/visita', { code: b.dataset.visita });
+      if (d.nova) {
+        const msg = `✔ Visita registrada · ${((d.carimbos - 1) % 10) + 1} de 10 carimbos` + ((d.novos || []).length ? ` · Ganhou: ${d.novos.join(', ')}` : '');
+        await buscar(b.dataset.visita);
+        $('gres').insertAdjacentHTML('afterbegin', `<p class="ok-visita" style="font-weight:600;color:#7fd18b;margin:0 0 10px">${esc(msg)}</p>`);
+        return;
+      }
       b.textContent = d.nova ? `✔ Visita registrada · ${((d.carimbos - 1) % 10) + 1} de 10 carimbos` + ((d.novos || []).length ? ` · Ganhou: ${d.novos.join(', ')}` : '') : 'Já contou visita hoje';
     }
   } catch (err) { b.disabled = false; }
