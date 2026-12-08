@@ -151,6 +151,8 @@ const dataCurta = iso => { const d = new Date(String(iso).replace(' ', 'T') + (/
 const primeiro = n => String(n || '').trim().split(/\s+/).slice(0, 2).join(' ').slice(0, 24) || 'Member';
 const sqlData = col => `CASE WHEN ${col} LIKE '____-__-__ %' THEN replace(${col},' ','T')||'Z' ELSE ${col} END`;
 
+// Mudou o visual do cartão? Atualize esta data para os iPhones baixarem o cartão novo.
+const DESIGN_DESDE = '2026-12-08T04:15:00Z';
 async function ultimaMudanca(env, c) {
   const qs = [
     `SELECT MAX(${sqlData('created_at')}) AS t FROM signups WHERE phone = ?1`,
@@ -161,7 +163,7 @@ async function ultimaMudanca(env, c) {
   ];
   const iso = new Date().toISOString();
   const rs = await env.DB.batch(qs.map(q => q.includes('?2') ? env.DB.prepare(q).bind(c.phone, iso) : env.DB.prepare(q).bind(c.phone)));
-  const t = rs.map(r => (r.results[0] || {}).t).filter(Boolean).sort().pop();
+  const t = [...rs.map(r => (r.results[0] || {}).t).filter(Boolean), DESIGN_DESDE].sort().pop();
   const d = new Date(t || c.created_at);
   return isNaN(d) ? new Date(0) : new Date(Math.floor(d.getTime() / 1000) * 1000);
 }
@@ -184,13 +186,22 @@ async function montarPass(env, c, h) {
   const resumo = !prontos.length ? 'None yet' : prontos.length === 1 ? prontos[0].nome.replace(/ \(welcome\)/, '') : `${prontos.length} rewards`;
   const prox = shown < 5 ? [`${5 - shown} more visit${5 - shown > 1 ? 's' : ''}`, 'to your free drink']
     : shown < 10 ? [`${10 - shown} more visit${10 - shown > 1 ? 's' : ''}`, 'to your free appetizer'] : ['Card complete!', 'free appetizer earned'];
+  const pontos = Array.from({ length: 10 }, (_, i) => i + 1 <= shown ? '●' : i === 4 ? '🥤' : i === 9 ? '🎁' : '○').join(' ');
   const listaPremios = premios.length ? premios.map(p => `• ${p.nome}${p.hoje ? ' — today only' : p.ate && !p.depois ? ` — valid until ${dataCurta(p.ate)}` : ''}`).join('\n') : 'No rewards right now. Keep collecting stamps!';
   const pass = {
     formatVersion: 1, passTypeIdentifier: PASS_TYPE, teamIdentifier: TEAM, serialNumber: c.code,
     organizationName: 'Samba Brazil Restaurant', description: 'Samba Rewards card',
-    foregroundColor: 'rgb(243,231,207)', backgroundColor: 'rgb(22,17,11)', labelColor: 'rgb(201,162,74)',
+    foregroundColor: 'rgb(246,236,212)', backgroundColor: 'rgb(10,46,26)', labelColor: 'rgb(226,189,102)', footerBackgroundColor: 'rgb(10,46,26)',
+    locations: [{ latitude: 25.8602, longitude: -80.1208, relevantText: 'You are near Samba Brazil! Show your Samba Rewards card 🇧🇷' }], maxDistance: 300,
     webServiceURL: h.self + '/wallet', authenticationToken: await token(env, c.code),
     barcodes: [{ format: 'PKBarcodeFormatQR', message: `${SITE}/c/?${String(c.code).replace(/^SAMBA-/i, '')}`, messageEncoding: 'iso-8859-1', altText: c.code }],
+    posterGeneric: {
+      headerFields: [{ key: 'stamps', label: 'STAMPS', value: `${shown} / 10`, changeMessage: 'Stamp added: %@' }],
+      primaryFields: [{ key: 'member', label: 'MEMBER', value: primeiro(c.name) },
+        { key: 'progress', label: `${prox[0]} ${prox[1]}`.toUpperCase(), value: pontos, textAlignment: 'PKTextAlignmentRight' }],
+      footerFields: [{ key: 'rewards', value: prontos.length ? `🎁 Reward ready: ${resumo}` : '🇧🇷 Samba Rewards', changeMessage: '🎉 Samba Rewards: %@' }],
+      backFields: [],
+    },
     storeCard: {
       headerFields: [{ key: 'stamps', label: 'STAMPS', value: `${shown} / 10`, changeMessage: 'Stamp added: %@' }],
       primaryFields: [{ key: 'next', label: prox[1].toUpperCase(), value: prox[0] }],
@@ -209,10 +220,11 @@ async function montarPass(env, c, h) {
       ],
     },
   };
+  pass.posterGeneric.backFields = pass.storeCard.backFields;
   const arq = { 'pass.json': strToU8(JSON.stringify(pass)) };
-  for (const f of ['icon.png', 'icon@2x.png', 'icon@3x.png', 'logo.png', 'logo@2x.png', 'logo@3x.png']) arq[f] = b64ToU8(ASSETS[f]);
+  for (const f of ['icon.png', 'icon@2x.png', 'icon@3x.png', 'logo.png', 'logo@2x.png', 'logo@3x.png',
+    'primaryLogo.png', 'primaryLogo@2x.png', 'primaryLogo@3x.png', 'artwork@2x.png', 'artwork@3x.png']) arq[f] = b64ToU8(ASSETS[f]);
   arq['strip@2x.png'] = b64ToU8(ASSETS[`strip${shown}@2x.png`]);
-  arq['strip@3x.png'] = b64ToU8(ASSETS[`strip${shown}@3x.png`]);
   const man = {};
   for (const [nome, dados] of Object.entries(arq)) man[nome] = hex(await crypto.subtle.digest('SHA-1', dados));
   arq['manifest.json'] = strToU8(JSON.stringify(man));
