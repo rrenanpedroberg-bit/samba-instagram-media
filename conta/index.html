@@ -43,7 +43,7 @@ h2{font-size:17px;margin:0 0 10px}
 .btn:disabled{opacity:.5}
 .btn:focus-visible,.lang button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 .stat{display:flex;gap:10px;margin-top:4px}.stat div{flex:1;background:#151413;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold2)}.stat span{font-size:12px;color:var(--mute)}
-.wbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:12px;font:600 15px Figtree,sans-serif;margin-top:8px;opacity:.6}
+.wbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border-radius:12px;font:600 15px Figtree,sans-serif;margin-top:8px;text-decoration:none}.wbtn[aria-disabled]{opacity:.6}
 .wbtn.apple{background:#000;color:#fff;border:1px solid #444}.wbtn.google{background:#fff;color:#1f1f1f}
 .soon{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -104,9 +104,9 @@ input{flex:1;width:100%}
 
     <section>
       <h2 data-t="walletH"></h2>
-      <div class="wbtn apple" aria-disabled="true"><span data-t="apple"></span></div>
-      <div class="wbtn google" aria-disabled="true"><span data-t="google"></span></div>
-      <p class="soon" data-t="soon"></p>
+      <a class="wbtn apple" id="wApple" href="#"><span data-t="apple"></span></a>
+      <div class="wbtn google" id="wGoogle" aria-disabled="true" hidden><span data-t="google"></span></div>
+      <p class="soon" id="wSoon" data-t="soon" hidden></p>
     </section>
 
     <section style="text-align:center">
@@ -146,6 +146,7 @@ function draw(){const t=T[lang],k=D.carimbos;
   $('dots').innerHTML=Array.from({length:10},(_,i)=>`<div class="d${i<k?' on':''}${(i===4||i===9)&&i>=k?' p':''}">${i===4?'🥤':i===9?'🍤':i<k?'✓':i+1}</div>`).join('');
   $('prog').textContent=k>=10?t.progDone:k<5?t.prog5.replace('{r}',5-k):t.prog10.replace('{r}',10-k);
   $('code').textContent=D.code;
+  { const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); $('wApple').href=API+'/pub/wallet/'+D.code.replace(/^SAMBA-/i,'')+'.pkpass'; $('wApple').hidden=!ios; $('wGoogle').hidden=ios; $('wSoon').hidden=ios; }
   const items=[];
   if(D.status==='valid'||D.status==='not_yet')items.push(['🍤',t.welcome,D.status==='valid'?t.ate.replace('{d}',fmtD(D.expires_at)):t.from.replace('{d}',fmtD(D.valid_from))]);
   (D.premios||[]).forEach(p=>items.push(['🎁',p.label.replace(/^\S+\s/,''),t.ate.replace('{d}',fmtD(p.expires_at))]));
