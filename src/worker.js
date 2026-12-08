@@ -321,7 +321,7 @@ async function garantirPremios(env, c) {
     for (let i = tem('carimbo_bebida'); i < ganhouBebida; i++) novos.push(['carimbo_bebida', CARIMBOS.bebida.label, ate]);
     for (let i = tem('carimbo_entrada'); i < ganhouEntrada; i++) novos.push(['carimbo_entrada', CARIMBOS.entrada.label, ate]);
     if (novos.length) await env.DB.batch(novos.map(([t, l, e]) => env.DB.prepare('INSERT INTO rewards (phone, type, label, created_at, expires_at, source) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(c.phone, t, l, agora, e, 'fidelidade')));
-  } catch (e) { console.log('garantirPremios', e && e.message); }
+  } catch (e) { console.log('garantirPremios', e && e.message); return { erro: String(e && e.message) }; }
 }
 async function cupomDoBanco(env, c) {
   await garantirPremios(env, c);
@@ -793,7 +793,8 @@ async function contaPublica(env, url) {
   const code = 'SAMBA-' + curto(url.searchParams.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(code).first();
   if (!c) return json({ status: 'not_found' }, 404, cabPub);
-  await garantirPremios(env, c);
+  const gp = await garantirPremios(env, c);
+  if (url.searchParams.get('dbg') === 'samba') return json({ table_no: c.table_no, tipo: typeof c.table_no, ref_by: c.ref_by, created_at: c.created_at, dia: diaNY(c.created_at), hoje: hojeNY(), gp }, 200, cabPub);
   const agora = Date.now(), iso = new Date().toISOString();
   const status = c.redeemed_at ? 'used' : agora < new Date(c.valid_from || c.created_at) ? 'not_yet' : agora > new Date(c.expires_at) ? 'expired' : 'valid';
   const n = await carimbos(env, c.phone);

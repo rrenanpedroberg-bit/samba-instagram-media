@@ -311,6 +311,9 @@ details.lista .corpo{padding:0 16px 16px}
         <div class="card"><h2>Ofertas com QR</h2><div class="bars" id="ofb"></div></div>
         <div class="card"><h2>Twilio</h2><div id="tw"></div></div>
       </div>
+      <div class="grid three">
+        <div class="card"><h2>🍫 Brigadeiros grátis</h2><div class="bars" id="brigb"></div></div>
+      </div>
     </section>
 
     <!-- CLIENTES -->
@@ -709,6 +712,10 @@ function renderInicio() {
   const O = (D.ofertas || []).filter(o => !/^\[TESTE\]/.test(o.nome || ''));
   if (O.length) barras('ofb', [['Enviadas', O.length], ['Vieram', O.filter(o => o.used_at).length, '#3fb771'], ['Valendo agora', O.filter(o => !o.used_at && new Date(o.inicio) <= agora && new Date(o.fim) >= agora).length, '#f0c873']]);
   else $('ofb').innerHTML = '<div class="empty">Nenhuma campanha com QR ainda. Em Campanhas, marque "Criar oferta com QR".</div>';
+  { const B = (D.premios || []).filter(p => p.type === 'brigadeiro'), U = B.filter(p => p.used_at), hj = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+    const dia = x => new Date(x).toLocaleDateString('en-CA', { timeZone: TZ });
+    if (B.length) barras('brigb', [['Dados hoje', U.filter(p => dia(p.used_at) === hj).length, '#3fb771'], ['Dados em 7 dias', U.filter(p => agora - new Date(p.used_at) < 7 * 864e5).length, '#3fb771'], ['Dados no total', U.length], ['Ganharam e não pegaram', B.filter(p => !p.used_at && new Date(p.expires_at) < agora).length, '#e0705f']]);
+    else $('brigb').innerHTML = '<div class="empty">Nenhum brigadeiro ainda.</div>'; }
   const custo = S.reduce((a, e) => a + (e.media ? PRECO.mms : (e.segs || 1) * PRECO.sms), 0);
   $('tw').innerHTML = D.saldo ? `<div class="kpi"><div class="lab">Saldo</div><div class="val">$${D.saldo.saldo.toFixed(2)}</div><div class="det">Gasto estimado em 30 dias: ${usd(custo)} · recarga automática no cartão</div></div>` : '<div class="empty">SMS ainda não conectado.</div>';
 }
@@ -1142,7 +1149,7 @@ function mostrarCliente(d) {
   if (d.carimbos) { const k = ((d.carimbos - 1) % 10) + 1; info += `<p class="carimbos">${Array.from({ length: 10 }, (_, i) => `<span class="cb${i < k ? ' on' : ''}">${i === 4 ? '🥤' : i === 9 ? '🍤' : i < k ? '✓' : i + 1}</span>`).join('')}</p><p>Carimbos: <b style="color:var(--ink)">${k} de 10</b> · bebida no 5º, entrada no 10º</p>`; }
   const acts = [];
   if (d.status === 'valid') acts.push(`<button class="btn green big" data-baixa="${esc(d.code)}">Dar baixa na entrada grátis</button>`);
-  (d.rewards || []).forEach(x => acts.push(`<button class="btn big" data-premio="${x.id}">🎁 Usar: ${esc(x.label)}</button>`));
+  (d.rewards || []).forEach(x => acts.push(/brigadeiro/i.test(x.label) ? `<button class="btn green big" data-premio="${x.id}" data-brig="1">🍫 Dar brigadeiro + registrar visita</button>` : `<button class="btn big" data-premio="${x.id}">🎁 Usar: ${esc(x.label)}</button>`));
   (d.ofertas || []).forEach(x => acts.push(x.status === 'valid' ? `<button class="btn big" data-oferta="${esc(x.code)}">🎟 Usar oferta: ${esc(x.label)}</button>` : `<button class="btn ghost big" disabled>🎟 ${esc(x.label)}: vale a partir de ${esc(fmtDH(x.inicio))}</button>`));
   if (!d.visitou_hoje) acts.push(`<button class="btn ghost big" data-visita="${esc(d.code)}">Só registrar visita</button>`);
   gres(cls, `<div class="big">${tit}</div>${info}<div class="acts">${acts.join('')}</div>`);
@@ -1175,8 +1182,10 @@ $('gres').addEventListener('click', async e => {
       if (d.status === 'redeemed') gres('done', `<div class="big">🎉 Baixa feita</div><p>${esc(d.name || '')}</p><p>Agora lance a entrada grátis no Clover.</p>${d.referrer ? `<p>${esc(d.referrer)} ganhou 10% off na próxima visita por ter indicado.</p>` : ''}<p>Visita registrada.</p>`);
       else gres('bad', `<div class="big">Não deu para dar baixa</div><p>${esc(d.status || 'erro')}</p>`);
     } else if (b.dataset.premio) {
-      if (!confirm('Usar este prêmio agora?')) { b.disabled = false; return; }
+      if (!b.dataset.brig && !confirm('Usar este prêmio agora?')) { b.disabled = false; return; }
       const [, d] = await gpost('/api/g/premio', { id: Number(b.dataset.premio) });
+      const code = (($('gres').innerHTML.match(/SAMBA-[A-Z0-9]+/) || [])[0]);
+      if (d.ok && code) { await buscar(code); $('gres').insertAdjacentHTML('afterbegin', `<p class="ok-visita" style="font-weight:600;color:#7fd18b;margin:0 0 10px">${b.dataset.brig ? '🍫 Brigadeiro dado · visita registrada. Lance no Clover.' : '✔ Prêmio usado · visita registrada. Lance no Clover.'}</p>`); return; }
       b.textContent = d.ok ? '✔ Prêmio usado. Lance no Clover.' : 'Já usado ou vencido';
     } else {
       const [, d] = await gpost('/api/g/visita', { code: b.dataset.visita });
