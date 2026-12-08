@@ -3,6 +3,7 @@
 // primeira vez, e fica só no banco (settings.wallet_key); o certificado da Apple (público) fica no código.
 import { asn1, util, zipSync, strToU8 } from './vendor-wallet.js';
 import { ASSETS } from './wallet-assets.js';
+import * as G from './gwallet.js';
 
 export const PASS_TYPE = 'pass.com.sambabrazilmiami.rewards';
 const TEAM = 'YTNBHHR89L';
@@ -314,6 +315,7 @@ export async function walletDono(req, env) {
 export async function walletRotas(req, env, url, h) {
   const p = url.pathname;
   if (p === '/pub/wallet/csr') return new Response(await csr(env), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (p === '/pub/gwallet/cert') return new Response(await G.certificado(env), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   if (p === '/pub/wallet/fila' || p === '/pub/wallet/fila/ok') return fila(req, env, p);
   if (p === '/pub/wallet/status') return Response.json({ certificado: !!PASS_CERT_PEM, chave: !!(await cfg(env, 'wallet_key')) });
   const mp = p.match(/^\/pub\/wallet\/([A-Za-z0-9-]{4,20})(?:\.pkpass)?$/);

@@ -1176,7 +1176,7 @@ export default {
     await prepararBanco(env);
     if (p === '/' || p === '/index.html') return new Response(PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
     if (p === '/compras' || p === '/compras/') return new Response(COMPRAS, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
-    if (p.startsWith('/pub/wallet/') || p.startsWith('/wallet/v1/')) {
+    if (p.startsWith('/pub/wallet/') || p.startsWith('/pub/gwallet/') || p.startsWith('/wallet/v1/')) {
       const r = await walletRotas(req, env, url, { garantirPremios, carimbos, self: SELF });
       if (r) return r;
     }
