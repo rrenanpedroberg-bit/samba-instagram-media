@@ -4,7 +4,8 @@ import { asn1 } from './vendor-wallet.js';
 
 export const GW = {
   issuer: '3388000000023245611',
-  sa: '', // e-mail da conta de serviço (preenchido depois de criar no Google Cloud)
+  sa: 'samba-wallet@samba-wallet.iam.gserviceaccount.com',
+  kid: 'f5cf18faa8f0085db259a2ae41a645a81959e93a',
   classId: '3388000000023245611.samba_rewards',
   site: 'https://sambabrazilmiami.com',
 };
@@ -56,7 +57,7 @@ export async function certificado(env) {
 
 async function jwt(env, claims) {
   const k = await chave(env, false);
-  const h = b64url(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
+  const h = b64url(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: GW.kid })));
   const p = b64url(enc.encode(JSON.stringify(claims)));
   return `${h}.${p}.${b64url(await assinar(k.priv, enc.encode(`${h}.${p}`)))}`;
 }

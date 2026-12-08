@@ -5,7 +5,7 @@
 import PAGE from './page.html';
 import COMPRAS from './compras.html';
 import { CATALOGO } from './compras.js';
-import { walletRotas, walletDono } from './wallet.js';
+import { walletRotas, walletDono, gwSync } from './wallet.js';
 
 const COOKIE = 'sp';
 const DIAS_SESSAO = 30;
@@ -1200,10 +1200,14 @@ export default {
       if (p === '/api/escala' || p.startsWith('/api/escala/')) return escala(req, env, p, s);
       if (p.startsWith('/api/compras/')) return role === 'g' && p === '/api/compras/lista' ? json({ erro: 'so_dono' }, 403) : compras(req, env, p, role, s);
       if (role === 'c') return json({ erro: 'so_dono' }, 403);
-      if (p.startsWith('/api/g/') && req.method === 'POST') return garcom(req, env, p, s.nome && s.uid ? `${role}:${s.nome}`.slice(0, 40) : role);
+      if (p.startsWith('/api/g/') && req.method === 'POST') {
+        const r = await garcom(req, env, p, s.nome && s.uid ? `${role}:${s.nome}`.slice(0, 40) : role);
+        if (p !== '/api/g/buscar') ctx.waitUntil(gwSync(env, { garantirPremios, carimbos, self: SELF }).catch(e => console.log('gwSync', e.message)));
+        return r;
+      }
       if (role !== 'd') return json({ erro: 'so_dono' }, 403);
       if (p === '/api/acessos' || p.startsWith('/api/acessos/')) return acessos(req, env, p);
-      if (p === '/api/wallet') return walletDono(req, env);
+      if (p === '/api/wallet') { const r = await walletDono(req, env); if (req.method === 'POST') ctx.waitUntil(gwSync(env, { garantirPremios, carimbos, self: SELF }).catch(e => console.log('gwSync', e.message))); return r; }
       if (p === '/api/dados') return json(await dados(env));
       if (p === '/api/planilha') return planilha(env);
       if (p === '/api/auto' && req.method === 'POST') { let b = {}; try { b = await req.json(); } catch (e) {} return json({ ok: true, auto: await salvarAuto(env, b) }); }
@@ -1219,6 +1223,7 @@ export default {
   },
   async scheduled(evt, env, ctx) {
     await prepararBanco(env);
+    try { await gwSync(env, { garantirPremios, carimbos, self: 'https://samba-painel.rrenanpedroberg.workers.dev' }); } catch (e) { console.log('gwSync', e.message); }
     const h = horaNY();
     if (h >= 9 && h < 20) await rodarAutomacoes(env);
     await enviarLote(env);

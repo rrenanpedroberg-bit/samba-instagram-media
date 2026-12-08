@@ -170,7 +170,7 @@ async function ultimaMudanca(env, c) {
   return isNaN(d) ? new Date(0) : new Date(Math.floor(d.getTime() / 1000) * 1000);
 }
 
-async function montarPass(env, c, h) {
+async function dadosCartao(env, c, h) {
   await h.garantirPremios(env, c);
   const iso = new Date().toISOString(), agora = Date.now();
   const n = await h.carimbos(env, c.phone), shown = ((n - 1) % 10) + 1;
@@ -190,6 +190,10 @@ async function montarPass(env, c, h) {
     : shown < 10 ? [`${10 - shown} more visit${10 - shown > 1 ? 's' : ''}`, 'to your free appetizer'] : ['Card complete!', 'free appetizer earned'];
   const pontos = Array.from({ length: 10 }, (_, i) => i + 1 <= shown ? '●' : i === 4 ? '🥤' : i === 9 ? '🎁' : '○').join(' ');
   const listaPremios = premios.length ? premios.map(p => `• ${p.nome}${p.hoje ? ' — today only' : p.ate && !p.depois ? ` — valid until ${dataCurta(p.ate)}` : ''}`).join('\n') : 'No rewards right now. Keep collecting stamps!';
+  return { iso, shown, prox, pontos, resumo, listaPremios, premios, prontos };
+}
+async function montarPass(env, c, h) {
+  const { shown, prox, pontos, resumo, listaPremios, prontos } = await dadosCartao(env, c, h);
   const pass = {
     formatVersion: 1, passTypeIdentifier: PASS_TYPE, teamIdentifier: TEAM, serialNumber: c.code,
     organizationName: 'Samba Brazil Restaurant', description: 'Samba Rewards card',
@@ -311,10 +315,64 @@ export async function walletDono(req, env) {
   return Response.json({ ok: true, cartoes: n ? n.n : 0, mensagem: await mensagem(env), mensageiro: await cfg(env, 'wallet_fila_visto') });
 }
 
+// ---------- Google Wallet ----------
+async function gwTabela(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS gw_obj (code TEXT PRIMARY KEY, synced_at TEXT)').run();
+}
+async function gwObjeto(env, c, h) {
+  const d = await dadosCartao(env, c, h);
+  const curto = String(c.code).replace(/^SAMBA-/i, '');
+  return G.objeto({
+    code: c.code, nome: primeiro(c.name), shown: d.shown, prox: d.prox, pontos: d.pontos, resumo: d.resumo,
+    qr: `${SITE}/c/?${curto}`, conta: `${SITE}/conta/?${curto}`, msg: await mensagem(env),
+    convite: `${SITE}/convite/?ref=${c.code}&de=${encodeURIComponent(primeiro(c.name).split(' ')[0])}`,
+  });
+}
+let gwClasseOk = false;
+async function gwClasse(env) {
+  if (gwClasseOk) return;
+  const r = await G.api(env, 'GET', '/genericClass/' + G.GW.classId);
+  if (r.st === 404) { const i = await G.api(env, 'POST', '/genericClass', G.classe()); if (i.st >= 300) throw new Error('classe ' + JSON.stringify(i.j).slice(0, 300)); }
+  else if (r.st >= 300) throw new Error('classe ' + r.st + ' ' + JSON.stringify(r.j).slice(0, 300));
+  gwClasseOk = true;
+}
+// Atualiza no Google os cartões Android que mudaram desde a última sincronização
+export async function gwSync(env, h) {
+  await gwTabela(env);
+  const regs = (await env.DB.prepare('SELECT code, synced_at FROM gw_obj').all()).results;
+  let n = 0;
+  for (const r of regs) {
+    const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(r.code).first();
+    if (!c) continue;
+    if ((await ultimaMudanca(env, c)).getTime() <= new Date(r.synced_at || 0).getTime()) continue;
+    const o = await gwObjeto(env, c, h);
+    const u = await G.api(env, 'PUT', '/genericObject/' + encodeURIComponent(o.id), o);
+    if (u.st === 404) { await env.DB.prepare('DELETE FROM gw_obj WHERE code=?1').bind(r.code).run(); continue; }
+    if (u.st < 300) { await env.DB.prepare('UPDATE gw_obj SET synced_at=?2 WHERE code=?1').bind(r.code, new Date().toISOString()).run(); n++; }
+    else console.log('gw sync', r.code, u.st, JSON.stringify(u.j).slice(0, 300));
+  }
+  return n;
+}
+
 // h = { garantirPremios, carimbos, self }
 export async function walletRotas(req, env, url, h) {
   const p = url.pathname;
   if (p === '/pub/wallet/csr') return new Response(await csr(env), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const mg = p.match(/^\/pub\/gwallet\/([A-Za-z0-9-]{4,20})$/);
+  if (mg && mg[1] !== 'cert') {
+    const code = 'SAMBA-' + mg[1].replace(/^samba-?/i, '').toUpperCase();
+    const c = await env.DB.prepare('SELECT * FROM signups WHERE code = ?1').bind(code).first();
+    if (!c) return new Response('Cartão não encontrado', { status: 404 });
+    try {
+      await gwClasse(env);
+      const o = await gwObjeto(env, c, h);
+      await gwTabela(env);
+      await env.DB.prepare('INSERT INTO gw_obj (code, synced_at) VALUES (?1, ?2) ON CONFLICT(code) DO UPDATE SET synced_at=?2').bind(code, new Date().toISOString()).run();
+      // se o cartão já existe no Google, atualiza; o link de salvar cria se ainda não existir
+      await G.api(env, 'PUT', '/genericObject/' + encodeURIComponent(o.id), o);
+      return Response.redirect(await G.linkSalvar(env, o), 302);
+    } catch (e) { return new Response('Google Wallet: ' + e.message, { status: 502 }); }
+  }
   if (p === '/pub/gwallet/cert') return new Response(await G.certificado(env), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   if (p === '/pub/wallet/fila' || p === '/pub/wallet/fila/ok') return fila(req, env, p);
   if (p === '/pub/wallet/status') return Response.json({ certificado: !!PASS_CERT_PEM, chave: !!(await cfg(env, 'wallet_key')) });
