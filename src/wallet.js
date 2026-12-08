@@ -152,7 +152,7 @@ const primeiro = n => String(n || '').trim().split(/\s+/).slice(0, 2).join(' ').
 const sqlData = col => `CASE WHEN ${col} LIKE '____-__-__ %' THEN replace(${col},' ','T')||'Z' ELSE ${col} END`;
 
 // Mudou o visual do cartão? Atualize esta data para os iPhones baixarem o cartão novo.
-const DESIGN_DESDE = '2026-12-08T04:15:00Z';
+const DESIGN_DESDE = '2026-12-08T12:50:00Z';
 async function ultimaMudanca(env, c) {
   const qs = [
     `SELECT MAX(${sqlData('created_at')}) AS t FROM signups WHERE phone = ?1`,
@@ -221,6 +221,7 @@ async function montarPass(env, c, h) {
     },
   };
   pass.posterGeneric.backFields = pass.storeCard.backFields;
+  pass.posterGeneric.additionalInfoFields = pass.storeCard.backFields.slice(0, 2).map(f => ({ ...f, key: 'info_' + f.key }));
   const arq = { 'pass.json': strToU8(JSON.stringify(pass)) };
   for (const f of ['icon.png', 'icon@2x.png', 'icon@3x.png', 'logo.png', 'logo@2x.png', 'logo@3x.png',
     'primaryLogo.png', 'primaryLogo@2x.png', 'primaryLogo@3x.png', 'artwork@2x.png', 'artwork@3x.png']) arq[f] = b64ToU8(ASSETS[f]);
