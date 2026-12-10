@@ -25,7 +25,7 @@ h2{font:700 22px 'Playfair Display',serif;margin:14px 0 4px}
 </div>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <script>
-{const V='20261210b',mv=document.getElementById('mv'),nome=document.getElementById('nome'),chips=[...document.querySelectorAll('.chip')];
+{const V='20261210c',mv=document.getElementById('mv'),nome=document.getElementById('nome'),chips=[...document.querySelectorAll('.chip')];
 function pick(b){chips.forEach(c=>c.setAttribute('aria-pressed',c===b));const k=b.dataset.k;nome.textContent=b.textContent;mv.setAttribute('ios-src',k+'.usdz?v='+V);mv.src=k+'.glb?v='+V;try{history.replaceState(null,'','#'+k)}catch(e){}}
 chips.forEach(c=>c.addEventListener('click',()=>pick(c)));
 const h=location.hash.slice(1);pick(chips.find(c=>c.dataset.k===h)||chips[0]);
