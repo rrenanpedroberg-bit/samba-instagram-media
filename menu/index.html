@@ -164,6 +164,91 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
 .meu{position:absolute;top:10px;right:0;display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--gold2);font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.screen{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+/* ===== teste: vídeos, curtir, me ajuda a escolher ===== */
+.vt{display:flex;gap:6px;margin:0 0 10px}
+.vt a,.vt button{flex:1;text-align:center;padding:9px 6px;border-radius:999px;font:600 14px Figtree,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.vt .on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.pc{position:relative}
+.vb{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;background:none;color:var(--gold2);border:1px solid var(--gold);padding:0 6px;min-height:30px;font:600 12px Figtree,sans-serif;border-radius:999px;white-space:nowrap;cursor:pointer}
+.vb svg{width:12px;height:12px;flex:none}
+.lk{position:absolute;right:6px;top:6px;font-size:16px;filter:drop-shadow(0 1px 2px #000a);pointer-events:none;z-index:2}
+.shb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.shb button{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}
+.shb button.liked{border-color:#e0245e;color:#ff6b8f}
+.heart{position:fixed;font-size:96px;pointer-events:none;z-index:99;animation:pop .9s ease forwards;filter:drop-shadow(0 6px 12px #0009)}
+@keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(.95)}80%{opacity:1}100%{transform:scale(1.1) translateY(-40px);opacity:0}}
+#pickbtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:40;background:var(--gold);color:var(--on);border:0;border-radius:999px;padding:12px 16px;font:700 15px Figtree,sans-serif;box-shadow:0 8px 24px #0007;cursor:pointer}
+#pick{position:fixed;inset:0;background:#000c;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+#pick[hidden]{display:none}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:22px;width:100%;max-width:420px;padding:22px 18px 18px;color:var(--ink);position:relative;text-align:center;max-height:92vh;overflow:auto}
+.pk h3{font:700 24px 'Playfair Display',serif;margin:2px 0 4px}
+.pk .sub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.pk .op{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;margin:0 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+.pk .op small{color:var(--mute);font-weight:500}
+.pk .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.pk .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px Figtree,sans-serif;cursor:pointer;margin-top:4px}
+.reels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
+.slot{width:calc(25% - 6px);min-width:72px;max-width:120px;border-radius:14px;overflow:hidden;background:#000;position:relative;aspect-ratio:3/4}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;background:linear-gradient(#0000,#000d);color:#fff;font:600 12px Figtree,sans-serif;line-height:1.2}
+
+.pr2{font:600 13px Figtree,sans-serif;color:var(--gold2);margin-top:3px}
+.tot{margin:12px 0 4px;color:var(--mute);font-size:12px;letter-spacing:.08em}
+.tot b{display:block;color:var(--ink);font:700 28px Figtree,sans-serif;letter-spacing:0}
+.big{width:100%;padding:14px;border-radius:14px;border:0;background:var(--gold);color:var(--on);font:700 16px Figtree,sans-serif;cursor:pointer;margin-top:8px}
+.big:disabled{opacity:.6}
+.lst{text-align:left;margin:10px 0 0}
+.lst button{display:flex;justify-content:space-between;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
+.lst button span:last-child{color:var(--gold2);white-space:nowrap;margin-left:10px}
+.stt{position:fixed;inset:0;background:var(--bg);z-index:70;overflow:auto;padding:20px 16px 40px;color:var(--ink)}
+.stt h3{font:700 22px 'Playfair Display',serif;margin-bottom:6px}
+.stt .r{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stt .r b{color:var(--gold2)}
+.tbadge{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:40;background:#000b;color:#fff;font:600 11px Figtree,sans-serif;padding:7px 10px;border-radius:8px;border:0;cursor:pointer}
+.sline{display:flex;gap:8px;align-items:stretch}.sline .srch{flex:1;min-width:0}
+.frow{display:flex;align-items:stretch;flex:none}
+.frow::-webkit-scrollbar{display:none}
+.frow button{flex:none;padding:0 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.frow button.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.frow .fx{border-style:dashed}
+#filt{position:fixed;inset:0;background:#000c;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#filt[hidden]{display:none}
+.fbox{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 16px);max-height:88vh;overflow:auto}
+.fbox h3{font:700 22px 'Playfair Display',serif;margin-bottom:12px}
+.fbox h4{font:700 12px Figtree,sans-serif;letter-spacing:.1em;color:var(--mute);margin:14px 0 8px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.chip small{color:var(--mute);font-weight:500;margin-left:4px}
+.chip.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.chip.on small{color:var(--on)}
+.fnote{color:var(--mute);font-size:13px;margin:14px 0 4px;line-height:1.4}
+.fbt{display:flex;gap:10px;align-items:center;margin-top:12px}
+.fbt .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:600 15px Figtree,sans-serif;cursor:pointer;padding:10px}
+.fbt .big{flex:1;margin:0}
+
+.slot .strip{display:flex;flex-direction:column;height:100%;will-change:transform}
+.slot .tl{flex:none;height:100%;width:100%}
+.slot .tl img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .emo{display:flex;align-items:center;justify-content:center;font-size:44px;background:radial-gradient(circle at 50% 40%,#3a2c18,#15120e)}
+.slot{border:2px solid var(--line)}
+.slot.done{border-color:var(--gold);box-shadow:0 0 0 2px #d4a24c44}
+.slot .cap[hidden]{display:none}
+.lang{display:none!important}
+.lgs{text-align:center;font-size:13px;color:var(--mute);margin:6px 0 90px}
+.lgs a{color:var(--mute)}
+
+.lgs .tst{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer}
+
+a.arhint.hw{text-decoration:none;color:inherit;margin-top:-6px;position:relative}
+a.arhint.hw .cube svg{width:22px;height:22px;animation:none;margin-left:3px}
+.hwgo{margin-left:auto;font-size:26px;color:var(--gold2);align-self:center;padding-left:8px}
+.hints{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:16px 0 4px}
+.hints .arhint{flex-direction:column;align-items:flex-start;gap:8px;margin:0!important;padding:12px!important;min-width:0}
+.hints .arhint .cube{width:36px;height:36px;border-radius:11px}
+.hints .arhint .cube svg{width:20px;height:20px}
+.hints .arhint b{font-size:14px;line-height:1.2;display:block}
+.hints .arhint span{font-size:12px;line-height:1.3;display:block;margin-top:3px}
 </style>
 </head>
 <body>
@@ -229,7 +314,7 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
 
   <section id="s-menu" class="screen" hidden>
     <div class="mtop" id="mtop">
-      <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" enterkeyhint="search" autocomplete="off"><button class="x" id="qx" type="button" hidden aria-label="Clear">×</button></label>
+      <div class="sline"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" enterkeyhint="search" autocomplete="off"><button class="x" id="qx" type="button" hidden aria-label="Clear">×</button></label><div class="frow" id="frow"></div></div>
       <nav class="tabs" id="tabs"></nav>
     </div>
     <div class="count" id="count" hidden></div>
@@ -242,6 +327,7 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
   <div id="nextbar" hidden></div>
   <div id="giftbar" hidden><button type="button" id="giftbtn"><span class="gi">🎁</span><span id="gifttx"></span><span class="ga">›</span></button></div>
 </div>
+<button type="button" id="pickbtn" hidden></button><div id="pick" hidden><div class="pk" id="pkb"></div></div><div id="filt" hidden><div class="fbox" id="fbox"></div></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="box" id="sbox"></div></div>
 <script>
 const GW_ON=true; // Google Wallet: aprovado pelo Google em 09/12/2026
@@ -265,9 +351,9 @@ const M=[
 [1,'Torresmo de Rolo','$17','Slow-roasted rolled pork belly, flash-fried to crispy perfection. With crunchy yuca fries.','@torresmo','@torresmo'],
 [1,'Bacalhau','$18','Authentic Portuguese codfish fritters, crispy outside, soft inside.','bacalhau','bacalhau'],
 [1,'Calamari','$16','Crispy fried calamari, lightly seasoned.','calamari','calamari'],
-[2,'Churrasco Misto','$30 · for two $47','Picanha, chicken, pork and sausage, grilled to perfection. With rice, beans, farofa and vinaigrette.','churrasco','churrasco'],
-[2,'Picanha','$32 · for two $49','One of Brazil\'s most beloved cuts, grilled to your liking. With rice, beans, farofa and vinaigrette.','picanha','picanha'],
-[2,'Fraldinha','$33 · for two $54','A juicy, well-marbled steak grilled just right. With rice, beans, farofa and vinaigrette.','fraldinha','fraldinha'],
+[2,'Churrasco Misto','$30 for one · $47 for two','Picanha, chicken, pork and sausage, grilled to perfection. With rice, beans, farofa and vinaigrette.','churrasco','churrasco'],
+[2,'Picanha','$32 for one · $49 for two','One of Brazil\'s most beloved cuts, grilled to your liking. With rice, beans, farofa and vinaigrette.','picanha','picanha'],
+[2,'Fraldinha','$33 for one · $54 for two','A juicy, well-marbled steak grilled just right. With rice, beans, farofa and vinaigrette.','fraldinha','fraldinha'],
 [2,'Moda da Casa','Beef $23 · Chicken $19','Grilled meat topped with onions and tomatoes, with rice and two classic sides.','modacasa','modacasa'],
 [2,'Bife a Cavalo','$26','A Brazilian classic: grilled steak topped with two eggs, with rice and two classic sides.','@bife','@bife'],
 [3,'Strogonoff','Beef $27 · Chicken $26 · Shrimp $29','Meat cooked in a rich, creamy mushroom sauce, with rice and shoestring potatoes.','strogonoff','strogonoff'],
@@ -289,7 +375,7 @@ const M=[
 [7,'Biro Biro Rice','$7 · large $12','Rice with crispy bacon, eggs and potato sticks.','birobiro','birobiro'],
 [7,'Classic sides','$4 – $5','Pinto beans $5 · Farofa $4 · French fries $5 · Mashed potato $5 · Side salad $5 · Vinaigrette $4','',''],
 [7,'Premium sides','$4 – $7','Extra white rice $4 · Mac & cheese $7 · Collard greens $5 · Fried polenta $6 · Fried yuca $6 · Fried banana $4 · Fried eggs $4 · Potato sticks $5 · Potato salad $6','',''],
-[8,'Feijoada','$25 · for two $42','Brazil\'s most iconic dish: black bean stew with dried beef, pork loin, pork belly, sausage and ribs. With rice, farofa, collard greens, pork rinds and orange.','feijoada','feijoada'],
+[8,'Feijoada','$25 for one · $42 for two','Brazil\'s most iconic dish: black bean stew with dried beef, pork loin, pork belly, sausage and ribs. With rice, farofa, collard greens, pork rinds and orange.','feijoada','feijoada'],
 [9,'Grandma\'s Beef Stew','$16','Slow-cooked beef with potatoes, rice and french fries.','beefstew','beefstew'],
 [9,'Seaside Fish Strips','$15','Crispy fried tilapia with rice, beans and french fries.','seaside','seaside'],
 [9,'Pork Selection','$16','Grilled bone-in pork chop and Brazilian sausage, with rice, beans and crispy fries.','@bisteca','@bisteca'],
@@ -333,7 +419,7 @@ const ARV='20261210c';
 const SEC=[];
 const AR3={'@torresmo':'/ar/torresmo.usdz','@bife':'/ar/bife.usdz','@bisteca':'/ar/bisteca.usdz'};
 const IMG={'@torresmo':'torresmo.jpg','@bife':'bife.jpg','@bisteca':'bisteca.jpg'};
-let lang='en';
+let lang=(()=>{try{const x=localStorage.getItem('mtLang');if(x)return x;}catch(e){}for(const x of (navigator.languages||[navigator.language||'en']).map(v=>String(v).slice(0,2).toLowerCase()))if(['en','pt','es'].includes(x))return x;return 'en';})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -369,7 +455,7 @@ let tema=TEMAS.includes(QS.get('tema'))?QS.get('tema'):CFG.tema;
 let layout=LAYOUTS.includes(QS.get('layout'))?QS.get('layout'):CFG.layout;
 // assets resolve against the live site when this page is opened anywhere else (previews)
 const LIVE=/sambabrazilmiami\.com$/.test(location.hostname);
-const asset=p=>!p||LIVE?p:p[0]==='/'?p.slice(1):p;
+const SITE='https://sambabrazilmiami.com';const PR=x=>{x=String(x);const t={pt:['para um','para dois'],es:['para uno','para dos']}[typeof lang!=='undefined'?lang:'en'];return t?x.replace(/for one/g,t[0]).replace(/for two/g,t[1]):x;};const asset=p=>!p||LIVE?p:p[0]==='/'?SITE+p:SITE+'/menu/'+p;
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const isNew=m=>CFG.novidades.includes(m[1]);
 function dish(m){
@@ -390,22 +476,22 @@ function renderMenu(){
   const ORD=[0,1,2,3,4,5,6,7,8,9,14,10,11,12,13];
   const cats=(news.length?[['new',t.newT]]:[]).concat(ORD.map(i=>[i,t.cats[i]]));
   $('tabs').innerHTML='<span class="pill" id="pill"></span>'+cats.map(([k,c])=>'<button type="button" data-k="'+k+'">'+(k==='new'?'✨ ':'')+esc(c)+'</button>').join('');
-  let html=M.some(m=>m[5])&&layout==='lista'?'<div class="arhint"><div class="cube">'+arIcon+'</div><div><b>'+esc(t.arH)+'</b><span>'+esc(t.arP)+'</span></div></div>':'';
+  let html=M.some(m=>m[5])&&layout==='lista'?'<div class="hints"><div class="arhint"><div class="cube">'+arIcon+'</div><div><b>'+esc(X().h3H)+'</b><span>'+esc(X().h3P)+'</span></div></div><a class="arhint hw" href="videos.html?l='+lang+'"><div class="cube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></div><div><b>'+esc(X().hwH)+'</b><span>'+esc(X().hwP)+'</span></div></a></div>':'';
   if(news.length){
-    html+='<section class="cat" data-k="new" id="cat-new"><h2>'+esc(t.newT)+'</h2><div class="newrow">'+news.map(([m,k])=>{const d=dish(m);return '<button type="button" class="nc" data-m="'+k+'"><span class="im"><img src="'+d.img+'" alt="" loading="lazy"></span><span class="tx"><span class="n">'+esc(m[1])+'</span><span class="p">'+esc(m[2])+'</span></span></button>';}).join('')+'</div></section>';
+    html+='<section class="cat" data-k="new" id="cat-new"><h2>'+esc(t.newT)+'</h2><div class="newrow">'+news.map(([m,k])=>{const d=dish(m);return '<button type="button" class="nc" data-m="'+k+'"><span class="im"><img src="'+d.img+'" alt="" loading="lazy"></span><span class="tx"><span class="n">'+esc(m[1])+'</span><span class="p">'+esc(PR(m[2]))+'</span></span></button>';}).join('')+'</div></section>';
   }
   html+=ORD.map(i=>{const c=t.cats[i];
     const items=M.map((m,k)=>[m,k]).filter(([m])=>m[0]===i).map(([m,k])=>{
       const d=dish(m),nw=isNew(m)?'<span class="nw">'+esc(t.newB)+'</span>':'';
-      const s=' data-s="'+esc(norm(m[1]+' '+m[3]+' '+c))+'"';
+      const s=' data-ix="'+k+'" data-s="'+esc(norm(m[1]+' '+m[3]+' '+c))+'"';
       if(layout==='fotos'){
-        let h='<div class="item"'+s+'><div class="n">'+esc(m[1])+nw+(d.ar?'<span class="badge">3D</span>':'')+'</div><div class="p">'+esc(m[2])+'</div>'+(m[3]?'<div class="d">'+esc(m[3])+'</div>':'');
+        let h='<div class="item"'+s+'><div class="n">'+esc(m[1])+nw+(d.ar?'<span class="badge">3D</span>':'')+'</div><div class="p">'+esc(PR(m[2]))+'</div>'+(m[3]?'<div class="d">'+esc(m[3])+'</div>':'');
         if(d.img)h+='<div class="star"><img src="'+d.img+'" alt="'+esc(m[1])+'" loading="lazy">'+(d.ar?'<div class="row"><span>'+esc(m[1])+'</span>'+arBtn(m,d)+'</div>':'')+'</div>';
         return h+'</div>';
       }
-      const tx='<span class="tx"><span class="n">'+esc(m[1])+nw+'</span>'+(m[3]?'<span class="d">'+esc(m[3])+'</span>':'')+'<span class="p">'+esc(m[2])+'</span></span>';
+      const tx='<span class="tx"><span class="n">'+esc(m[1])+nw+'</span>'+(m[3]?'<span class="d">'+esc(m[3])+'</span>':'')+'<span class="p">'+esc(PR(m[2]))+'</span></span>';
       if(!d.img)return '<div class="item plain"'+s+'>'+tx+'</div>';
-      return '<div class="item" role="button" tabindex="0" data-m="'+k+'"'+s+'>'+tx+'<span class="pc"><span class="th"><img src="'+d.img+'" alt="" loading="lazy"></span>'+(d.ar?arBtn(m,d,'mini'):'')+'</span></div>';
+      return '<div class="item" role="button" tabindex="0" data-m="'+k+'"'+s+'>'+tx+'<span class="pc">'+(LIKES[m[1]]?'<span class="lk">❤️</span>':'')+'<span class="th"><img src="'+d.img+'" alt="" loading="lazy"></span>'+(d.ar?arBtn(m,d,'mini'):'')+'</span></div>';
     }).join('');
     return '<section class="cat" data-k="'+i+'" id="cat'+i+'"><h2>'+esc(c)+'</h2>'+(t.notes[i]?'<p class="note">'+esc(t.notes[i])+'</p>':'')+items+'</section>';
   }).join('');
@@ -455,14 +541,15 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('q').blur();});
 // ----- dish sheet -----
 function openSheet(k){
   const m=M[k],d=dish(m),t=T[lang];
-  $('sbox').innerHTML='<button class="cl" type="button" aria-label="'+esc(t.close)+'">×</button><div class="ph"><img src="'+d.img+'" alt="'+esc(m[1])+'"></div><div class="bd"><h3>'+esc(m[1])+'</h3><div class="pr">'+esc(m[2])+'</div>'+(m[3]?'<p class="ds">'+esc(m[3])+'</p>':'<p class="ds"></p>')+(d.ar?arBtn(m,d):'')+'</div>';
+  $('sbox').innerHTML='<button class="cl" type="button" aria-label="'+esc(t.close)+'">×</button><div class="ph"><img src="'+d.img+'" alt="'+esc(m[1])+'"></div><div class="bd"><h3>'+esc(m[1])+'</h3><div class="pr">'+esc(PR(m[2]))+'</div>'+(m[3]?'<p class="ds">'+esc(m[3])+'</p>':'<p class="ds"></p>')+(d.ar?arBtn(m,d):'')+'<div class="shb"><button type="button" id="shlike" class="'+(LIKES[m[1]]?'liked':'')+'">'+(LIKES[m[1]]?'❤️ ':'🤍 ')+X().like+'</button>'+(VID(m)?'<button type="button" id="shvid">▶ '+X().how+'</button>':'')+'</div></div>';
+  SHEETK=k;SHEET0=Date.now();ST.ab[m[1]]=(ST.ab[m[1]]||0)+1;salvaST();
   $('sheet').hidden=false;document.body.style.overflow='hidden';
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('sheet').classList.add('open')));
   wireAR();history.pushState({sheet:1},'');
   $('sbox').querySelector('.cl').focus({preventScroll:true});
 }
 function closeSheet(fromPop){
-  if($('sheet').hidden)return;$('sheet').classList.remove('open');document.body.style.overflow='';
+  if($('sheet').hidden)return;if(SHEETK!=null){const n=M[SHEETK][1];ST.tp[n]=(ST.tp[n]||0)+(Date.now()-SHEET0);salvaST();SHEETK=null;}$('sheet').classList.remove('open');document.body.style.overflow='';
   setTimeout(()=>{$('sheet').hidden=true},280);
   if(!fromPop&&history.state&&history.state.sheet)history.back();
 }
@@ -472,7 +559,7 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.close
 addEventListener('popstate',()=>closeSheet(true));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 // ----- demo switcher for selling templates -----
-if(!LIVE||QS.get('demo')==='1'){
+if(QS.get('demo')==='1'){
   const d=document.createElement('div');d.className='demo';
   d.innerHTML='<select id="dt">'+TEMAS.map(x=>'<option'+(x===tema?' selected':'')+'>'+x+'</option>').join('')+'</select><select id="dl">'+LAYOUTS.map(x=>'<option'+(x===layout?' selected':'')+'>'+x+'</option>').join('')+'</select>';
   document.body.appendChild(d);
@@ -524,8 +611,166 @@ $('f').addEventListener('submit',async e=>{
     showCode();show('s-code');
   }catch(err){$('err').textContent=t.errNet;$('getbtn').disabled=false;}
 });
-if(!LIVE)$('logo').src='img/logo.png';
+if(!LIVE)$('logo').src='https://sambabrazilmiami.com/img/logo.png';
 document.documentElement.dataset.tema=tema;
+// ===== TESTE: vídeos, curtir, estatísticas e "me ajuda a escolher" =====
+const XT={
+  en:{menu:'📋 Menu',vids:'🎬 See how it’s made',like:'Like',how:'See how it’s made',howS:'How it’s made',hwH:'How it’s made',hwP:'Short videos of our dishes, like Reels.',h3H:'On your table',h3P:'See any dish in 3D, real size, right where you sit.',pick:'🎲 Help me pick',
+    q1:'How many of you?',q1s:'A couple of taps and we’ll pick your meal.',p1:'Just me',p2:'Two of us',p3:'3–4 of us',
+    q2:'What are you craving?',c:['Beef','Pork','Chicken','Fish & shrimp','Vegetarian','Anything'],surpr:'just surprise me',back:'‹ Back',
+    spin:'Spinning…',again:'🎲 Spin again',over:'Start over',total:'YOUR MEAL',tap:'Tap a dish to see it',forTwo:'for two',forOne:'for one',
+    stats:'What the system measured (test)',sOpen:'opened',sTime:'time looking',sLike:'liked',sCats:'Categories viewed',sSpin:'Help me pick used',close:'Close',
+    note:'In this test it stays on this phone only. In the real version it adds up all customers in the owner’s panel.'},
+  pt:{menu:'📋 Cardápio',vids:'🎬 Veja como é feito',like:'Curtir',how:'Veja como é feito',howS:'Como é feito',hwH:'Como é feito',hwP:'Vídeos curtos dos nossos pratos, igual ao Reels.',h3H:'Na sua mesa',h3P:'Veja o prato em 3D, em tamanho real, aí na mesa.',pick:'🎲 Me ajuda a escolher',
+    q1:'Quantas pessoas?',q1s:'Dois toques e a gente monta sua refeição.',p1:'Só eu',p2:'Dois',p3:'3 a 4',
+    q2:'Do que você tem vontade?',c:['Carne','Porco','Frango','Peixe e camarão','Vegetariano','Tanto faz'],surpr:'me surpreenda',back:'‹ Voltar',
+    spin:'Sorteando…',again:'🎲 Sortear de novo',over:'Começar de novo',total:'SUA REFEIÇÃO',tap:'Toque num prato para ver',forTwo:'para dois',forOne:'para um',
+    stats:'O que o sistema mediu (teste)',sOpen:'abriu',sTime:'tempo olhando',sLike:'curtiu',sCats:'Categorias vistas',sSpin:'Usou o "me ajuda a escolher"',close:'Fechar',
+    note:'Neste teste fica só neste celular. Na versão final soma todos os clientes no painel do dono.'},
+  es:{menu:'📋 Menú',vids:'🎬 Mira cómo se hace',like:'Me gusta',how:'Mira cómo se hace',howS:'Cómo se hace',hwH:'Cómo se hace',hwP:'Videos cortos de nuestros platos, como en Reels.',h3H:'En tu mesa',h3P:'Mira el plato en 3D, tamaño real, en tu mesa.',pick:'🎲 Ayúdame a elegir',
+    q1:'¿Cuántos son?',q1s:'Dos toques y armamos tu comida.',p1:'Solo yo',p2:'Dos',p3:'3 a 4',
+    q2:'¿Qué se te antoja?',c:['Carne','Cerdo','Pollo','Pescado y camarón','Vegetariano','Lo que sea'],surpr:'sorpréndeme',back:'‹ Atrás',
+    spin:'Girando…',again:'🎲 Girar otra vez',over:'Empezar de nuevo',total:'TU COMIDA',tap:'Toca un plato para verlo',forTwo:'para dos',forOne:'para uno',
+    stats:'Lo que midió el sistema (prueba)',sOpen:'abrió',sTime:'tiempo mirando',sLike:'le gustó',sCats:'Categorías vistas',sSpin:'Usó "ayúdame a elegir"',close:'Cerrar',
+    note:'En esta prueba queda solo en este celular. En la versión final suma todos los clientes en el panel del dueño.'}};
+const X=()=>XT[lang]||XT.en;
+const VIDS=["picanha", "churrasco", "feijoada", "fraldinha", "torresmo", "coxinhas", "frango", "isca", "paodequeijo", "coalho", "caldo", "calabresa", "borboleta", "pasteis", "bacalhau", "calamari", "modacasa", "bife", "strogonoff", "filet", "parmegiana", "milanesa", "caesar", "house", "moqueca", "bobo", "branzino", "fishmilanesa", "camarao", "sugo", "alfredo", "carbonara", "piamontese", "tropeiro", "birobiro", "beefstew", "seaside", "bisteca", "beefbites", "goldenchicken", "gardenstrog", "petit", "pudim", "brigadeiro", "mousse", "churros"];
+const VID=m=>{const k=String(m[5]||'').replace('@','');return VIDS.includes(k)?k:'';};
+const LIKES=store.get('mtLikes')||{};
+const ST=Object.assign({ab:{},tp:{},cat:{},sorteio:0,gira:0},store.get('mtStats')||{});
+const salvaST=()=>store.set('mtStats',ST);
+let SHEETK=null,SHEET0=0;
+const irVideo=v=>{location.href='videos.html?v='+encodeURIComponent(v)+'&l='+lang;};
+function coracao(x,y){const h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=((x||innerWidth/2)-48)+'px';h.style.top=((y||innerHeight/2)-60)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),950);}
+function curtir(nome,forcar,x,y){if(forcar&&LIKES[nome]){coracao(x,y);return;}LIKES[nome]=forcar?1:LIKES[nome]?0:1;if(!LIKES[nome])delete LIKES[nome];store.set('mtLikes',LIKES);
+  const b=$('shlike');if(b){b.classList.toggle('liked',!!LIKES[nome]);b.textContent=(LIKES[nome]?'❤️ ':'🤍 ')+X().like;}if(LIKES[nome])coracao(x,y);}
+// categoria vista
+{const _s=setOn;setOn=function(k,i){if(String(k)!==cur){const c=k==='new'?'new':T[lang].cats[+k];if(c){ST.cat[c]=(ST.cat[c]||0)+1;salvaST();}}return _s(k,i);};}
+// textos que dependem do idioma
+{const _a=apply;apply=function(){_a();$('pickbtn').textContent=X().pick;};}
+$('menu').addEventListener('click',e=>{const v=e.target.closest('.vb');if(v){e.stopPropagation();irVideo(v.dataset.v);}},true);
+let toque=0;
+$('sheet').addEventListener('click',e=>{
+  if(SHEETK==null)return;const nome=M[SHEETK][1];
+  if(e.target.closest('#shlike')){curtir(nome,false,e.clientX,e.clientY);return;}
+  if(e.target.closest('#shvid')){irVideo(VID(M[SHEETK]));return;}
+  if(e.target.closest('.ph')){const t=Date.now();if(t-toque<320){curtir(nome,true,e.clientX,e.clientY);toque=0;}else toque=t;}
+});
+setInterval(()=>{const on=!$('s-menu').hidden&&$('sheet').hidden;$('pickbtn').hidden=!on;$('pickbtn').style.bottom=$('giftbar').hidden?'':'calc(env(safe-area-inset-bottom) + 84px)';},400);
+
+// ----- me ajuda a escolher -----
+const preco=(m,dois)=>{const s=String(m[2]);if(dois){const x=s.match(/\$\s*(\d+(?:\.\d+)?)\s*(?:for two|para dois|para dos)/i)||s.match(/(?:two|dois|dos)[^$]*\$\s*(\d+(?:\.\d+)?)/i);if(x)return +x[1];}const y=s.match(/\$\s*(\d+(?:\.\d+)?)/);return y?+y[1]:0;};
+const temDois=m=>/(two|dois|dos)/i.test(m[2])&&/\$/.test(m[2]);
+const txt=m=>norm(m[1]+' '+m[3]);
+const PREF=[/picanha|beef|steak|bife|fraldinha|carne|cupim|isca|mignon|cavalo|churrasco|feijoada/,/pork|porco|linguica|calabresa|sausage|torresmo|bisteca|ribs|cerdo|pururuca|feijoada|churrasco/,/chicken|frango|pollo|passarinho|coxinha/,/fish|shrimp|camar|salm|branzino|tilap|moqueca|peixe|pescado|lula|calamar/,null,null];
+const comImg=i=>M.map((m,k)=>[m,k]).filter(([m])=>m[0]===i&&m[4]);
+let RECENT=new Set();
+function sorteia(lista,n,usados){const out=[];const pool=lista.filter(([m,k])=>!usados.has(k));for(let j=0;j<n&&pool.length;j++){const w=pool.map(([m])=>(LIKES[m[1]]?3:1)*(RECENT.has(m[1])?0.25:1)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,ix=0;while(ix<w.length-1&&r>w[ix]){r-=w[ix];ix++;}const [x]=pool.splice(ix,1);usados.add(x[1]);out.push(x);}return out;}
+const BEB={en:[['Guaraná',3.9,'🥤'],['Coke',3.5,'🥤'],['Passion fruit juice',7,'🧃'],['Cashew juice',7,'🧃'],['Coconut lemonade',7,'🥥'],['Lemonade',7,'🍋']],
+  pt:[['Guaraná',3.9,'🥤'],['Coca-Cola',3.5,'🥤'],['Suco de maracujá',7,'🧃'],['Suco de caju',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']],
+  es:[['Guaraná',3.9,'🥤'],['Coca-Cola',3.5,'🥤'],['Jugo de maracuyá',7,'🧃'],['Jugo de marañón',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']]};
+const bebK=()=>{const i=M.findIndex(m=>m[0]===13&&/juice/i.test(m[1]));return i<0?null:i;};
+const item=([m,k],dois)=>{const um=!dois&&temDois(m);return {nome:m[1]+(dois?' ('+X().forTwo+')':um?' ('+X().forOne+')':''),curto:m[1],preco:preco(m,dois),img:dish(m).img,k,dois,um};};
+function monta(pessoas,pref){
+  let ent=[0,1].flatMap(comImg);const sob=comImg(12);
+  if(pref===4){const e2=ent.filter(([m])=>![0,1,2,3].some(i=>PREF[i].test(txt(m))));if(e2.length)ent=e2;}
+  const dia=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})).getDay();let pri=[2,3,5,6,11].concat([0,3,6].includes(dia)?[8]:[]).flatMap(comImg);
+  const PRATO_EXTRA=/torresmo de rolo/;pri=pri.concat([0,1].flatMap(comImg).filter(([m])=>PRATO_EXTRA.test(norm(m[1]))));
+  if(pref===4)pri=comImg(11).concat(comImg(6));else if(PREF[pref])pri=pri.filter(([m])=>PREF[pref].test(txt(m)));
+  if(!pri.length)pri=[2,3,5,6].flatMap(comImg);
+  const u=new Set(),r=[],np=pessoas===1?1:pessoas===2?2:4;
+  const add=(arr,dois)=>arr.forEach(x=>r.push(item(x,dois)));
+  if(pessoas===1){add(sorteia(pri,1,u));add(sorteia(Math.random()<.5?ent:sob,1,u));}
+  else{
+    add(sorteia(ent,pessoas===2?1:2,u));
+    const duplos=pri.filter(([m])=>temDois(m));
+    if(duplos.length&&Math.random()<.35){add(sorteia(duplos,pessoas===2?1:1,u),true);if(pessoas>2)add(sorteia(pri,2,u));}
+    else add(sorteia(pri,pessoas===2?2:3,u));
+    add(sorteia(sob,pessoas===2?1:2,u));
+  }
+  const bl=(BEB[lang]||BEB.en).slice().sort(()=>Math.random()-.5);
+  for(let i=0;i<np;i++){const b=bl[i%bl.length];r.push({nome:b[0],curto:b[0],preco:b[1],emo:b[2],k:bebK()});}
+  RECENT=new Set(r.map(x=>x.curto.replace(/ \(.*/,'')));
+  return r;
+}
+let PK={};
+function pkTela(h){$('pkb').innerHTML='<button class="x" type="button" id="pkx">×</button>'+h;$('pkx').onclick=()=>{$('pick').hidden=true;};}
+function passo1(){const t=X();pkTela('<h3>'+esc(t.q1)+'</h3><div class="sub">'+esc(t.q1s)+'</div>'+[[1,t.p1],[2,t.p2],[3,t.p3]].map(([n,l])=>'<button class="op" type="button" data-p="'+n+'">'+esc(l)+'</button>').join('')+'<button class="lnk" type="button" id="surp">'+esc(t.surpr)+'</button>');
+  $('pkb').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PK.p=+b.dataset.p;passo2();});$('surp').onclick=()=>{PK.p=2;PK.pref=5;roda();};}
+function passo2(){const t=X();pkTela('<h3>'+esc(t.q2)+'</h3><div class="sub"></div>'+t.c.map((c,i)=>'<button class="op" type="button" data-c="'+i+'">'+esc(c)+'</button>').join('')+'<button class="lnk" type="button" id="pkb2">'+esc(t.back)+'</button>');
+  $('pkb').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PK.pref=+b.dataset.c;roda();});$('pkb2').onclick=passo1;}
+const tile=x=>x.img?'<div class="tl"><img src="'+x.img+'" alt=""></div>':'<div class="tl emo">'+x.emo+'</div>';
+function roda(again){
+  const t=X();ST.sorteio++;if(again)ST.gira++;salvaST();
+  const res=monta(PK.p,PK.pref),todos=[0,1,2,3,5,6,11,12].flatMap(comImg).map(x=>item(x));
+  const bebs=(BEB[lang]||BEB.en).map(b=>({emo:b[2]}));
+  const slots=res.map((r,i)=>{const pool=r.emo?bebs:todos;const fake=Array.from({length:26+i*8},()=>pool[Math.floor(Math.random()*pool.length)]);return '<div class="slot"><div class="strip">'+fake.concat([r]).map(tile).join('')+'</div><div class="cap" hidden></div></div>';}).join('');
+  pkTela('<h3>'+esc(t.pick.replace(/^🎲\s*/,''))+'</h3><div class="reels" id="rl">'+slots+'</div><div class="tot" id="tt">&nbsp;<b>&nbsp;</b></div><button class="big" type="button" disabled>'+esc(t.spin)+'</button>');
+  const els=[...$('rl').children];
+  requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach((el,i)=>{const st=el.querySelector('.strip'),n=st.children.length,h=el.clientHeight;const dur=2.4+i*0.6;st.style.transition='transform '+dur+'s cubic-bezier(.22,.08,.12,1)';st.style.transform='translateY(-'+((n-1)*h)+'px)';
+    setTimeout(()=>{const r=res[i],c=el.querySelector('.cap');c.hidden=false;c.innerHTML=esc(r.curto)+'<div class="pr2">$'+r.preco.toFixed(r.preco%1?2:0)+(r.dois?' · '+esc(t.forTwo):r.um?' · '+esc(t.forOne):'')+'</div>';el.classList.add('done');if(i===els.length-1)fim(res);},dur*1000+50);})));
+}
+function fim(res){
+  const t=X(),tot=res.reduce((a,r)=>a+r.preco,0);
+  $('tt').innerHTML=esc(t.total)+'<b>$'+tot.toFixed(2)+'</b>';
+  const b=$('pkb').querySelector('.big');b.disabled=false;b.textContent=t.again;b.onclick=()=>roda(true);
+  b.insertAdjacentHTML('afterend','<div class="lst">'+res.map(r=>'<button type="button"'+(r.k!=null?' data-k="'+r.k+'"':'')+'><span>'+(r.emo?r.emo+' ':'')+esc(r.nome)+'</span><span>$'+r.preco.toFixed(r.preco%1?2:0)+'</span></button>').join('')+'</div><div class="sub" style="margin-top:8px">'+esc(t.tap)+'</div><button class="lnk" type="button" id="pkover">'+esc(t.over)+'</button>');
+  $('pkb').querySelectorAll('.lst [data-k]').forEach(x=>x.onclick=()=>{$('pick').hidden=true;openSheet(+x.dataset.k);});
+  $('pkover').onclick=passo1;
+}
+$('pickbtn').onclick=()=>{PK={};$('pick').hidden=false;passo1();};
+$('pick').addEventListener('click',e=>{if(e.target===$('pick'))$('pick').hidden=true;});
+// ----- painel do teste -----
+document.addEventListener('click',e=>{if(e.target.closest('#tstats'))abreStats();});
+function abreStats(){
+  const t=X(),d=document.createElement('div');d.className='stt';
+  const nomes=[...new Set(Object.keys(ST.ab).concat(Object.keys(LIKES)))].sort((a,b)=>(ST.tp[b]||0)-(ST.tp[a]||0));
+  d.innerHTML='<h3>📊 '+esc(t.stats)+'</h3><p class="sub" style="color:var(--mute);margin-bottom:12px">'+esc(t.note)+'</p>'+
+    (nomes.length?nomes.map(n=>'<div class="r"><span>'+esc(n)+'</span><span>👁 '+(ST.ab[n]||0)+' · ⏱ <b>'+Math.round((ST.tp[n]||0)/1000)+'s</b> · '+(LIKES[n]?'❤️':'🤍')+'</span></div>').join(''):'<div class="r"><span>—</span></div>')+
+    '<h3 style="margin-top:18px;font-size:18px">'+esc(t.sCats)+'</h3>'+Object.entries(ST.cat).sort((a,b)=>b[1]-a[1]).map(([c,n])=>'<div class="r"><span>'+esc(c)+'</span><b>'+n+'</b></div>').join('')+
+    '<div class="r" style="margin-top:12px"><span>'+esc(t.sSpin)+'</span><b>'+ST.sorteio+'</b></div><button class="big" type="button" id="sttx">'+esc(t.close)+'</button>';
+  document.body.appendChild(d);d.querySelector('#sttx').onclick=()=>d.remove();
+}
+// ----- filtros -----
+const FT={en:{f:'Filters',t:'Filter the menu',pr:'Show me',av:'Avoid',clear:'Clear all',done:'Show results',note:'Filters follow our standard recipes. Ingredients can vary — please tell your server about any allergy. Gluten-free and dairy-free tags will be marked by the restaurant before going live.'},
+  pt:{f:'Filtros',t:'Filtrar o cardápio',pr:'Quero ver',av:'Evitar',clear:'Limpar',done:'Ver resultados',note:'Os filtros seguem as receitas padrão. Ingredientes podem variar — avise o garçom sobre alergias. Sem glúten e sem lactose o restaurante vai marcar antes de ir para o ar.'},
+  es:{f:'Filtros',t:'Filtrar el menú',pr:'Quiero ver',av:'Evitar',clear:'Limpiar',done:'Ver resultados',note:'Los filtros siguen las recetas estándar. Los ingredientes pueden variar — avisa al mesero sobre alergias. Sin gluten y sin lácteos los marcará el restaurante antes de publicar.'}};
+const FX=()=>FT[lang]||FT.en;
+const FIL=[
+ {id:'carne',g:'p',l:{en:'🥩 Beef',pt:'🥩 Carne',es:'🥩 Carne'},f:m=>m[0]!==13&&m[0]!==12&&PREF[0].test(txt(m))},
+ {id:'porco',g:'p',l:{en:'🐷 Pork',pt:'🐷 Porco',es:'🐷 Cerdo'},f:m=>m[0]!==13&&m[0]!==12&&PREF[1].test(txt(m))},
+ {id:'frango',g:'p',l:{en:'🍗 Chicken',pt:'🍗 Frango',es:'🍗 Pollo'},f:m=>m[0]!==13&&PREF[2].test(txt(m))},
+ {id:'mar',g:'p',l:{en:'🦐 Fish & shrimp',pt:'🦐 Peixe e camarão',es:'🦐 Pescado y camarón'},f:m=>m[0]!==13&&PREF[3].test(txt(m))},
+ {id:'veg',g:'p',l:{en:'🌱 Vegetarian',pt:'🌱 Vegetariano',es:'🌱 Vegetariano'},f:m=>m[0]===11||m[0]===12||(m[0]===4&&![0,1,2,3].some(i=>PREF[i].test(txt(m))))},
+ {id:'ent',g:'p',l:{en:'🥟 Appetizers',pt:'🥟 Entradas',es:'🥟 Entradas'},f:m=>m[0]===0||m[0]===1},
+ {id:'doce',g:'p',l:{en:'🍮 Desserts',pt:'🍮 Sobremesas',es:'🍮 Postres'},f:m=>m[0]===12},
+ {id:'alc',g:'p',l:{en:'🍺 Drinks with alcohol',pt:'🍺 Bebidas com álcool',es:'🍺 Bebidas con alcohol'},f:m=>m[0]===13&&/beer|cerve|wine|vinho|caipir|sangria|cocktail|drink|margarit|mimosa|chopp/.test(txt(m))},
+ {id:'semalc',g:'p',l:{en:'🧃 Non-alcoholic',pt:'🧃 Sem álcool',es:'🧃 Sin alcohol'},f:m=>m[0]===13&&!/beer|cerve|wine|vinho|caipir|sangria|cocktail|drink|margarit|mimosa|chopp/.test(txt(m))},
+ {id:'semporco',g:'a',l:{en:'🚫 Pork',pt:'🚫 Porco',es:'🚫 Cerdo'},f:m=>!/pork|porco|bacon|torresmo|linguica|calabresa|sausage|presunto|ham|pururuca|cerdo|feijoada/.test(txt(m))},
+ {id:'semmar',g:'a',l:{en:'🚫 Seafood',pt:'🚫 Frutos do mar',es:'🚫 Mariscos'},f:m=>!/shrimp|camar|lula|calamar|marisco|moqueca/.test(txt(m))}
+];
+const FON=new Set(store.get('mtFil')||[]);
+const passa=m=>{const p=FIL.filter(x=>x.g==='p'&&FON.has(x.id)),a=FIL.filter(x=>x.g==='a'&&FON.has(x.id));return (!p.length||p.some(x=>x.f(m)))&&a.every(x=>x.f(m));};
+{const _f=filter;filter=function(){_f();if(!FON.size){fsum();return;}let n=0;
+  document.querySelectorAll('#menu .cat').forEach(sec=>{if(sec.dataset.k==='new'){sec.hidden=true;return;}let v=0;sec.querySelectorAll('.item').forEach(it=>{const ix=it.dataset.ix;if(ix!=null&&!it.hidden&&!passa(M[+ix]))it.hidden=true;if(!it.hidden)v++;});sec.hidden=!v;n+=v;});
+  $('count').hidden=false;$('count').textContent=n+' '+T[lang].results;$('empty').hidden=!!n;fsum();};}
+function fsum(){const t=FX();$('frow').innerHTML='<button type="button" class="fx'+(FON.size?' on':'')+'" id="fbtn">☰ '+esc(t.f)+(FON.size?' · '+FON.size:'')+'</button>';}
+function fAbre(){const t=FX();const cnt=x=>M.filter(m=>x.g==='p'?x.f(m):!x.f(m)).length;
+  const ch=g=>'<div class="chips">'+FIL.filter(x=>x.g===g).map(x=>'<button type="button" class="chip'+(FON.has(x.id)?' on':'')+'" data-fi="'+x.id+'">'+esc(x.l[lang]||x.l.en)+'<small>'+(g==='p'?cnt(x):'')+'</small></button>').join('')+'</div>';
+  $('fbox').innerHTML='<h3>'+esc(t.t)+'</h3><h4>'+esc(t.pr)+'</h4>'+ch('p')+'<h4>'+esc(t.av)+'</h4>'+ch('a')+'<p class="fnote">'+esc(t.note)+'</p><div class="fbt"><button type="button" class="lnk" id="fcl">'+esc(t.clear)+'</button><button type="button" class="big" id="fok">'+esc(t.done)+'</button></div>';
+  $('filt').hidden=false;}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#fbtn')){fAbre();return;}
+  const o=e.target.closest('[data-fo]');if(o){FON.delete(o.dataset.fo);store.set('mtFil',[...FON]);filter();return;}
+  const c=e.target.closest('[data-fi]');if(c){const id=c.dataset.fi;FON.has(id)?FON.delete(id):FON.add(id);c.classList.toggle('on');ST.fil=ST.fil||{};if(FON.has(id)){ST.fil[id]=(ST.fil[id]||0)+1;salvaST();}return;}
+  if(e.target.closest('#fcl')){FON.clear();$('fbox').querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));return;}
+  if(e.target.closest('#fok')||e.target===$('filt')){$('filt').hidden=true;store.set('mtFil',[...FON]);filter();scrollTo({top:0});}
+});
+
+// ----- idioma automático + links discretos no rodapé -----
+{const r=document.querySelector('.review');if(r){r.insertAdjacentHTML('afterend','<p class="lgs"><a href="#" data-lg="en">English</a> · <a href="#" data-lg="pt">Português</a> · <a href="#" data-lg="es">Español</a>'+(QS.get('stats')==='1'?'<br><button type="button" class="tst" id="tstats">📊 estatísticas</button>':'')+'</p>');}
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-lg]');if(!a)return;e.preventDefault();lang=a.dataset.lg;try{localStorage.setItem('mtLang',lang)}catch(x){}apply();scrollTo({top:0});});}
+
 apply();
 if(QS.get('ref')&&!store.get('samba_signup')){show('s-offer');}else if(QS.get('modo')==='antes'){}else if(!LIVE||CFG.cadastro==='faixa'||QS.get('demo')==='1'||QS.get('ver')==='menu')show('s-menu');
 }

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samba Brazil · How it’s made</title>
+<meta name="claude:search" content="Teste de cardápio em vídeo no estilo Reels: a pessoa rola pra cima entre vídeos verticais dos pratos, toca duas vezes para curtir e vê nome, preço e um botão para o cardápio. Tem um painel que mostra o tempo assistido e as curtidas de cada prato.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.tabs{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:linear-gradient(#000c,#0000)}
+.tab{padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px;background:#ffffff1f;backdrop-filter:blur(8px)}
+.tab.on{background:#f5c518;color:#1a1300}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.reel{touch-action:pan-y manipulation;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;align-items:center;justify-content:center;background:#000}
+.reel video{height:100%;width:100%;object-fit:cover;pointer-events:none}.capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;transition:opacity .12s}.reel.gira .capa{opacity:0}.info,.side,.dica,.teste{z-index:2}
+video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+.info{pointer-events:none;position:absolute;left:0;right:70px;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(#0000,#000d 45%)}
+.info h2{font-size:24px;font-weight:800;margin-bottom:4px}
+.info .pr{color:#f5c518;font-weight:800;font-size:16px;margin-bottom:6px}
+.info p{font-size:14px;line-height:1.4;color:#eee;margin-bottom:12px}
+.bts{pointer-events:auto;display:flex;gap:8px;flex-wrap:nowrap;margin-top:2px}.mesa{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#1a1300;font-weight:800;padding:11px 14px;border-radius:12px;font-size:15px;text-decoration:none;white-space:nowrap}.ver{text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;padding:11px 14px;backdrop-filter:blur(6px);border-radius:12px;font-size:15px}
+.side{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;align-items:center;gap:18px}
+.sb{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;gap:3px}
+.sb svg.ic{filter:drop-shadow(0 2px 4px #0008)}
+.sb .ic{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px #0008);transition:transform .15s}
+.sb.liked .ic{transform:scale(1.15)}
+.heart{position:absolute;font-size:110px;pointer-events:none;animation:pop .9s ease forwards;filter:drop-shadow(0 6px 12px #0009)}
+@keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(.95)}80%{opacity:1}100%{transform:scale(1.1) translateY(-40px);opacity:0}}
+.dica{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#000a;padding:12px 18px;border-radius:14px;font-size:15px;text-align:center;pointer-events:none;transition:opacity .6s}
+.teste{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:12px;background:#000a;border:1px solid #fff3;border-radius:10px;padding:4px 9px;font-size:11px;color:#ddd}
+#stats{position:fixed;inset:0;background:#0f0d0b;z-index:20;display:none;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 30px}
+#stats h3{font-size:20px;margin-bottom:4px}
+#stats .s{color:#9b9389;font-size:13px;margin-bottom:14px;line-height:1.4}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2c2823;font-size:15px}
+.row b{color:#f5c518}
+.fechar{margin-top:16px;background:#f5c518;color:#1a1300;font-weight:800;padding:12px 18px;border-radius:12px;width:100%}
+
+.voltar{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:11;width:38px;height:38px;border-radius:50%;background:#ffffff26;backdrop-filter:blur(8px);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+#feed{will-change:transform;touch-action:pan-y}
+</style>
+<link rel="prefetch" href="./">
+</head>
+<body>
+<a class="voltar" id="volta" href="./" aria-label="Voltar ao cardápio">‹</a>
+<div class="tabs">
+  <a class="tab" id="tMenu" href="./" onclick="event.preventDefault();document.getElementById('volta').click()" style="color:inherit;text-decoration:none">📋 Cardápio</a>
+  <button class="tab on" id="tVid">🎬 Vídeos</button>
+  <button class="tab" id="bStats" style="display:none">📊</button>
+</div>
+<div id="feed"></div>
+<div id="stats"></div>
+<script>
+'use strict';
+const QP=new URLSearchParams(location.search);
+const L=['en','pt','es'].includes(QP.get('l'))?QP.get('l'):(()=>{try{const x=localStorage.getItem('mtLang');if(x)return x;}catch(e){}for(const x of (navigator.languages||[navigator.language||'en']).map(v=>String(v).slice(0,2).toLowerCase()))if(['en','pt','es'].includes(x))return x;return 'en';})();
+const TX = {
+"picanha": {
+"en": [
+"Picanha",
+"$32 for one · $49 for two",
+"One of Brazil's most beloved cuts, grilled to your liking. With rice, beans, farofa and vinaigrette."
+],
+"pt": [
+"Picanha",
+"$32 para um · $49 para dois",
+"Um dos cortes mais amados do Brasil, grelhado no ponto que você quiser. Com arroz, feijão, farofa e vinagrete."
+],
+"es": [
+"Picanha",
+"$32 para uno · $49 para dos",
+"Uno de los cortes más queridos de Brasil, a la parrilla a tu gusto. Con arroz, frijoles, farofa y vinagreta."
+]
+},
+"churrasco": {
+"en": [
+"Churrasco Misto",
+"$30 for one · $47 for two",
+"Picanha, chicken, pork and sausage, grilled to perfection. With rice, beans, farofa and vinaigrette."
+],
+"pt": [
+"Churrasco Misto",
+"$30 para um · $47 para dois",
+"Picanha, frango, porco e linguiça na brasa. Com arroz, feijão, farofa e vinagrete."
+],
+"es": [
+"Churrasco Misto",
+"$30 para uno · $47 para dos",
+"Picanha, pollo, cerdo y salchicha a la parrilla. Con arroz, frijoles, farofa y vinagreta."
+]
+},
+"feijoada": {
+"en": [
+"Feijoada",
+"$25 for one · $42 for two",
+"Brazil's most iconic dish: black bean stew with dried beef, pork loin, pork belly, sausage and ribs. With rice, farofa, collard greens, pork rinds and orange."
+],
+"pt": [
+"Feijoada",
+"$25 para um · $42 para dois",
+"O prato mais famoso do Brasil: feijão preto com carne seca, lombo, barriga, linguiça e costela. Com arroz, farofa, couve, torresmo e laranja."
+],
+"es": [
+"Feijoada",
+"$25 para uno · $42 para dos",
+"El plato más icónico de Brasil: frijoles negros con carne seca, lomo, panceta, salchicha y costilla. Con arroz, farofa, col, chicharrón y naranja."
+]
+},
+"fraldinha": {
+"en": [
+"Fraldinha",
+"$33 for one · $54 for two",
+"A juicy, well-marbled steak grilled just right. With rice, beans, farofa and vinaigrette."
+],
+"pt": [
+"Fraldinha",
+"$33 para um · $54 para dois",
+"Fraldinha suculenta e marmorizada, grelhada no ponto. Com arroz, feijão, farofa e vinagrete."
+],
+"es": [
+"Fraldinha",
+"$33 para uno · $54 para dos",
+"Vacío jugoso y bien marmoleado, a la parrilla. Con arroz, frijoles, farofa y vinagreta."
+]
+},
+"torresmo": {
+"en": [
+"Torresmo de Rolo",
+"$17",
+"Slow-roasted rolled pork belly, flash-fried to crispy perfection. With crunchy yuca fries."
+],
+"pt": [
+"Torresmo de Rolo",
+"$17",
+"Torresmo de rolo assado lentamente e frito na hora, bem crocante. Com mandioca frita."
+],
+"es": [
+"Torresmo de Rolo",
+"$17",
+"Panceta enrollada asada lentamente y frita al momento, bien crujiente. Con yuca frita."
+]
+},
+"coxinhas": {
+"en": [
+"Coxinhas",
+"$12",
+"Golden-fried Brazilian chicken dumplings, crispy outside and creamy inside. 8 per order."
+],
+"pt": [
+"Coxinhas",
+"$12",
+"Coxinhas de frango douradas, crocantes por fora e cremosas por dentro. 8 por porção."
+],
+"es": [
+"Coxinhas",
+"$12",
+"Croquetas brasileñas de pollo, crujientes por fuera y cremosas por dentro. 8 por orden."
+]
+},
+"frango": {
+"en": [
+"Frango à Passarinho",
+"$16",
+"Traditional Brazilian-style fried chicken, perfectly crispy and packed with bold flavors."
+],
+"pt": [
+"Frango à Passarinho",
+"$16",
+"Frango à passarinho bem crocante e cheio de sabor, do jeito brasileiro."
+],
+"es": [
+"Frango à Passarinho",
+"$16",
+"Pollo frito al estilo brasileño, bien crujiente y lleno de sabor."
+]
+},
+"isca": {
+"en": [
+"Isca de Picanha",
+"$22",
+"Juicy Angus picanha strips, grilled then sautéed with onions. Served with crispy fries."
+],
+"pt": [
+"Isca de Picanha",
+"$22",
+"Tiras de picanha Angus grelhadas e salteadas com cebola. Com batata frita crocante."
+],
+"es": [
+"Isca de Picanha",
+"$22",
+"Tiras de picanha Angus a la parrilla, salteadas con cebolla. Con papas fritas crujientes."
+]
+},
+"paodequeijo": {
+"en": [
+"Pão de Queijo",
+"$12",
+"Authentic Brazilian cheese bread, warm, fluffy and irresistibly cheesy. 6 per order."
+],
+"pt": [
+"Pão de Queijo",
+"$12",
+"Pão de queijo de verdade, quentinho, macio e bem queijudo. 6 por porção."
+],
+"es": [
+"Pão de Queijo",
+"$12",
+"Pan de queso brasileño, calientito, suave y muy quesoso. 6 por orden."
+]
+},
+"coalho": {
+"en": [
+"Queijo Coalho",
+"$11",
+"Grilled Brazilian cheese, lightly golden and full of flavor."
+],
+"pt": [
+"Queijo Coalho",
+"$11",
+"Queijo coalho grelhado, douradinho e cheio de sabor."
+],
+"es": [
+"Queijo Coalho",
+"$11",
+"Queso coalho brasileño a la parrilla, dorado y lleno de sabor."
+]
+},
+"caldo": {
+"en": [
+"Caldo de Feijão",
+"$9",
+"Rich and hearty bean soup slow-cooked with bacon and garlic."
+],
+"pt": [
+"Caldo de Feijão",
+"$9",
+"Caldo de feijão encorpado, cozido devagar com bacon e alho."
+],
+"es": [
+"Caldo de Feijão",
+"$9",
+"Sopa de frijoles espesa, cocida lentamente con tocino y ajo."
+]
+},
+"calabresa": {
+"en": [
+"Calabresa Acebolada",
+"$16",
+"Sliced calabresa sausage sautéed with onions, served with crispy fried yuca."
+],
+"pt": [
+"Calabresa Acebolada",
+"$16",
+"Calabresa fatiada e acebolada, com mandioca frita crocante."
+],
+"es": [
+"Calabresa Acebolada",
+"$16",
+"Salchicha calabresa en rodajas salteada con cebolla, con yuca frita crujiente."
+]
+},
+"borboleta": {
+"en": [
+"Camarão Borboleta",
+"$16",
+"Golden crispy butterfly shrimp."
+],
+"pt": [
+"Camarão Borboleta",
+"$16",
+"Camarão borboleta empanado, dourado e crocante."
+],
+"es": [
+"Camarão Borboleta",
+"$16",
+"Camarones mariposa empanizados, dorados y crujientes."
+]
+},
+"pasteis": {
+"en": [
+"Pastéis",
+"$9",
+"Brazilian pastries, crispy and golden, filled with beef, cheese or chicken with Catupiry."
+],
+"pt": [
+"Pastéis",
+"$9",
+"Pastéis crocantes e dourados, de carne, queijo ou frango com catupiry."
+],
+"es": [
+"Pastéis",
+"$9",
+"Pastelitos brasileños crujientes, de carne, queso o pollo con catupiry."
+]
+},
+"bacalhau": {
+"en": [
+"Bacalhau",
+"$18",
+"Authentic Portuguese codfish fritters, crispy outside, soft inside."
+],
+"pt": [
+"Bacalhau",
+"$18",
+"Bolinhos de bacalhau à portuguesa, crocantes por fora e macios por dentro."
+],
+"es": [
+"Bacalhau",
+"$18",
+"Buñuelos de bacalao al estilo portugués, crujientes por fuera y suaves por dentro."
+]
+},
+"calamari": {
+"en": [
+"Calamari",
+"$16",
+"Crispy fried calamari, lightly seasoned."
+],
+"pt": [
+"Calamari",
+"$16",
+"Lula frita crocante, levemente temperada."
+],
+"es": [
+"Calamari",
+"$16",
+"Calamares fritos crujientes, ligeramente sazonados."
+]
+},
+"modacasa": {
+"en": [
+"Moda da Casa",
+"Beef $23 · Chicken $19",
+"Grilled meat topped with onions and tomatoes, with rice and two classic sides."
+],
+"pt": [
+"Moda da Casa",
+"Carne $23 · Frango $19",
+"Carne grelhada coberta com cebola e tomate, com arroz e dois acompanhamentos."
+],
+"es": [
+"Moda da Casa",
+"Carne $23 · Pollo $19",
+"Carne a la parrilla con cebolla y tomate, con arroz y dos acompañantes."
+]
+},
+"bife": {
+"en": [
+"Bife a Cavalo",
+"$26",
+"A Brazilian classic: grilled steak topped with two eggs, with rice and two classic sides."
+],
+"pt": [
+"Bife a Cavalo",
+"$26",
+"Clássico brasileiro: bife grelhado com dois ovos por cima, arroz e dois acompanhamentos."
+],
+"es": [
+"Bife a Cavalo",
+"$26",
+"Un clásico brasileño: bistec a la parrilla con dos huevos encima, arroz y dos acompañantes."
+]
+},
+"strogonoff": {
+"en": [
+"Strogonoff",
+"Beef $27 · Chicken $26 · Shrimp $29",
+"Meat cooked in a rich, creamy mushroom sauce, with rice and shoestring potatoes."
+],
+"pt": [
+"Strogonoff",
+"Carne $27 · Frango $26 · Camarão $29",
+"Molho cremoso com cogumelos, arroz e batata palha."
+],
+"es": [
+"Strogonoff",
+"Carne $27 · Pollo $26 · Camarón $29",
+"Salsa cremosa con champiñones, arroz y papitas paja."
+]
+},
+"filet": {
+"en": [
+"Filet Mignon Wine Sauce",
+"$33",
+"Seared filet mignon escalopes in wine sauce, with creamy mushroom rice."
+],
+"pt": [
+"Filé ao Molho de Vinho",
+"$33",
+"Escalopes de filé mignon ao molho de vinho, com arroz cremoso de cogumelos."
+],
+"es": [
+"Filete en Salsa de Vino",
+"$33",
+"Escalopes de filete mignon en salsa de vino, con arroz cremoso de champiñones."
+]
+},
+"parmegiana": {
+"en": [
+"Parmegiana",
+"Beef $30 · Chicken $26 · Filet mignon $35",
+"Breaded protein topped with tomato sauce and melted cheese. With rice and two classic sides."
+],
+"pt": [
+"Parmegiana",
+"Carne $30 · Frango $26 · Filé mignon $35",
+"Empanado coberto com molho de tomate e queijo derretido. Com arroz e dois acompanhamentos."
+],
+"es": [
+"Parmegiana",
+"Carne $30 · Pollo $26 · Filete mignon $35",
+"Empanizado cubierto con salsa de tomate y queso derretido. Con arroz y dos acompañantes."
+]
+},
+"milanesa": {
+"en": [
+"Chicken Milanesa",
+"$22",
+"Golden and crunchy, with rice and two classic sides."
+],
+"pt": [
+"Frango à Milanesa",
+"$22",
+"Frango à milanesa dourado e crocante, com arroz e dois acompanhamentos."
+],
+"es": [
+"Milanesa de Pollo",
+"$22",
+"Milanesa de pollo dorada y crujiente, con arroz y dos acompañantes."
+]
+},
+"caesar": {
+"en": [
+"Caesar Salad",
+"$9",
+"Romaine, croutons, parmesan and classic Caesar dressing."
+],
+"pt": [
+"Salada Caesar",
+"$9",
+"Alface romana, croutons, parmesão e o clássico molho caesar."
+],
+"es": [
+"Ensalada César",
+"$9",
+"Lechuga romana, crutones, parmesano y el clásico aderezo césar."
+]
+},
+"house": {
+"en": [
+"House Salad",
+"$11",
+"Greens, tomatoes, onions, hearts of palm and olives."
+],
+"pt": [
+"Salada da Casa",
+"$11",
+"Folhas verdes, tomate, cebola, palmito e azeitonas."
+],
+"es": [
+"Ensalada de la Casa",
+"$11",
+"Hojas verdes, tomate, cebolla, palmito y aceitunas."
+]
+},
+"moqueca": {
+"en": [
+"Moqueca",
+"Fish $28 · Shrimp $32 · Mixed $30",
+"Brazilian seafood stew with coconut milk, tomatoes, peppers, onions and dendê oil."
+],
+"pt": [
+"Moqueca",
+"Peixe $28 · Camarão $32 · Misto $30",
+"Moqueca com leite de coco, tomate, pimentão, cebola e azeite de dendê."
+],
+"es": [
+"Moqueca",
+"Pescado $28 · Camarón $32 · Mixto $30",
+"Guiso brasileño de mariscos con leche de coco, tomate, pimiento, cebolla y aceite de dendê."
+]
+},
+"bobo": {
+"en": [
+"Bobó de Camarão",
+"$30",
+"Shrimp in a creamy cassava and coconut sauce with dendê oil. With rice and shoestring potatoes."
+],
+"pt": [
+"Bobó de Camarão",
+"$30",
+"Camarão num creme de mandioca com leite de coco e dendê. Com arroz e batata palha."
+],
+"es": [
+"Bobó de Camarão",
+"$30",
+"Camarones en crema de yuca con leche de coco y dendê. Con arroz y papitas paja."
+]
+},
+"branzino": {
+"en": [
+"Branzino Fillet",
+"$30",
+"Delicate Mediterranean white fish with rice and two classic sides."
+],
+"pt": [
+"Filé de Branzino",
+"$30",
+"Filé de branzino, peixe branco delicado do Mediterrâneo, com arroz e dois acompanhamentos."
+],
+"es": [
+"Filete de Branzino",
+"$30",
+"Filete de branzino, delicado pescado blanco del Mediterráneo, con arroz y dos acompañantes."
+]
+},
+"fishmilanesa": {
+"en": [
+"Fish Milanesa",
+"$23",
+"Golden-fried tilapia fillet with rice and two classic sides."
+],
+"pt": [
+"Peixe à Milanesa",
+"$23",
+"Filé de tilápia empanado e dourado, com arroz e dois acompanhamentos."
+],
+"es": [
+"Pescado a la Milanesa",
+"$23",
+"Filete de tilapia empanizado y dorado, con arroz y dos acompañantes."
+]
+},
+"camarao": {
+"en": [
+"Camarão à Piamontese",
+"$29",
+"Sautéed shrimp with creamy mushroom and cheese rice and one classic side."
+],
+"pt": [
+"Camarão à Piamontese",
+"$29",
+"Camarão salteado com arroz cremoso de queijo e cogumelos e um acompanhamento."
+],
+"es": [
+"Camarão à Piamontese",
+"$29",
+"Camarones salteados con arroz cremoso de queso y champiñones y un acompañante."
+]
+},
+"sugo": {
+"en": [
+"Ao Sugo",
+"$14",
+"Pasta with homemade tomato sauce."
+],
+"pt": [
+"Ao Sugo",
+"$14",
+"Massa com molho de tomate caseiro."
+],
+"es": [
+"Ao Sugo",
+"$14",
+"Pasta con salsa de tomate casera."
+]
+},
+"alfredo": {
+"en": [
+"Alfredo",
+"$17",
+"Classic pasta with Alfredo sauce."
+],
+"pt": [
+"Alfredo",
+"$17",
+"Massa clássica ao molho Alfredo."
+],
+"es": [
+"Alfredo",
+"$17",
+"Pasta clásica con salsa Alfredo."
+]
+},
+"carbonara": {
+"en": [
+"Carbonara",
+"$21",
+"Pasta with bacon, egg and parmesan."
+],
+"pt": [
+"Carbonara",
+"$21",
+"Massa com bacon, ovo e parmesão."
+],
+"es": [
+"Carbonara",
+"$21",
+"Pasta con tocino, huevo y parmesano."
+]
+},
+"piamontese": {
+"en": [
+"Piamontese Rice",
+"$7 · large $12",
+"Creamy rice with cheese and mushrooms."
+],
+"pt": [
+"Arroz Piamontese",
+"$7 · grande $12",
+"Arroz cremoso com queijo e cogumelos."
+],
+"es": [
+"Arroz Piamontese",
+"$7 · grande $12",
+"Arroz cremoso con queso y champiñones."
+]
+},
+"tropeiro": {
+"en": [
+"Feijão Tropeiro",
+"$8 · large $13",
+"Beans, bacon, sausage, eggs, collard greens and farofa."
+],
+"pt": [
+"Feijão Tropeiro",
+"$8 · grande $13",
+"Feijão, bacon, linguiça, ovos, couve e farofa."
+],
+"es": [
+"Feijão Tropeiro",
+"$8 · grande $13",
+"Frijoles, tocino, salchicha, huevos, col y farofa."
+]
+},
+"birobiro": {
+"en": [
+"Biro Biro Rice",
+"$7 · large $12",
+"Rice with crispy bacon, eggs and potato sticks."
+],
+"pt": [
+"Arroz Biro Biro",
+"$7 · grande $12",
+"Arroz com bacon crocante, ovos e batata palha."
+],
+"es": [
+"Arroz Biro Biro",
+"$7 · grande $12",
+"Arroz con tocino crujiente, huevos y papitas paja."
+]
+},
+"beefstew": {
+"en": [
+"Grandma's Beef Stew",
+"$16",
+"Slow-cooked beef with potatoes, rice and french fries."
+],
+"pt": [
+"Carne de Panela da Vovó",
+"$16",
+"Carne cozida devagar com batatas, arroz e batata frita."
+],
+"es": [
+"Guiso de Carne de la Abuela",
+"$16",
+"Carne cocida lentamente con papas, arroz y papas fritas."
+]
+},
+"seaside": {
+"en": [
+"Seaside Fish Strips",
+"$15",
+"Crispy fried tilapia with rice, beans and french fries."
+],
+"pt": [
+"Iscas de Peixe",
+"$15",
+"Tiras de tilápia fritas e crocantes, com arroz, feijão e batata frita."
+],
+"es": [
+"Tiras de Pescado",
+"$15",
+"Tiras de tilapia fritas y crujientes, con arroz, frijoles y papas fritas."
+]
+},
+"bisteca": {
+"en": [
+"Pork Selection",
+"$16",
+"Grilled bone-in pork chop and Brazilian sausage, with rice, beans and crispy fries."
+],
+"pt": [
+"Bisteca de Porco",
+"$16",
+"Bisteca de porco grelhada e linguiça, com arroz, feijão e batata frita."
+],
+"es": [
+"Chuleta de Cerdo",
+"$16",
+"Chuleta de cerdo a la parrilla y salchicha, con arroz, frijoles y papas fritas."
+]
+},
+"beefbites": {
+"en": [
+"Brazilian Beef Bites",
+"$16",
+"Beef strips sautéed with onions, with rice, beans and crispy fries."
+],
+"pt": [
+"Iscas de Carne",
+"$16",
+"Tirinhas de carne aceboladas, com arroz, feijão e batata frita."
+],
+"es": [
+"Tiras de Carne",
+"$16",
+"Tiras de carne salteadas con cebolla, con arroz, frijoles y papas fritas."
+]
+},
+"goldenchicken": {
+"en": [
+"Golden Chicken Strips",
+"$15",
+"Chicken strips sautéed with onions, with rice, beans and golden fries."
+],
+"pt": [
+"Iscas de Frango",
+"$15",
+"Tirinhas de frango aceboladas, com arroz, feijão e batata frita."
+],
+"es": [
+"Tiras de Pollo",
+"$15",
+"Tiras de pollo salteadas con cebolla, con arroz, frijoles y papas fritas."
+]
+},
+"gardenstrog": {
+"en": [
+"Garden Strogonoff",
+"$24",
+"Sautéed vegetables in a creamy tomato and mushroom sauce, with rice and shoestring potatoes."
+],
+"pt": [
+"Strogonoff de Legumes",
+"$24",
+"Legumes salteados num molho cremoso de tomate e cogumelos, com arroz e batata palha."
+],
+"es": [
+"Strogonoff de Verduras",
+"$24",
+"Verduras salteadas en salsa cremosa de tomate y champiñones, con arroz y papitas paja."
+]
+},
+"petit": {
+"en": [
+"Petit Gâteau",
+"$12",
+"Warm chocolate lava cake with vanilla ice cream."
+],
+"pt": [
+"Petit Gâteau",
+"$12",
+"Bolinho de chocolate quente com sorvete de baunilha."
+],
+"es": [
+"Petit Gâteau",
+"$12",
+"Volcán de chocolate tibio con helado de vainilla."
+]
+},
+"pudim": {
+"en": [
+"Pudim",
+"$7",
+"Creamy caramel flan, smooth and traditional."
+],
+"pt": [
+"Pudim",
+"$7",
+"Pudim de leite condensado, cremoso e tradicional."
+],
+"es": [
+"Pudim",
+"$7",
+"Flan de leche condensada, cremoso y tradicional."
+]
+},
+"brigadeiro": {
+"en": [
+"Brigadeiro",
+"$5",
+"Soft chocolate fudge, served by the spoon."
+],
+"pt": [
+"Brigadeiro",
+"$5",
+"Brigadeiro de colher, macio e chocolatudo."
+],
+"es": [
+"Brigadeiro",
+"$5",
+"Dulce de chocolate brasileño, suave, servido de cuchara."
+]
+},
+"mousse": {
+"en": [
+"Mousse de Maracujá",
+"$7",
+"Light and tangy passion fruit mousse."
+],
+"pt": [
+"Mousse de Maracujá",
+"$7",
+"Mousse de maracujá leve e azedinha."
+],
+"es": [
+"Mousse de Maracujá",
+"$7",
+"Mousse de maracuyá ligera y ácida."
+]
+},
+"churros": {
+"en": [
+"Churros Ice Cream",
+"$12",
+"Warm, crispy churros with vanilla ice cream and caramel."
+],
+"pt": [
+"Churros com Sorvete",
+"$12",
+"Churros quentinhos e crocantes com sorvete de baunilha e caramelo."
+],
+"es": [
+"Churros con Helado",
+"$12",
+"Churros calientes y crujientes con helado de vainilla y caramelo."
+]
+}
+};
+const SITE='https://sambabrazilmiami.com',ARV='20261210c';
+const LX0={en:{mesa:'See on your table',back:'Back to video'},pt:{mesa:'Ver na sua mesa',back:'Voltar ao vídeo'},es:{mesa:'Ver en tu mesa',back:'Volver al video'}}[L];
+const PRATOS = Object.entries(TX).map(([id, t]) => { const [nome, preco, desc] = t[L] || t.en; return { id, nome, preco, desc }; });
+const LS = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const likes = LS('reelsLikes'), tempo = LS('reelsTempo'), views = LS('reelsViews'), cliques = LS('reelsCliques');
+const feed = document.getElementById('feed');
+feed.innerHTML = PRATOS.map((p, i) => `
+  <section class="reel" data-id="${p.id}">
+    <video src="r/${p.id}.mp4?v=3" poster="r/${p.id}.jpg?v=3" muted loop playsinline autoplay preload="${i < 3 ? 'auto' : 'none'}"></video><img class="capa" src="r/${p.id}.jpg?v=3" alt="" loading="${i < 3 ? 'eager' : 'lazy'}">
+    
+    ${i === 0 ? '<div class="dica" id="dica">Toque 2 vezes para curtir ❤️<br>Arraste para cima ↑</div>' : ''}
+    <div class="info"><h2>${p.nome}</h2><div class="pr">${p.preco}</div><p>${p.desc}</p>
+      <div class="bts"><a class="mesa" rel="ar" data-mesa="${p.id}" href="${SITE}/ar/${p.id}.usdz?v=${ARV}#callToAction=${encodeURIComponent(LX0.mesa)}&checkoutTitle=${encodeURIComponent(p.nome)}&checkoutSubtitle=${encodeURIComponent(p.preco)}" data-glb="${SITE}/ar/${p.id}.glb?v=${ARV}" data-t="${p.nome}"><img src="r/${p.id}.jpg?v=3" alt="" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><span>Ver na sua mesa</span></a>
+      <a class="ver" data-ver="${p.id}" href="./">Ver no cardápio ›</a></div></div>
+    <div class="side">
+      <button class="sb ${likes[p.id] ? 'liked' : ''}" data-like="${p.id}"><span class="ic">${likes[p.id] ? '❤️' : '🤍'}</span><span>${likes[p.id] ? 'Curtido' : 'Curtir'}</span></button>
+      <button class="sb" data-share="${p.id}"><svg class="ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M21.5 3 9.6 13.1"/><path d="M21.5 3 14.6 21l-5-7.9-7.1-4.4z"/></svg><span>Enviar</span></button>
+    </div>
+  </section>`).join('');
+
+
+const LX={en:{m:'📋 Menu',v:'🎬 Videos',ver:'Menu ›',cur:'Like',cud:'Liked',env:'Share',dica:'Double-tap to like ❤️<br>Swipe up ↑'},pt:{m:'📋 Cardápio',v:'🎬 Vídeos',ver:'Cardápio ›',cur:'Curtir',cud:'Curtido',env:'Enviar',dica:'Toque 2 vezes para curtir ❤️<br>Arraste para cima ↑'},es:{m:'📋 Menú',v:'🎬 Videos',ver:'Menú ›',cur:'Me gusta',cud:'Te gusta',env:'Enviar',dica:'Toca 2 veces para dar me gusta ❤️<br>Desliza hacia arriba ↑'}}[L];
+document.getElementById('tMenu').textContent=LX.m;document.getElementById('tVid').textContent=LX.v;
+document.querySelectorAll('[data-ver]').forEach(a=>a.textContent=LX.ver);document.querySelectorAll('[data-mesa] span').forEach(a=>a.textContent=LX0.mesa);
+document.querySelectorAll('[data-like] span:last-child').forEach(s=>{s.textContent=s.textContent==='Curtido'?LX.cud:LX.cur;});
+document.querySelectorAll('[data-share] span:last-child').forEach(s=>s.textContent=LX.env);
+{const d=document.getElementById('dica');if(d)d.innerHTML=LX.dica;}
+{const v=QP.get('v');const el=v&&document.querySelector('.reel[data-id="'+v+'"]');if(el)requestAnimationFrame(()=>el.scrollIntoView());}
+
+/* toca só o vídeo visível e mede o tempo assistido */
+let atual = null, desde = 0;
+function trocar(sec) {
+  const agora = Date.now();
+  if (atual) { tempo[atual.dataset.id] = (tempo[atual.dataset.id] || 0) + (agora - desde); save('reelsTempo', tempo); }
+  atual = sec; desde = agora;
+  if (sec) { const v = sec.querySelector('video'); const tocar = () => v.play().catch(() => setTimeout(() => v.play().catch(() => {}), 400)); if (v.readyState < 2) { v.preload = 'auto'; v.load(); v.addEventListener('canplay', tocar, { once: true }); } tocar();
+    for (let n = sec.nextElementSibling, k = 0; n && k < 2; n = n.nextElementSibling, k++) { const pv = n.querySelector('video'); if (pv && pv.preload !== 'auto') { pv.preload = 'auto'; pv.load(); } } views[sec.dataset.id] = (views[sec.dataset.id] || 0) + 1; save('reelsViews', views); }
+}
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && e.intersectionRatio > 0.6 && e.target !== atual) trocar(e.target); }, { root: feed, threshold: [0.6] });
+document.querySelectorAll('.reel').forEach(s => io.observe(s));
+document.addEventListener('visibilitychange', () => { if (document.hidden) trocar(null); else if (!atual) { const s = [...document.querySelectorAll('.reel')].find(r => Math.abs(r.getBoundingClientRect().top) < 50); if (s) trocar(s); } });
+
+/* curtir: botão ou dois toques */
+function curtir(id, forcar, x, y) {
+  if (forcar && likes[id]) { coracao(x, y); return; }
+  likes[id] = forcar ? true : !likes[id]; save('reelsLikes', likes);
+  const b = document.querySelector(`[data-like="${id}"]`); b.classList.toggle('liked', !!likes[id]);
+  b.querySelector('.ic').textContent = likes[id] ? '❤️' : '🤍'; b.querySelector('span:last-child').textContent = likes[id] ? 'Curtido' : 'Curtir';
+  if (likes[id]) coracao(x, y);
+}
+function coracao(x, y) {
+  const h = document.createElement('div'); h.className = 'heart'; h.textContent = '❤️';
+  h.style.left = ((x || innerWidth / 2) - 55) + 'px'; h.style.top = ((y || innerHeight / 2) - 70) + 'px';
+  document.body.appendChild(h); setTimeout(() => h.remove(), 950);
+}
+let ultimoToque = 0;
+feed.addEventListener('click', e => {
+  const like = e.target.closest('[data-like]'); if (like) { curtir(like.dataset.like, false); return; }
+  const share = e.target.closest('[data-share]'); if (share) { const p = PRATOS.find(x => x.id === share.dataset.share); if (navigator.share) navigator.share({ title: p.nome + ' · Samba Brazil', url: 'https://sambabrazilmiami.com/menu/' }).catch(() => {}); return; }
+  const ver = e.target.closest('[data-ver]'); if (ver) { cliques[ver.dataset.ver] = (cliques[ver.dataset.ver] || 0) + 1; save('reelsCliques', cliques); return; }
+  if (toqueTela) return; /* no celular o toque duplo é tratado no touchend */
+  const sec = e.target.closest('.reel'); if (!sec) return;
+  const agora = Date.now();
+  if (agora - ultimoToque < 400) { curtir(sec.dataset.id, true, e.clientX, e.clientY); ultimoToque = 0; }
+  else ultimoToque = agora;
+});
+/* toque duplo em qualquer lugar da tela (menos nos botões), mais tolerante */
+let toqueTela = false, t0 = null, ult = { t: 0, x: 0, y: 0 };
+feed.addEventListener('touchstart', e => { toqueTela = true; const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY, t: Date.now() }; }, { passive: true });
+feed.addEventListener('touchend', e => {
+  if (!t0 || e.touches.length) return; const t = e.changedTouches[0], x = t.clientX, y = t.clientY;
+  const mexeu = Math.hypot(x - t0.x, y - t0.y) > 14 || Date.now() - t0.t > 450; t0 = null;
+  if (mexeu || e.target.closest('a,button')) { ult.t = 0; return; }
+  const sec = e.target.closest('.reel'); if (!sec) return;
+  const agora = Date.now();
+  if (agora - ult.t < 450 && Math.hypot(x - ult.x, y - ult.y) < 80) { e.preventDefault(); curtir(sec.dataset.id, true, x, y); ult.t = 0; }
+  else ult = { t: agora, x, y };
+}, { passive: false });
+setTimeout(() => { const d = document.getElementById('dica'); if (d) d.style.opacity = 0; }, 3500);
+
+
+/* deslizar para a direita volta ao cardápio, como no Instagram */
+{let tIni=0,x0=null,y0=0,dx=0,horiz=null,raf=0,saindo=false;const feedEl=document.getElementById('feed');
+ const pos=()=>{raf=0;feedEl.style.transform=dx>0?'translateX('+dx+'px)':'';};
+ const sair=()=>{if(saindo)return;saindo=true;feedEl.style.transition='transform .12s ease-out';feedEl.style.transform='translateX(100%)';
+   if(atual)atual.querySelector('video').pause();
+   window.SAINDO=true;(()=>{const veio=document.referrer&&new URL(document.referrer).origin===location.origin;if(veio&&history.length>1){history.back();setTimeout(()=>{location.href='./';},700);}else location.href='./';})();};
+ document.getElementById('volta').addEventListener('click',e=>{e.preventDefault();sair();});
+ document.addEventListener('touchstart',e=>{if(saindo)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;horiz=null;tIni=Date.now();feedEl.style.transition='none';},{passive:true});
+ document.addEventListener('touchmove',e=>{if(x0==null||saindo)return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+   if(horiz===null&&(Math.abs(mx)>8||Math.abs(my)>8))horiz=mx>0&&Math.abs(mx)>Math.abs(my)*1.3;
+   if(horiz){dx=Math.max(0,mx);if(!raf)raf=requestAnimationFrame(pos);}},{passive:true});
+ const fim=()=>{if(x0==null)return;x0=null;if(horiz&&(dx>60||(dx>25&&Date.now()-tIni<250))){sair();return;}horiz=null;dx=0;feedEl.style.transition='transform .2s ease-out';feedEl.style.transform='';};
+ document.addEventListener('touchend',fim,{passive:true});document.addEventListener('touchcancel',fim,{passive:true});
+ addEventListener('pageshow',()=>{saindo=false;window.SAINDO=false;feedEl.style.transition='none';feedEl.style.transform='';if(atual){const v=atual.querySelector('video');v.play().catch(()=>{});}});}
+
+/* painel de teste: o que o sistema guardaria */
+document.getElementById('bStats').onclick = () => {
+  if (atual) { tempo[atual.dataset.id] = (tempo[atual.dataset.id] || 0) + (Date.now() - desde); desde = Date.now(); save('reelsTempo', tempo); }
+  const rows = PRATOS.map(p => ({ p, t: Math.round((tempo[p.id] || 0) / 1000), v: views[p.id] || 0, l: likes[p.id] ? 1 : 0, c: cliques[p.id] || 0 })).sort((a, b) => b.t - a.t);
+  const st = document.getElementById('stats');
+  st.innerHTML = `<h3>📊 O que o sistema vai medir</h3><div class="s">Neste teste fica só neste celular. Na versão final, soma todos os clientes e aparece no painel do dono.</div>` +
+    rows.map(r => `<div class="row"><span>${r.p.nome}</span><span>⏱ <b>${r.t}s</b> · 👁 ${r.v} · ${r.l ? '❤️' : '🤍'} · 🔗 ${r.c}</span></div>`).join('') +
+    `<div class="s" style="margin-top:10px">⏱ tempo assistindo · 👁 vezes que apareceu · ❤️ curtiu · 🔗 tocou em "Ver no cardápio"</div><button class="fechar" id="fch">Voltar aos vídeos</button>`;
+  st.style.display = 'block';
+  document.getElementById('fch').onclick = () => { st.style.display = 'none'; };
+};
+
+/* ver na sua mesa: iPhone abre o AR Quick Look; Android abre o Scene Viewer */
+{const IOSAR=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})(),AND=/Android/i.test(navigator.userAgent);
+ document.querySelectorAll('[data-mesa]').forEach(a=>a.addEventListener('click',e=>{const k='m_'+a.dataset.mesa;cliques[k]=(cliques[k]||0)+1;save('reelsCliques',cliques);
+   if(atual)atual.querySelector('video').pause();
+   if(IOSAR||!AND)return;e.preventDefault();
+   location.href='intent://arvr.google.com/scene-viewer/1.2?file='+encodeURIComponent(a.dataset.glb)+'&mode=ar_preferred&title='+encodeURIComponent(a.dataset.t||'')+'#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(a.dataset.glb)+';end;';}));}
+
+/* garante o giro automático: se o celular bloqueou o play (ex.: modo economia do iPhone), qualquer toque ou deslizada destrava */
+{const garante=()=>{if(window.SAINDO)return;document.querySelectorAll('.reel').forEach(r=>{const v=r.querySelector('video');if(r===atual){if(v.paused)v.play().catch(()=>{});}});};
+ ['touchend','click','scroll'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(garante,ev==='scroll'?250:0),{passive:true,capture:true}));
+ setInterval(()=>{if(!window.SAINDO&&!document.hidden&&atual&&atual.querySelector('video').paused)atual.querySelector('video').play().catch(()=>{});},1500);}
+
+/* só mostra o vídeo quando ele já está girando: o ícone de play do iPhone nunca aparece, só a foto do prato */
+document.querySelectorAll('.reel video').forEach(v=>{const r=v.closest('.reel');const mostra=()=>r.classList.add('gira');v.addEventListener('playing',()=>{if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(mostra);else setTimeout(mostra,60);});});
+/* começa a girar assim que o vídeo aparece na tela (já durante a deslizada), e pausa quando sai */
+{const vis=new IntersectionObserver(es=>{for(const e of es){const v=e.target.querySelector('video');if(window.SAINDO)continue;
+   if(e.isIntersecting&&e.intersectionRatio>0.01){if(v.preload!=='auto'){v.preload='auto';v.load();}v.play().catch(()=>{});}else v.pause();}},{root:feed,threshold:[0,0.02,0.1]});
+ document.querySelectorAll('.reel').forEach(r=>vis.observe(r));}
+
+</script>
+</body>
+</html>
