@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* mantem a marcacao da mesa (?qr / ?mesa=N) em toda a navegacao interna */(function(){var q=new URLSearchParams(location.search),h=(location.hash.match(/mesa-(\d+)/)||[])[1],m=q.get('mesa')||h;var k=q.has('qr')?['qr','']:(m?['mesa',String(m).replace(/\D/g,'').slice(0,3)]:null);if(!k||q.get('ref'))return;function add(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin||/^(intent|mailto|tel):/.test(u))return u;if(!x.searchParams.has('qr')&&!x.searchParams.has('mesa'))x.searchParams.set(k[0],k[1]);return x.pathname+x.search+x.hash}catch(e){return u}}window.__comMesa=add;document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var o=a.getAttribute('href');if(!o||o.charAt(0)==='#')return;var n=add(o);if(n!==o)a.setAttribute('href',n)},true)})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Samba Rewards · Samba Brazil</title>
 <meta name="robots" content="noindex">

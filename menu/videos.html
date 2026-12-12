@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* mantem a marcacao da mesa (?qr / ?mesa=N) em toda a navegacao interna */(function(){var q=new URLSearchParams(location.search),h=(location.hash.match(/mesa-(\d+)/)||[])[1],m=q.get('mesa')||h;var k=q.has('qr')?['qr','']:(m?['mesa',String(m).replace(/\D/g,'').slice(0,3)]:null);if(!k||q.get('ref'))return;function add(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin||/^(intent|mailto|tel):/.test(u))return u;if(!x.searchParams.has('qr')&&!x.searchParams.has('mesa'))x.searchParams.set(k[0],k[1]);return x.pathname+x.search+x.hash}catch(e){return u}}window.__comMesa=add;document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var o=a.getAttribute('href');if(!o||o.charAt(0)==='#')return;var n=add(o);if(n!==o)a.setAttribute('href',n)},true)})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samba Brazil · How it’s made</title>
 <meta name="claude:search" content="Teste de cardápio em vídeo no estilo Reels: a pessoa rola pra cima entre vídeos verticais dos pratos, toca duas vezes para curtir e vê nome, preço e um botão para o cardápio. Tem um painel que mostra o tempo assistido e as curtidas de cada prato.">
@@ -934,7 +935,7 @@ setTimeout(() => { const d = document.getElementById('dica'); if (d) d.style.opa
  const pos=()=>{raf=0;feedEl.style.transform=dx>0?'translateX('+dx+'px)':'';};
  const sair=()=>{if(saindo)return;saindo=true;feedEl.style.transition='transform .12s ease-out';feedEl.style.transform='translateX(100%)';
    if(atual)atual.querySelector('video').pause();
-   window.SAINDO=true;(()=>{const veio=document.referrer&&new URL(document.referrer).origin===location.origin;if(veio&&history.length>1){history.back();setTimeout(()=>{location.href='./';},700);}else location.href='./';})();};
+   window.SAINDO=true;(()=>{const veio=document.referrer&&new URL(document.referrer).origin===location.origin;if(veio&&history.length>1){history.back();setTimeout(()=>{location.href=(window.__comMesa||String)('./');},700);}else location.href=(window.__comMesa||String)('./');})();};
  document.getElementById('volta').addEventListener('click',e=>{e.preventDefault();sair();});
  document.addEventListener('touchstart',e=>{if(saindo)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;horiz=null;tIni=Date.now();feedEl.style.transition='none';},{passive:true});
  document.addEventListener('touchmove',e=>{if(x0==null||saindo)return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;

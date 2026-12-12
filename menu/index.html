@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* mantem a marcacao da mesa (?qr / ?mesa=N) em toda a navegacao interna */(function(){var q=new URLSearchParams(location.search),h=(location.hash.match(/mesa-(\d+)/)||[])[1],m=q.get('mesa')||h;var k=q.has('qr')?['qr','']:(m?['mesa',String(m).replace(/\D/g,'').slice(0,3)]:null);if(!k||q.get('ref'))return;function add(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin||/^(intent|mailto|tel):/.test(u))return u;if(!x.searchParams.has('qr')&&!x.searchParams.has('mesa'))x.searchParams.set(k[0],k[1]);return x.pathname+x.search+x.hash}catch(e){return u}}window.__comMesa=add;document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var o=a.getAttribute('href');if(!o||o.charAt(0)==='#')return;var n=add(o);if(n!==o)a.setAttribute('href',n)},true)})();</script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Samba Brazil Menu</title>
@@ -606,7 +607,7 @@ $('f').addEventListener('submit',async e=>{
   try{
     if(!LIVE){const now=Date.now();store.set('samba_signup',{name,code:'SAMBA-DEMO',from:now+864e5,until:now+15*864e5,status:'demo'});showCode();show('s-code');return;}
     try{const x=await fetch(PAINEL+'/pub/existe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cc:ccv(),phone,email})});const xd=await x.json();if(xd.existe){$('err').textContent=t.errDup;$('getbtn').disabled=false;return;}}catch(e){}
-    const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref')})});
+    const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref'),origem:(function(){var q=new URLSearchParams(location.search);if(q.get('src')==='email')return 'email';if(q.get('ref'))return 'convite';if(q.has('qr')||q.get('mesa')||/mesa-\d/.test(location.hash))return 'qr';return table!=null?'qr-memoria':'link';})()})});
     const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
     store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
     showCode();show('s-code');
@@ -650,7 +651,7 @@ MEV('visit');
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[rel="ar"]');if(a){MEV('ar',a.dataset.t);return;}if(ev.target.closest('.hw'))MEV('reels');else if(ev.target.closest('#shvid'))MEV('reels',SHEETK!=null?M[SHEETK][1]:null);},true);
 
 let SHEETK=null,SHEET0=0;
-const irVideo=v=>{location.href='videos.html?v='+encodeURIComponent(v)+'&l='+lang;};
+const irVideo=v=>{location.href=(window.__comMesa||String)('videos.html?v='+encodeURIComponent(v)+'&l='+lang);};
 function coracao(x,y){const h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=((x||innerWidth/2)-48)+'px';h.style.top=((y||innerHeight/2)-60)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),950);}
 function curtir(nome,forcar,x,y){if(forcar&&LIKES[nome]){coracao(x,y);return;}LIKES[nome]=forcar?1:LIKES[nome]?0:1;MEV('like',nome,LIKES[nome]?1:0);if(!LIKES[nome])delete LIKES[nome];store.set('mtLikes',LIKES);
   const b=$('shlike');if(b){b.classList.toggle('liked',!!LIKES[nome]);b.textContent=(LIKES[nome]?'❤️ ':'🤍 ')+X().like;}if(LIKES[nome])coracao(x,y);}
