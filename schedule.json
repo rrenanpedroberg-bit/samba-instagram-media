@@ -1,70 +1,76 @@
 {
-  "timezone": "America/New_York",
-  "note": "Publicado pela tarefa agendada diária. status: pending -> done",
-  "days": {
-    "2026-12-08": {
-      "feed": {
-        "type": "carousel",
-        "images": [
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_1.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_2.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_3.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_4.jpg"
-        ],
-        "caption": "A taste of Brazil in every glass. 🇧🇷\nCaipirinha, fresh natural juices, ice-cold Brahma and the one and only Guaraná Antarctica. Pick your favorite (or try them all).\n\nO Brasil em cada copo. 🇧🇷\nCaipirinha, sucos naturais, Brahma geladinha e o nosso Guaraná Antarctica. Escolhe o seu (ou prova todos).\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#caipirinha #brazilianfood #miamibeach #guarana #sambabrazil"
-      },
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1208.jpg"
-    },
-    "2026-12-09": {
-      "feed": {
-        "type": "carousel",
-        "images": [
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1209_feijoada_1.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1209_feijoada_2.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1209_feijoada_3.jpg"
-        ],
-        "caption": "Wednesday means feijoada. 🖤\nBlack beans slow-cooked with tender pork cuts, served with rice, collard greens, farofa, orange slices and crispy torresmo. A Brazilian ritual, right here in Miami Beach. Every Wednesday, Saturday and Sunday.\n\nQuarta é dia de feijoada. 🖤\nFeijão preto cozido devagar com carnes macias, servido com arroz, couve, farofa, laranja e torresmo. Um ritual brasileiro, aqui em Miami Beach. Toda quarta, sábado e domingo.\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#feijoada #brazilianfood #miamibeach #comidabrasileira #sambabrazil"
-      },
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1209.jpg"
-    },
-    "2026-12-10": {
-      "feed": {
-        "type": "carousel",
-        "images": [
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1210_rewards_1.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1210_rewards_2.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1210_rewards_3.jpg"
-        ],
-        "caption": "Introducing Samba Rewards ✨\nScan the QR code on your table, join in seconds and get a free brigadeiro right away. Then: a free appetizer on your next visit, dessert on your birthday, and a stamp card (free soda or juice on your 5th visit, free appetizer on your 10th). Your card stays saved on your phone.\n\nChegou o Samba Rewards ✨\nEscaneie o QR code da mesa, cadastre-se em segundos e ganhe um brigadeiro na hora. Depois: entrada grátis na próxima visita, sobremesa no seu aniversário e cartão fidelidade (refri ou suco na 5ª visita, entrada na 10ª).\n\nAppetizer up to $16, one per table, with a main dish. Not valid with lunch specials. / Entrada até $16, uma por mesa, com prato principal. Não vale nos especiais de almoço.\n📍 7438 Collins Ave, Miami Beach\n#sambarewards #brazilianfood #miamibeach #sambabrazil"
-      },
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1210.jpg"
-    },
-    "2026-12-11": {
-      "feed": {
-        "type": "reel",
-        "video": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1211_pizza_reel.mp4",
-        "caption": "Frango com Catupiry, made the Brazilian way. 🍕\nShredded chicken, a generous lattice of creamy catupiry, olives, straight from our oven to your door.\nDelivery & to go, 5–10pm. Order now: link in bio.\n\nPizza de frango com catupiry, do jeitinho brasileiro. 🍕\nFrango desfiado, muito catupiry e azeitona, direto do nosso forno pra sua casa.\nDelivery e para viagem, das 5 às 10pm. Peça pelo link na bio.\n\n#pizza #frangocomcatupiry #miamibeach #brazilianfood #sambapizza"
-      },
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1211.jpg"
-    },
-    "2026-12-12": {
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1212.jpg"
-    },
-    "2026-12-13": {
-      "feed": {
-        "type": "carousel",
-        "images": [
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_1.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_2.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_3.jpg",
-          "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_4.jpg"
-        ],
-        "caption": "From the grill to your table. 🔥\nPicanha, the cut Brazil is proud of: seared over high heat, sliced juicy and served sizzling with rice, beans, farofa and vinaigrette. Sunday, sorted.\n\nDa brasa pra sua mesa. 🔥\nPicanha, o orgulho do churrasco brasileiro: selada no fogo alto, fatiada suculenta e servida na chapa com arroz, feijão, farofa e vinagrete. Domingo resolvido.\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#picanha #churrasco #brazilianfood #miamibeach #sambabrazil"
-      },
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1213.jpg"
-    },
-    "2026-12-14": {
-      "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1214.jpg"
-    }
+ "timezone": "America/New_York",
+ "note": "Publicado pela tarefa agendada diária. status: pending -> done | 'google' = post do Google Business Profile (publicado pela mesma tarefa diária).",
+ "days": {
+  "2026-12-08": {
+   "feed": {
+    "type": "carousel",
+    "images": [
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_1.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_2.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_3.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1208_bebidas_4.jpg"
+    ],
+    "caption": "A taste of Brazil in every glass. 🇧🇷\nCaipirinha, fresh natural juices, ice-cold Brahma and the one and only Guaraná Antarctica. Pick your favorite (or try them all).\n\nO Brasil em cada copo. 🇧🇷\nCaipirinha, sucos naturais, Brahma geladinha e o nosso Guaraná Antarctica. Escolhe o seu (ou prova todos).\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#caipirinha #brazilianfood #miamibeach #guarana #sambabrazil"
+   },
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1208.jpg"
+  },
+  "2026-12-09": {
+   "feed": {
+    "type": "carousel",
+    "images": [
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1209_feijoada_1.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1209_feijoada_2.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1209_feijoada_3.jpg"
+    ],
+    "caption": "Wednesday means feijoada. 🖤\nBlack beans slow-cooked with tender pork cuts, served with rice, collard greens, farofa, orange slices and crispy torresmo. A Brazilian ritual, right here in Miami Beach. Every Wednesday, Saturday and Sunday.\n\nQuarta é dia de feijoada. 🖤\nFeijão preto cozido devagar com carnes macias, servido com arroz, couve, farofa, laranja e torresmo. Um ritual brasileiro, aqui em Miami Beach. Toda quarta, sábado e domingo.\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#feijoada #brazilianfood #miamibeach #comidabrasileira #sambabrazil"
+   },
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1209.jpg"
+  },
+  "2026-12-10": {
+   "feed": {
+    "type": "carousel",
+    "images": [
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1210_rewards_1.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1210_rewards_2.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1210_rewards_3.jpg"
+    ],
+    "caption": "Introducing Samba Rewards ✨\nScan the QR code on your table, join in seconds and get a free brigadeiro right away. Then: a free appetizer on your next visit, dessert on your birthday, and a stamp card (free soda or juice on your 5th visit, free appetizer on your 10th). Your card stays saved on your phone.\n\nChegou o Samba Rewards ✨\nEscaneie o QR code da mesa, cadastre-se em segundos e ganhe um brigadeiro na hora. Depois: entrada grátis na próxima visita, sobremesa no seu aniversário e cartão fidelidade (refri ou suco na 5ª visita, entrada na 10ª).\n\nAppetizer up to $16, one per table, with a main dish. Not valid with lunch specials. / Entrada até $16, uma por mesa, com prato principal. Não vale nos especiais de almoço.\n📍 7438 Collins Ave, Miami Beach\n#sambarewards #brazilianfood #miamibeach #sambabrazil"
+   },
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1210.jpg"
+  },
+  "2026-12-11": {
+   "feed": {
+    "type": "reel",
+    "video": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1211_pizza_reel.mp4",
+    "caption": "Frango com Catupiry, made the Brazilian way. 🍕\nShredded chicken, a generous lattice of creamy catupiry, olives, straight from our oven to your door.\nDelivery & to go, 5–10pm. Order now: link in bio.\n\nPizza de frango com catupiry, do jeitinho brasileiro. 🍕\nFrango desfiado, muito catupiry e azeitona, direto do nosso forno pra sua casa.\nDelivery e para viagem, das 5 às 10pm. Peça pelo link na bio.\n\n#pizza #frangocomcatupiry #miamibeach #brazilianfood #sambapizza"
+   },
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1211.jpg"
+  },
+  "2026-12-12": {
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1212.jpg"
+  },
+  "2026-12-13": {
+   "feed": {
+    "type": "carousel",
+    "images": [
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_1.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_2.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_3.jpg",
+     "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_4.jpg"
+    ],
+    "caption": "From the grill to your table. 🔥\nPicanha, the cut Brazil is proud of: seared over high heat, sliced juicy and served sizzling with rice, beans, farofa and vinaigrette. Sunday, sorted.\n\nDa brasa pra sua mesa. 🔥\nPicanha, o orgulho do churrasco brasileiro: selada no fogo alto, fatiada suculenta e servida na chapa com arroz, feijão, farofa e vinagrete. Domingo resolvido.\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#picanha #churrasco #brazilianfood #miamibeach #sambabrazil"
+   },
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1213.jpg",
+   "google": {
+    "summary": "From the grill to your table. 🔥 Picanha, the cut Brazil is proud of, seared over high heat, sliced juicy and served sizzling with rice, beans, farofa and vinaigrette at Samba Brazil, our Brazilian restaurant in Miami Beach. Order it for 1 or for 2. And it's Sunday: feijoada is on too!\n\nPicanha na brasa, do jeito que tem que ser.\n\n📍 7438 Collins Ave, Miami Beach · Open daily 12pm–10pm",
+    "photo_url": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/1213_picanha_1.jpg",
+    "cta_type": "ORDER",
+    "cta_url": "https://www.getsauce.com/order/site/samba-brazil-restaurant/"
+   }
+  },
+  "2026-12-14": {
+   "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1214.jpg"
   }
+ }
 }
