@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<script>/* mantem a marcacao da mesa (?qr / ?mesa=N) em toda a navegacao interna */(function(){var q=new URLSearchParams(location.search),h=(location.hash.match(/mesa-(\d+)/)||[])[1],m=q.get('mesa')||h;var k=q.has('qr')?['qr','']:(m?['mesa',String(m).replace(/\D/g,'').slice(0,3)]:null);if(!k||q.get('ref'))return;function add(u){try{var x=new URL(u,location.href);if(x.origin!==location.origin||/^(intent|mailto|tel):/.test(u))return u;if(!x.searchParams.has('qr')&&!x.searchParams.has('mesa'))x.searchParams.set(k[0],k[1]);return x.pathname+x.search+x.hash}catch(e){return u}}window.__comMesa=add;document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var o=a.getAttribute('href');if(!o||o.charAt(0)==='#')return;var n=add(o);if(n!==o)a.setAttribute('href',n)},true)})();</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samba Brazil Menu</title>
+<meta name="description" content="Brazilian restaurant & bar in Miami Beach. Menu with dishes you can see on your table, plus a free appetizer when you join Samba Rewards.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Samba Brazil Restaurant">
+<meta property="og:title" content="Samba Brazil · Brazilian Restaurant in Miami Beach">
+<meta property="og:description" content="See our menu and get a free appetizer when you join. 7438 Collins Ave, Miami Beach.">
+<meta property="og:image" content="https://sambabrazilmiami.com/img/og-rewards-v4.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, welcoming table-side host
+   IDEA the restaurant's black-and-gold table card, the one with the Samba plaque
+   PICTURE the offer card, then real dish photos with a "see it on your table" button
+   COLOUR deep charcoal ground, Samba gold #d4a24c, Brazil green #1f8a4c for success, cream text
+   TYPE Playfair Display for names + Figtree for text
+   LAYOUT one phone column; welcome -> form -> code -> menu with sticky category tabs */
+:root{color-scheme:dark;--bg:#121212;--card:#1c1b19;--line:#33302a;--gold:#d4a24c;--gold2:#f0c873;--ink:#f6efe3;--mute:#b9ae9c;--green:#1f8a4c;--on:#1a1408;--tile:#1c1b19;--offer:radial-gradient(120% 90% at 100% 0%,#3b2d14 0,#1c1b19 55%);--offerline:#4a3a1c}
+/* TEMPLATES (OwnerFlow): ?tema=samba|creme|verde|branco  &layout=lista|fotos  — photos sit on --tile, the same dark tone they were cut out on */
+[data-tema=creme]{color-scheme:light;--bg:#f7efe4;--card:#fffaf3;--line:#e7d9c6;--gold:#9b2242;--gold2:#9b2242;--ink:#33241b;--mute:#7a6656;--on:#fff;--tile:#1c1b19;--offer:linear-gradient(160deg,#fff 0,#f3e4d0 100%);--offerline:#e2cfb5}
+[data-tema=verde]{--bg:#0d1a12;--card:#15251b;--line:#24392c;--gold:#f2c230;--gold2:#f6d35c;--ink:#eef5ef;--mute:#a9bfb0;--on:#10281a;--offer:radial-gradient(120% 90% at 100% 0%,#1f4a2c 0,#15251b 60%);--offerline:#2c5a3a}
+[data-tema=branco]{color-scheme:light;--bg:#ffffff;--card:#f5f5f4;--line:#e7e5e4;--gold:#111111;--gold2:#111111;--ink:#111111;--mute:#6b6b6b;--on:#ffffff;--tile:#1c1b19;--offer:#f5f5f4;--offerline:#e7e5e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px 48px}
+.brand{text-align:center;padding:28px 0 8px}
+.brand .logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.brand .sub{font-size:13px;color:var(--mute);margin-top:6px}
+.lang{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}
+.lang button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 14px;font:600 14px Figtree,sans-serif;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.offer{margin-top:18px;border-radius:22px;padding:26px 22px;background:var(--offer);border:1px solid var(--offerline);text-align:center}
+.offer .tag{display:inline-block;background:var(--gold);color:var(--on);font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px}
+.offer h1{font-family:'Playfair Display',serif;font-size:34px;line-height:1.1;margin:14px 0 8px}
+.offer p{color:var(--mute);margin:0 0 20px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;font:700 17px Figtree,sans-serif;min-height:52px;cursor:pointer;background:var(--gold);color:var(--on)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);margin-top:10px;font-weight:600}
+.btn:focus-visible,.lang button:focus-visible,input:focus-visible,.tabs button:focus-visible,.ar:focus-visible,.item:focus-visible,.nc:focus-visible,.sheet .cl:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+form{margin-top:18px;display:grid;gap:14px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input[type=text],input[type=tel],input[type=email],input[type=date]{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:13px 14px;font:16px Figtree,sans-serif;min-height:50px;width:100%}
+.phrow{display:flex;gap:8px}.phrow select,.phrow #ccother{flex:0 0 auto;width:auto;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:0 10px;font:16px Figtree,sans-serif;min-height:50px}.phrow #ccother{width:80px}.phrow #phone{flex:1}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--mute)}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--gold);flex:none}
+.err{color:#ff8a7a;font-size:14px;min-height:20px}
+.code{margin-top:18px;border:2px dashed var(--gold);border-radius:22px;padding:24px;text-align:center}
+.code .c{font:700 34px Figtree,sans-serif;letter-spacing:.06em;color:var(--gold2);margin:8px 0}
+.code p{margin:4px 0;color:var(--mute)}
+.qr{width:184px;height:184px;margin:12px auto 4px;background:#fff;border-radius:14px;padding:10px}
+.qr:empty{display:none}
+.qr svg{width:100%;height:100%;display:block}
+.mylink{display:inline-block;margin-top:8px;color:var(--gold2);font-weight:600}
+.ok{color:#7fe0a6;font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
+.note{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.fotos .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.fotos .item .n{font-weight:700;font-size:16px}
+.fotos .item .p{font-weight:700;color:var(--gold2);white-space:nowrap}
+.fotos .item .d{grid-column:1/-1;color:var(--mute);font-size:14px}
+.star{grid-column:1/-1;background:var(--tile);border:1px solid var(--offerline);border-radius:18px;overflow:hidden;margin-top:6px}
+.star img{display:block;width:100%;height:auto}
+.star .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;flex-wrap:wrap}
+.ar{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--on);text-decoration:none;font-weight:700;border-radius:12px;padding:11px 14px;min-height:44px}
+.ar svg{width:20px;height:20px}
+.badge{font-size:12px;font-weight:700;color:var(--on);background:var(--gold2);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.review{margin-top:28px;text-align:center;background:var(--card);border-radius:18px;padding:20px}
+.review a{color:var(--gold2)}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin-top:26px}
+#nextbar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+#nextbar .nextgo{display:flex;justify-content:center;width:100%;font-size:17px;min-height:56px;box-shadow:0 6px 24px #0008}
+
+/* sticky menu header: search + category chips with a sliding pill that follows the scroll */
+.mtop{position:sticky;top:0;z-index:4;background:var(--bg);margin:14px -18px 0;padding:10px 18px 0;border-bottom:1px solid var(--line)}
+.srch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 6px 0 12px;min-height:46px}
+.srch svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.srch input{flex:1;background:none;border:0;color:var(--ink);font:16px Figtree,sans-serif;min-height:44px;outline:none;width:100%}
+.srch input::placeholder{color:var(--mute)}
+.srch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.srch .x{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;min-width:40px;min-height:40px;cursor:pointer;border-radius:10px}
+.tabs{position:relative;display:flex;gap:4px;overflow-x:auto;padding:10px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;z-index:1;flex:none;background:none;border:0;color:var(--mute);border-radius:999px;padding:0 15px;font:600 14px Figtree,sans-serif;height:40px;cursor:pointer;transition:color .3s;white-space:nowrap}
+.tabs button.on{color:var(--on)}
+.tabs .pill{position:absolute;z-index:0;top:10px;left:0;height:40px;width:0;border-radius:999px;background:var(--gold);box-shadow:0 4px 14px color-mix(in srgb,var(--gold) 35%,transparent);transition:left .4s cubic-bezier(.3,.8,.2,1),width .4s cubic-bezier(.3,.8,.2,1)}
+.count{font-size:13px;color:var(--mute);padding:8px 0 10px}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+/* list layout: text left, standardized photo right */
+.lista .item{display:flex;gap:14px;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lista div.item.plain{cursor:default}
+.pc{flex:none;display:flex;flex-direction:column;gap:6px;width:112px}
+.lista .ar.mini{justify-content:center;width:100%;background:none;color:var(--gold2);border:1px solid var(--gold);padding:0 6px;min-height:30px;font-size:12px;font-weight:600;border-radius:999px;gap:4px;white-space:nowrap}
+.lista .ar.mini svg{width:14px;height:14px;flex:none}
+.arhint{display:flex;gap:14px;align-items:center;margin:16px 0 4px;padding:14px 16px;border-radius:18px;background:var(--offer);border:1px solid var(--offerline)}
+.arhint .cube{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold);color:var(--on);display:grid;place-items:center}
+.arhint .cube svg{width:26px;height:26px}
+@media(prefers-reduced-motion:no-preference){.arhint .cube svg{animation:spin 3.2s ease-in-out infinite}@keyframes spin{0%,60%,100%{transform:rotateY(0)}30%{transform:rotateY(180deg)}}}
+.arhint b{display:block;font-size:15.5px}
+.arhint span{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:2px}
+.lista .item:active .th{transform:scale(.97)}
+.lista .ar.mini:active{transform:scale(.97)}
+.lista .tx{flex:1;display:block}
+.lista .n{display:block;font-weight:700;font-size:16px;line-height:1.3}
+.lista .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:3px}
+.lista div.item.plain .d{display:block}
+.lista .p{display:block;font-weight:700;color:var(--gold2);font-size:15px;margin-top:6px}
+.th{position:relative;flex:none;width:112px;height:90px;border-radius:14px;background:var(--tile);overflow:hidden;transition:transform .15s}
+.th img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.15)}
+.th .b3{position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:700;color:var(--on);background:var(--gold);border-radius:6px;padding:1px 5px}
+.nw{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--on);background:var(--gold);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+/* Novidades carousel */
+.newrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:6px -18px 0;padding:4px 18px 10px;scrollbar-width:none}
+.newrow::-webkit-scrollbar{display:none}
+.nc{flex:0 0 64%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left;color:inherit;font:inherit;padding:0;cursor:pointer}
+.nc .im{display:block;background:var(--tile);aspect-ratio:4/3}
+.nc .im img{display:block;width:100%;height:100%;object-fit:contain}
+.nc .tx{display:block;padding:10px 12px 12px}
+.nc .n{display:block;font-weight:700}
+.nc .p{display:block;color:var(--gold2);font-weight:700;font-size:14px;margin-top:2px}
+/* dish sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#000b;opacity:0;transition:opacity .25s}
+.sheet.open{opacity:1}
+.sheet .box{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.3,.8,.2,1)}
+.sheet.open .box{transform:none}
+.sheet .ph{background:var(--tile)}
+.sheet .ph img{display:block;width:100%;height:auto}
+.sheet .bd{padding:16px 20px 0}
+.sheet h3{font-family:'Playfair Display',serif;font-size:26px;line-height:1.15;margin:0 0 4px}
+.sheet .pr{color:var(--gold2);font-weight:700;font-size:17px}
+.sheet .ds{color:var(--mute);margin:8px 0 16px}
+.sheet .ar{display:flex;justify-content:center;width:100%;min-height:52px;font-size:16px}
+.sheet .cl{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+/* demo template switcher (?demo=1) */
+.demo{position:fixed;left:10px;bottom:10px;z-index:30;display:flex;gap:6px;background:#000c;padding:6px;border-radius:12px}
+.demo select{font:600 13px Figtree,sans-serif;border-radius:8px;padding:6px;min-height:36px}
+#giftbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+#giftbar button{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 auto;border:0;border-radius:16px;padding:12px 14px;min-height:58px;background:var(--gold);color:var(--on);font:700 15px Figtree,sans-serif;text-align:left;cursor:pointer;box-shadow:0 8px 26px #0009}
+#giftbar .gi{flex:none;width:36px;height:36px;border-radius:10px;background:#0002;display:grid;place-items:center;font-size:20px}
+#giftbar .ga{margin-left:auto;font-size:20px}
+.withbar{padding-bottom:84px}
+/* post-signup steps */
+.done1{text-align:center;margin-top:18px}.done1 .chk{width:60px;height:60px;border-radius:50%;background:var(--green);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 10px}
+.done1 h2{margin:0 0 6px;font-size:26px}
+.step{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.sh{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.sh b{font-size:17px}.sh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.sh .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--on);font-weight:700;display:grid;place-items:center;font-size:14px}
+.wbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:12px;text-decoration:none;font:600 16px Figtree,sans-serif;margin-top:8px}
+.wbtn svg{width:26px;height:26px}.wbtn.apple{background:#000;color:#fff;border:1px solid #444}.wbtn.google{background:#fff;color:#1f1f1f;border:1px solid #ddd}
+.alt{margin-top:12px;color:var(--mute);font-size:14px;text-align:center}.alt summary{cursor:pointer;color:var(--gold2);font-weight:600;list-style:none}.alt summary::-webkit-details-marker{display:none}
+.alt .c{font:700 26px Figtree,sans-serif;letter-spacing:.06em;color:var(--gold2);margin:6px 0}
+.step .mylink{margin-top:4px}
+.love{margin-top:14px;text-align:center;padding:16px;border-radius:20px;border:1px dashed var(--line)}.love b{display:block;margin-bottom:10px}
+.lv{display:flex;align-items:center;gap:10px;justify-content:center;height:48px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;margin-top:8px}
+.lv .gi{color:#fbbc04;font-size:18px}.lv .ig{color:#e1306c}
+.brand{position:relative;padding-top:52px}
+.meu{position:absolute;top:10px;right:0;display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--gold2);font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.screen{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+/* ===== teste: vídeos, curtir, me ajuda a escolher ===== */
+.vt{display:flex;gap:6px;margin:0 0 10px}
+.vt a,.vt button{flex:1;text-align:center;padding:9px 6px;border-radius:999px;font:600 14px Figtree,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.vt .on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.pc{position:relative}
+.vb{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;background:none;color:var(--gold2);border:1px solid var(--gold);padding:0 6px;min-height:30px;font:600 12px Figtree,sans-serif;border-radius:999px;white-space:nowrap;cursor:pointer}
+.vb svg{width:12px;height:12px;flex:none}
+.lk{position:absolute;right:6px;top:6px;font-size:16px;filter:drop-shadow(0 1px 2px #000a);pointer-events:none;z-index:2}
+.shb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.shb button{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}
+.shb button.liked{border-color:#e0245e;color:#ff6b8f}
+.heart{position:fixed;font-size:96px;pointer-events:none;z-index:99;animation:pop .9s ease forwards;filter:drop-shadow(0 6px 12px #0009)}
+@keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(.95)}80%{opacity:1}100%{transform:scale(1.1) translateY(-40px);opacity:0}}
+#pickbtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:40;background:var(--gold);color:var(--on);border:0;border-radius:999px;padding:12px 16px;font:700 15px Figtree,sans-serif;box-shadow:0 8px 24px #0007;cursor:pointer}
+#pick{position:fixed;inset:0;background:#000c;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+#pick[hidden]{display:none}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:22px;width:100%;max-width:420px;padding:22px 18px 18px;color:var(--ink);position:relative;text-align:center;max-height:92vh;overflow:auto}
+.pk h3{font:700 24px 'Playfair Display',serif;margin:2px 0 4px}
+.pk .sub{color:var(--mute);font-size:14px;margin-bottom:14px}
+.pk .op{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;margin:0 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+.pk .op small{color:var(--mute);font-weight:500}
+.pk .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.pk .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px Figtree,sans-serif;cursor:pointer;margin-top:4px}
+.reels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
+.slot{width:calc(25% - 6px);min-width:72px;max-width:120px;border-radius:14px;overflow:hidden;background:#000;position:relative;aspect-ratio:3/4}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;background:linear-gradient(#0000,#000d);color:#fff;font:600 12px Figtree,sans-serif;line-height:1.2}
+
+.pr2{font:600 13px Figtree,sans-serif;color:var(--gold2);margin-top:3px}
+.tot{margin:12px 0 4px;color:var(--mute);font-size:12px;letter-spacing:.08em}
+.tot b{display:block;color:var(--ink);font:700 28px Figtree,sans-serif;letter-spacing:0}
+.big{width:100%;padding:14px;border-radius:14px;border:0;background:var(--gold);color:var(--on);font:700 16px Figtree,sans-serif;cursor:pointer;margin-top:8px}
+.big:disabled{opacity:.6}
+.lst{text-align:left;margin:10px 0 0}
+.lst button{display:flex;justify-content:space-between;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 15px Figtree,sans-serif;cursor:pointer}
+.lst button span:last-child{color:var(--gold2);white-space:nowrap;margin-left:10px}
+.stt{position:fixed;inset:0;background:var(--bg);z-index:70;overflow:auto;padding:20px 16px 40px;color:var(--ink)}
+.stt h3{font:700 22px 'Playfair Display',serif;margin-bottom:6px}
+.stt .r{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stt .r b{color:var(--gold2)}
+.tbadge{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:40;background:#000b;color:#fff;font:600 11px Figtree,sans-serif;padding:7px 10px;border-radius:8px;border:0;cursor:pointer}
+.sline{display:flex;gap:8px;align-items:stretch}.sline .srch{flex:1;min-width:0}
+.frow{display:flex;align-items:stretch;flex:none}
+.frow::-webkit-scrollbar{display:none}
+.frow button{flex:none;padding:0 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.frow button.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.frow .fx{border-style:dashed}
+#filt{position:fixed;inset:0;background:#000c;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#filt[hidden]{display:none}
+.fbox{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 16px);max-height:88vh;overflow:auto}
+.fbox h3{font:700 22px 'Playfair Display',serif;margin-bottom:12px}
+.fbox h4{font:700 12px Figtree,sans-serif;letter-spacing:.1em;color:var(--mute);margin:14px 0 8px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.chip small{color:var(--mute);font-weight:500;margin-left:4px}
+.chip.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.chip.on small{color:var(--on)}
+.fnote{color:var(--mute);font-size:13px;margin:14px 0 4px;line-height:1.4}
+.fbt{display:flex;gap:10px;align-items:center;margin-top:12px}
+.fbt .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:600 15px Figtree,sans-serif;cursor:pointer;padding:10px}
+.fbt .big{flex:1;margin:0}
+
+.slot .strip{display:flex;flex-direction:column;height:100%;will-change:transform}
+.slot .tl{flex:none;height:100%;width:100%}
+.slot .tl img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .emo{display:flex;align-items:center;justify-content:center;font-size:44px;background:radial-gradient(circle at 50% 40%,#3a2c18,#15120e)}
+.slot{border:2px solid var(--line)}
+.slot.done{border-color:var(--gold);box-shadow:0 0 0 2px #d4a24c44}
+.slot .cap[hidden]{display:none}
+.lang{display:none!important}
+.lgs{text-align:center;font-size:13px;color:var(--mute);margin:6px 0 90px}
+.lgs a{color:var(--mute)}
+
+.lgs .tst{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer}
+
+a.arhint.hw{text-decoration:none;color:inherit;margin-top:-6px;position:relative}
+a.arhint.hw .cube svg{width:22px;height:22px;animation:none;margin-left:3px}
+.hwgo{margin-left:auto;font-size:26px;color:var(--gold2);align-self:center;padding-left:8px}
+.hints{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:16px 0 4px}
+.hints .arhint{flex-direction:column;align-items:flex-start;gap:8px;margin:0!important;padding:12px!important;min-width:0}
+.hints .arhint .cube{width:36px;height:36px;border-radius:11px}
+.hints .arhint .cube svg{width:20px;height:20px}
+.hints .arhint b{font-size:14px;line-height:1.2;display:block}
+.hints .arhint span{font-size:12px;line-height:1.3;display:block;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <img class="logo" id="logo" src="/img/logo.png" alt="Samba Brazil Restaurant and Pizzas" width="900" height="472">
+    <div class="sub">Restaurant &amp; Bar · 7438 Collins Ave, Miami Beach</div>
+    <div class="lang" role="group" aria-label="Language"><button id="len" aria-pressed="true">English</button><button id="lpt" aria-pressed="false">Português</button><button id="les" aria-pressed="false">Español</button></div>
+    <a class="meu" id="meu" href="/conta/"></a>
+  </header>
+
+  <section id="s-offer" class="screen">
+    <div class="offer">
+      <span class="tag" data-t="tag"></span>
+      <h1 data-t="offerH"></h1>
+      <p data-t="offerP"></p>
+      <button class="btn" id="yes" data-t="yes"></button>
+      <button class="btn ghost" id="skip" data-t="skip"></button>
+    </div>
+  </section>
+
+  <section id="s-form" class="screen" hidden>
+    <form id="f" novalidate>
+      <label><span data-t="name"></span><input type="text" id="name" autocomplete="name" required></label>
+      <label for="phone"><span data-t="phone"></span></label>
+      <div class="phrow"><select id="cc" aria-label="Country code">
+        <option value="1" selected>🇺🇸 +1</option><option value="55">🇧🇷 +55</option><option value="52">🇲🇽 +52</option><option value="57">🇨🇴 +57</option><option value="54">🇦🇷 +54</option><option value="58">🇻🇪 +58</option><option value="56">🇨🇱 +56</option><option value="51">🇵🇪 +51</option><option value="593">🇪🇨 +593</option><option value="598">🇺🇾 +598</option><option value="595">🇵🇾 +595</option><option value="351">🇵🇹 +351</option><option value="34">🇪🇸 +34</option><option value="39">🇮🇹 +39</option><option value="44">🇬🇧 +44</option><option value="49">🇩🇪 +49</option><option value="33">🇫🇷 +33</option><option value="other">🌐 Other / Outro</option>
+      </select><input type="text" id="ccother" inputmode="numeric" placeholder="+__" aria-label="Country code" hidden><input type="tel" id="phone" autocomplete="tel-national" inputmode="tel" placeholder="(305) 555-0123" required></div>
+      <label><span data-t="email" id="emaillb"></span><input type="email" id="email" autocomplete="email" placeholder="you@email.com"></label>
+      <label><span data-t="bday"></span><input type="date" id="bday"></label>
+      <label class="check"><input type="checkbox" id="consent"><span><span data-t="consent" id="constx"></span> <a href="/privacy/" target="_blank" style="color:var(--gold)">Privacy Policy</a> · <a href="/terms/" target="_blank" style="color:var(--gold)">Terms</a> · <a class="rl" href="/regras/" target="_blank" style="color:var(--gold)" data-t="rulesA"></a></span></label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" type="submit" id="getbtn" data-t="get" disabled></button>
+      <p class="note" id="hint" data-t="hint" style="margin:0;text-align:center"></p>
+      <button class="btn ghost" type="button" id="formback" data-t="next"></button>
+    </form>
+  </section>
+
+  <section id="s-code" class="screen" hidden>
+    <div class="done1"><div class="chk">✓</div><h2 id="hello"></h2></div>
+    <div class="step">
+      <div class="sh"><span class="n">1</span><div><b data-t="brigH"></b><p data-t="brigP"></p></div></div>
+      <a class="wbtn apple" id="addApple" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="15" rx="3" fill="#fff"/><rect x="2" y="5" width="20" height="5" rx="2" fill="#4bb0f0"/><rect x="2" y="8" width="20" height="4" fill="#f5b83d"/><rect x="2" y="11" width="20" height="4" fill="#ee5a5a"/></svg><span data-t="addApple"></span></a>
+      <a class="wbtn google" id="addGoogle" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff"/><path d="M3 9h18v3H3z" fill="#34a853"/><path d="M3 12h18v3H3z" fill="#fbbc04"/><path d="M3 15h18v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#ea4335"/></svg><span data-t="addGoogle"></span></a>
+      <details class="alt"><summary data-t="noWallet"></summary><div class="qr" id="qr" aria-hidden="true"></div><div class="c" id="code"></div><p class="note" data-t="show"></p></details>
+    </div>
+    <div class="step">
+      <div class="sh"><span class="n">2</span><div><b data-t="nextH"></b><p id="valid"></p></div></div>
+      <p class="note" data-t="terms"></p>
+      <a class="mylink" id="mylink" href="#" target="_blank" rel="noopener" data-t="mycoupon"></a> · <a class="mylink rl" href="/regras/" data-t="rulesA"></a>
+    </div>
+    <div class="step">
+      <div class="sh"><span class="n">3</span><div><b data-t="refQ"></b><p data-t="refP"></p></div></div>
+      <button class="btn ghost" id="share" style="margin:0" data-t="refBtn"></button>
+    </div>
+    <div class="love">
+      <b data-t="loveH"></b>
+      <a class="lv" id="revlink2" rel="noopener" target="_blank" href="https://www.google.com/maps/search/?api=1&amp;query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach"><span class="gi">★</span><span data-t="revA"></span></a>
+      <a class="lv" rel="noopener" target="_blank" href="https://www.instagram.com/sambabrazilmb/"><span class="gi ig">◎</span><span data-t="igA"></span></a>
+    </div>
+    <button class="btn" id="tomenu" style="margin-top:14px" data-t="menuBtn"></button>
+  </section>
+
+  <section id="s-menu" class="screen" hidden>
+    <div class="mtop" id="mtop">
+      <div class="sline"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" enterkeyhint="search" autocomplete="off"><button class="x" id="qx" type="button" hidden aria-label="Clear">×</button></label><div class="frow" id="frow"></div></div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+    <div class="count" id="count" hidden></div>
+    <div id="menu"></div>
+    <p class="empty" id="empty" hidden></p>
+    <div class="review"><div data-t="revQ"></div><p><a id="revlink" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach" data-t="revA"></a></p></div>
+  </section>
+
+  <p class="foot"><span data-t="foot"></span><br><a class="rl" href="/regras/" style="color:var(--gold2)" data-t="rulesA"></a></p>
+  <div id="nextbar" hidden></div>
+  <div id="giftbar" hidden><button type="button" id="giftbtn"><span class="gi">🎁</span><span id="gifttx"></span><span class="ga">›</span></button></div>
+</div>
+<button type="button" id="pickbtn" hidden></button><div id="pick" hidden><div class="pk" id="pkb"></div></div><div id="filt" hidden><div class="fbox" id="fbox"></div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="box" id="sbox"></div></div>
+<script>
+const GW_ON=true; // Google Wallet: aprovado pelo Google em 09/12/2026
+
+{
+const T={
+en:{search:'Search the menu',none:'Nothing found. Try another word.',results:'results',newT:'New',giftSite:'Join Samba Rewards: free appetizer on your next visit',meuIn:'👤 Samba Rewards',meuOut:'👤 Sign in',rulesA:'Program rules',errDup:'This phone or email is already part of Samba Rewards. Look for your welcome message with your QR, or ask your server to find you by phone.',shareTx:'{nome} is inviting you to Samba Rewards, the loyalty program of Samba Brazil in Miami Beach! 🇧🇷 Get a free appetizer, member-only offers and much more:',invTag:'A friend invited you',invTagN:'{nome} invited you to Samba Rewards',invH:'A free appetizer for you',cardH:'Add your Samba card',cardP:'Show it to your server on your visit to get your free appetizer.',brigH:'Your free brigadeiro is waiting',brigP:'Add your Samba card to your phone and show it to your server.',addApple:'Add to Apple Wallet',addGoogle:'Add to Google Wallet',noWallet:'Can’t add it? Show this QR instead',nextH:'Next visit: a free appetizer',loveH:'Enjoying Samba?',igA:'Follow us on Instagram',hello:'Welcome, ',consEmail:'Yes, I agree to receive offers from Samba Brazil Restaurant by email. You can unsubscribe at any time.',errEmailReq:'Please enter your email to receive your offers.',gift:'Free brigadeiro now + free appetizer next visit',arS:'On your table',arH:'See our dishes on your table',arP:'Real size, right where you sit. Tap “See it on your table” on any dish.',newB:'NEW',close:'Close',tag:'Welcome gift',offerH:'A free brigadeiro now, a free appetizer next time',offerP:'Tell us who you are and we\'ll save it for your next visit. It takes 20 seconds.',yes:'Yes, I want it',skip:'Just show me the menu',name:'Your name',phone:'Mobile number',email:'Email (optional)',bday:'Birthday (optional, for a gift)',consent:'Yes, I agree to receive promotional text messages from Samba Brazil Restaurant (special offers, discounts and birthday offers) at the number provided. Up to 3 msgs/month. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.',hint:'Fill in your name, mobile number and check the box to get your gift.',get:'Sign me up',done:'You\'re in!',terms:'Valid from tomorrow for 14 days. Any appetizer up to $16. One coupon per table per visit, with the purchase of at least one main dish. Not valid with Lunch Specials or other offers. Dine-in only.',errNet:'Could not connect. Check your internet and try again.',refQ:'Bring a friend',refP:'Send your link. Your friend gets a free appetizer, and when they come in, you get 10% off your next bill (valid 30 days).',refBtn:'Share my link',copied:'Link copied!',show:'Show this QR or code to your server on your next visit.',mycoupon:'Open my coupon (save it)',menuBtn:'See the menu',valid:'Valid until',revQ:'How was everything today?',revA:'Leave us a Google review',foot:'An 18% service charge may be added to your bill. ',next:'Back to menu',ar:'See it on your table',feij:'Wednesdays, Saturdays and Sundays',pizza:'Every day, 5pm to 10pm',errName:'Please enter your name.',errPhone:'Please enter a valid mobile number.',errEmail:'Please check your email.',cats:['Appetizers','Fried delights','On the grill','Taste of tradition','Salads','From the water','Pasta','Sides','Feijoada','Lunch special','Kids','Vegetarian','Desserts','Drinks','Pizza'],notes:{14:'Every day, 5pm to 10pm · 14" pizzas, sweet pizzas 10"',4:'Add beef $8 · chicken $6 · shrimp $7',6:'Add beef $8 · chicken $6 · shrimp $7',7:'Upgrade any classic side to a premium side for +$2',8:'Wednesdays, Saturdays and Sundays',9:'Monday to Friday, 12pm to 5pm. +$5 outside these hours.',10:'Add beef $8 · chicken $6 · shrimp $7'}},
+pt:{search:'Buscar no cardápio',none:'Nada encontrado. Tente outra palavra.',results:'resultados',newT:'Novidades',giftSite:'Entre no Samba Rewards: entrada grátis na próxima visita',meuIn:'👤 Samba Rewards',meuOut:'👤 Entrar',rulesA:'Regras do programa',errDup:'Esse celular ou e-mail já faz parte do Samba Rewards. Procure a mensagem de boas-vindas com seu QR, ou peça ao garçom para buscar pelo seu telefone.',shareTx:'{nome} está te convidando para o Samba Rewards, o programa de fidelidade do Samba Brazil em Miami Beach! 🇧🇷 Ganhe uma entrada grátis, ofertas exclusivas e muito mais:',invTag:'Um amigo te convidou',invTagN:'{nome} te convidou pro Samba Rewards',invH:'Uma entrada grátis pra você',cardH:'Adicione seu cartão Samba',cardP:'Mostre ao garçom na sua visita para ganhar sua entrada grátis.',brigH:'Seu brigadeiro grátis te espera',brigP:'Adicione seu cartão Samba no celular e mostre ao garçom.',addApple:'Adicionar à Apple Wallet',addGoogle:'Adicionar ao Google Wallet',noWallet:'Não conseguiu? Mostre este QR',nextH:'Na próxima visita: entrada grátis',loveH:'Está gostando do Samba?',igA:'Siga a gente no Instagram',hello:'Bem-vindo, ',consEmail:'Sim, aceito receber ofertas do Samba Brazil Restaurant por e-mail. Posso cancelar quando quiser.',errEmailReq:'Digite seu e-mail para receber as ofertas.',gift:'Brigadeiro grátis agora + entrada grátis na próxima visita',arS:'Na sua mesa',arH:'Veja os pratos na sua mesa',arP:'Em tamanho real, aí onde você está sentado. Toque em “Ver na sua mesa” em qualquer prato.',newB:'NOVO',close:'Fechar',tag:'Presente de boas-vindas',offerH:'Brigadeiro grátis agora, entrada grátis na próxima',offerP:'Conte quem você é e a gente guarda para a sua próxima visita. Leva 20 segundos.',yes:'Quero sim',skip:'Só ver o cardápio',name:'Seu nome',phone:'Celular',email:'E-mail (opcional)',bday:'Aniversário (opcional, tem presente)',consent:'Sim, aceito receber mensagens promocionais por SMS do Samba Brazil Restaurant (ofertas especiais, descontos e ofertas de aniversário) no número informado. Até 3 mensagens por mês. Podem ser cobradas tarifas da operadora. Responda STOP para sair, HELP para ajuda. O consentimento não é condição para compra.',hint:'Preencha seu nome, celular e marque a caixinha para receber o presente.',get:'Quero participar',done:'Pronto!',terms:'Válido a partir de amanhã, por 14 dias. Qualquer entrada de até $16. Um cupom por mesa, por visita, pedindo ao menos um prato principal. Não vale com o Executivo nem outras promoções. Só no salão.',errNet:'Não conseguimos conectar. Confira a internet e tente de novo.',refQ:'Traga um amigo',refP:'Mande seu link. Seu amigo ganha uma entrada grátis e, quando ele vier, você ganha 10% off na sua próxima conta (vale 30 dias).',refBtn:'Compartilhar meu link',copied:'Link copiado!',show:'Mostre este QR ou o código ao garçom na sua próxima visita.',mycoupon:'Abrir meu cupom (salve)',menuBtn:'Ver o cardápio',valid:'Válido até',revQ:'Como foi tudo hoje?',revA:'Deixe sua avaliação no Google',foot:'Pode ser adicionada uma taxa de serviço de 18%. ',next:'Voltar ao menu',ar:'Ver na sua mesa',feij:'Quarta, sábado e domingo',pizza:'Todo dia, das 17h às 22h',errName:'Digite seu nome.',errPhone:'Digite um celular válido.',errEmail:'Confira seu e-mail.',cats:['Entradas','Fritos','Na brasa','Tradição','Saladas','Do mar','Massas','Acompanhamentos','Feijoada','Executivo','Kids','Vegetariano','Sobremesas','Bebidas','Pizzas'],notes:{14:'Todo dia, das 17h às 22h · pizzas de 14", doces de 10"',4:'Adicione carne $8 · frango $6 · camarão $7',6:'Adicione carne $8 · frango $6 · camarão $7',7:'Troque um acompanhamento clássico por premium por +$2',8:'Quarta, sábado e domingo',9:'Segunda a sexta, das 12h às 17h. +$5 fora desse horário.',10:'Adicione carne $8 · frango $6 · camarão $7'}},
+es:{search:'Buscar en el menú',none:'No encontramos nada. Prueba otra palabra.',results:'resultados',newT:'Novedades',giftSite:'Únete a Samba Rewards: entrada gratis en tu próxima visita',meuIn:'👤 Samba Rewards',meuOut:'👤 Entrar',rulesA:'Reglas del programa',errDup:'Este celular o email ya es parte de Samba Rewards. Busca tu mensaje de bienvenida con tu QR, o pídele a tu mesero que te busque por teléfono.',shareTx:'¡{nome} te invita a Samba Rewards, el programa de fidelidad de Samba Brazil en Miami Beach! 🇧🇷 Recibe una entrada gratis, ofertas exclusivas y mucho más:',invTag:'Un amigo te invitó',invTagN:'{nome} te invitó a Samba Rewards',invH:'Una entrada gratis para ti',cardH:'Agrega tu tarjeta Samba',cardP:'Muéstrasela a tu mesero en tu visita para recibir tu entrada gratis.',brigH:'Tu brigadeiro gratis te espera',brigP:'Agrega tu tarjeta Samba al celular y muéstrasela a tu mesero.',addApple:'Agregar a Apple Wallet',addGoogle:'Agregar a Google Wallet',noWallet:'¿No puedes? Muestra este QR',nextH:'Próxima visita: entrada gratis',loveH:'¿Te gusta Samba?',igA:'Síguenos en Instagram',hello:'Bienvenido, ',consEmail:'Sí, acepto recibir ofertas de Samba Brazil Restaurant por email. Puedo cancelar cuando quiera.',errEmailReq:'Escribe tu email para recibir tus ofertas.',gift:'Brigadeiro gratis ahora + entrada gratis en tu próxima visita',arS:'En tu mesa',arH:'Mira los platos en tu mesa',arP:'En tamaño real, justo donde estás. Toca “Ver en tu mesa” en cualquier plato.',newB:'NUEVO',close:'Cerrar',tag:'Regalo de bienvenida',offerH:'Brigadeiro gratis ahora, entrada gratis la próxima vez',offerP:'Dinos quién eres y te la guardamos para tu próxima visita. Toma 20 segundos.',yes:'Sí, la quiero',skip:'Solo ver el menú',name:'Tu nombre',phone:'Celular',email:'Email (opcional)',bday:'Cumpleaños (opcional, hay regalo)',consent:'Sí, acepto recibir mensajes promocionales por SMS de Samba Brazil Restaurant (ofertas especiales, descuentos y ofertas de cumpleaños) al número indicado. Hasta 3 mensajes al mes. Pueden aplicar tarifas de mensajes y datos. Responde STOP para salir, HELP para ayuda. El consentimiento no es condición de compra.',hint:'Completa tu nombre, celular y marca la casilla para recibir tu regalo.',get:'Quiero participar',done:'¡Listo!',terms:'Válido desde mañana por 14 días. Cualquier entrada de hasta $16. Un cupón por mesa por visita, con la compra de al menos un plato principal. No válido con el Ejecutivo ni otras promociones. Solo en el restaurante.',errNet:'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.',refQ:'Trae a un amigo',refP:'Envía tu enlace. Tu amigo recibe una entrada gratis y, cuando venga, tú recibes 10% de descuento en tu próxima cuenta (válido 30 días).',refBtn:'Compartir mi enlace',copied:'¡Enlace copiado!',show:'Muestra este QR o el código a tu mesero en tu próxima visita.',mycoupon:'Abrir mi cupón (guárdalo)',menuBtn:'Ver el menú',valid:'Válido hasta',revQ:'¿Cómo estuvo todo hoy?',revA:'Déjanos tu reseña en Google',foot:'Se puede agregar un cargo por servicio del 18%. ',next:'Volver al menú',ar:'Ver en tu mesa',feij:'Miércoles, sábados y domingos',pizza:'Todos los días, de 5pm a 10pm',errName:'Escribe tu nombre.',errPhone:'Escribe un celular válido.',errEmail:'Revisa tu email.',cats:['Entradas','Fritos','A la parrilla','Tradición','Ensaladas','Del mar','Pastas','Acompañantes','Feijoada','Ejecutivo','Niños','Vegetariano','Postres','Bebidas','Pizzas'],notes:{14:'Todos los días, de 5pm a 10pm · pizzas de 14", dulces de 10"',4:'Agrega carne $8 · pollo $6 · camarón $7',6:'Agrega carne $8 · pollo $6 · camarón $7',7:'Cambia un acompañante clásico por premium por +$2',8:'Miércoles, sábados y domingos',9:'Lunes a viernes, de 12pm a 5pm. +$5 fuera de este horario.',10:'Agrega carne $8 · pollo $6 · camarón $7'}}};
+// [category, name, price text, description, photo, 3D]
+const M=[
+[0,'Coxinhas','$12','Golden-fried Brazilian chicken dumplings, crispy outside and creamy inside. 8 per order.','coxinhas','coxinhas'],
+[0,'Frango à Passarinho','$16','Traditional Brazilian-style fried chicken, perfectly crispy and packed with bold flavors.','frango','frango'],
+[0,'Isca de Picanha','$22','Juicy Angus picanha strips, grilled then sautéed with onions. Served with crispy fries.','isca','isca'],
+[0,'Pão de Queijo','$12','Authentic Brazilian cheese bread, warm, fluffy and irresistibly cheesy. 6 per order.','paodequeijo','paodequeijo'],
+[0,'Queijo Coalho','$11','Grilled Brazilian cheese, lightly golden and full of flavor.','coalho','coalho'],
+[0,'Caldo de Feijão','$9','Rich and hearty bean soup slow-cooked with bacon and garlic.','caldo','caldo'],
+[0,'Calabresa Acebolada','$16','Sliced calabresa sausage sautéed with onions, served with crispy fried yuca.','calabresa','calabresa'],
+[1,'Camarão Borboleta','$16','Golden crispy butterfly shrimp.','borboleta','borboleta'],
+[1,'Pastéis','$9','Brazilian pastries, crispy and golden, filled with beef, cheese or chicken with Catupiry.','pasteis','pasteis'],
+[1,'Torresmo de Rolo','$17','Slow-roasted rolled pork belly, flash-fried to crispy perfection. With crunchy yuca fries.','@torresmo','@torresmo'],
+[1,'Bacalhau','$18','Authentic Portuguese codfish fritters, crispy outside, soft inside.','bacalhau','bacalhau'],
+[1,'Calamari','$16','Crispy fried calamari, lightly seasoned.','calamari','calamari'],
+[2,'Churrasco Misto','$30 for one · $47 for two','Picanha, chicken, pork and sausage, grilled to perfection. With rice, beans, farofa and vinaigrette.','churrasco','churrasco'],
+[2,'Picanha','$32 for one · $49 for two','One of Brazil\'s most beloved cuts, grilled to your liking. With rice, beans, farofa and vinaigrette.','picanha','picanha'],
+[2,'Fraldinha','$33 for one · $54 for two','A juicy, well-marbled steak grilled just right. With rice, beans, farofa and vinaigrette.','fraldinha','fraldinha'],
+[2,'Moda da Casa','Beef $23 · Chicken $19','Grilled meat topped with onions and tomatoes, with rice and two classic sides.','modacasa','modacasa'],
+[2,'Bife a Cavalo','$26','A Brazilian classic: grilled steak topped with two eggs, with rice and two classic sides.','@bife','@bife'],
+[3,'Strogonoff','Beef $27 · Chicken $26 · Shrimp $29','Meat cooked in a rich, creamy mushroom sauce, with rice and shoestring potatoes.','strogonoff','strogonoff'],
+[3,'Filet Mignon Wine Sauce','$33','Seared filet mignon escalopes in wine sauce, with creamy mushroom rice.','filet','filet'],
+[3,'Parmegiana','Beef $30 · Chicken $26 · Filet mignon $35','Breaded protein topped with tomato sauce and melted cheese. With rice and two classic sides.','parmegiana','parmegiana'],
+[3,'Chicken Milanesa','$22','Golden and crunchy, with rice and two classic sides.','milanesa','milanesa'],
+[4,'Caesar Salad','$9','Romaine, croutons, parmesan and classic Caesar dressing.','caesar','caesar'],
+[4,'House Salad','$11','Greens, tomatoes, onions, hearts of palm and olives.','house','house'],
+[5,'Moqueca','Fish $28 · Shrimp $32 · Mixed $30','Brazilian seafood stew with coconut milk, tomatoes, peppers, onions and dendê oil.','moqueca','moqueca'],
+[5,'Bobó de Camarão','$30','Shrimp in a creamy cassava and coconut sauce with dendê oil. With rice and shoestring potatoes.','bobo','bobo'],
+[5,'Branzino Fillet','$30','Delicate Mediterranean white fish with rice and two classic sides.','branzino','branzino'],
+[5,'Fish Milanesa','$23','Golden-fried tilapia fillet with rice and two classic sides.','fishmilanesa','fishmilanesa'],
+[5,'Camarão à Piamontese','$29','Sautéed shrimp with creamy mushroom and cheese rice and one classic side.','camarao','camarao'],
+[6,'Ao Sugo','$14','Pasta with homemade tomato sauce.','sugo','sugo'],
+[6,'Alfredo','$17','Classic pasta with Alfredo sauce.','alfredo','alfredo'],
+[6,'Carbonara','$21','Pasta with bacon, egg and parmesan.','carbonara','carbonara'],
+[7,'Piamontese Rice','$7 · large $12','Creamy rice with cheese and mushrooms.','piamontese','piamontese'],
+[7,'Feijão Tropeiro','$8 · large $13','Beans, bacon, sausage, eggs, collard greens and farofa.','tropeiro','tropeiro'],
+[7,'Biro Biro Rice','$7 · large $12','Rice with crispy bacon, eggs and potato sticks.','birobiro','birobiro'],
+[7,'Classic sides','$4 – $5','Pinto beans $5 · Farofa $4 · French fries $5 · Mashed potato $5 · Side salad $5 · Vinaigrette $4','',''],
+[7,'Premium sides','$4 – $7','Extra white rice $4 · Mac & cheese $7 · Collard greens $5 · Fried polenta $6 · Fried yuca $6 · Fried banana $4 · Fried eggs $4 · Potato sticks $5 · Potato salad $6','',''],
+[8,'Feijoada','$25 for one · $42 for two','Brazil\'s most iconic dish: black bean stew with dried beef, pork loin, pork belly, sausage and ribs. With rice, farofa, collard greens, pork rinds and orange.','feijoada','feijoada'],
+[9,'Grandma\'s Beef Stew','$16','Slow-cooked beef with potatoes, rice and french fries.','beefstew','beefstew'],
+[9,'Seaside Fish Strips','$15','Crispy fried tilapia with rice, beans and french fries.','seaside','seaside'],
+[9,'Pork Selection','$16','Grilled bone-in pork chop and Brazilian sausage, with rice, beans and crispy fries.','@bisteca','@bisteca'],
+[9,'Brazilian Beef Bites','$16','Beef strips sautéed with onions, with rice, beans and crispy fries.','beefbites','beefbites'],
+[9,'Golden Chicken Strips','$15','Chicken strips sautéed with onions, with rice, beans and golden fries.','goldenchicken','goldenchicken'],
+[10,'Chicken Fingers','$12','With rice, beans and fries.','',''],
+[10,'Mini Beef Bites','$12','With rice, beans and fries.','',''],
+[10,'Pasta','$9','Plain or with tomato sauce and parmesan. Alfredo sauce +$2.','',''],
+[10,'Mac & Cheese','$7','Creamy macaroni in rich cheese sauce.','',''],
+[11,'Garden Strogonoff','$24','Sautéed vegetables in a creamy tomato and mushroom sauce, with rice and shoestring potatoes.','gardenstrog','gardenstrog'],
+[12,'Petit Gâteau','$12','Warm chocolate lava cake with vanilla ice cream.','petit','petit'],
+[12,'Pudim','$7','Creamy caramel flan, smooth and traditional.','pudim','pudim'],
+[12,'Brigadeiro','$5','Soft chocolate fudge, served by the spoon.','brigadeiro','brigadeiro'],
+[12,'Mousse de Maracujá','$7','Light and tangy passion fruit mousse.','mousse','mousse'],
+[12,'Churros Ice Cream','$12','Warm, crispy churros with vanilla ice cream and caramel.','churros','churros'],
+[14,'Margherita','$24.90','Tomato sauce, mozzarella, fresh tomato and basil.','',''],
+[14,'Mozzarella','$24.90','Tomato sauce and a generous layer of mozzarella.','',''],
+[14,'Pepperoni','$26.90','Tomato sauce, mozzarella and pepperoni.','',''],
+[14,'Calabresa','$27.90','Brazilian calabresa sausage, onions and mozzarella.','',''],
+[14,'Vegetarian','$27.90','Mozzarella with fresh vegetables.','',''],
+[14,'Four Cheeses','$29.90','Mozzarella, catupiry, parmesan and provolone.','',''],
+[14,'Portuguese','$29.90','Ham, egg, onions, olives and mozzarella. A Brazilian classic.','',''],
+[14,'Tuna & Onion','$29.90','Tuna, onions and mozzarella.','',''],
+[14,'Pantaneira • Coalho e Mel','$31.90','Queijo coalho with a drizzle of honey.','',''],
+[14,'Canadian Ham & Catupiry','$32.90','Canadian ham with creamy Brazilian catupiry cheese.','',''],
+[14,'Chicken Catupiry','$32.90','Shredded chicken with creamy catupiry. The Brazilian favorite.','',''],
+[14,'Hearts of Palm Catupiry','$32.90','Hearts of palm with creamy catupiry.','',''],
+[14,'Pantaneira • Catupiry','$33.90','Our Pantaneira special with creamy catupiry.','',''],
+[14,'Brigadeiro Pizza 10"','$19.90','Sweet pizza with chocolate brigadeiro and sprinkles.','',''],
+[14,'Beijinho Pizza 10"','$19.90','Sweet pizza with coconut beijinho.','',''],
+[14,'Churros Pizza 10"','$19.90','Sweet pizza with dulce de leche, cinnamon and sugar.','',''],
+[13,'Soft drinks','$3.50 – $3.90','Coke $3.50 · Coke Zero $3.50 · Sprite $3.50 · Guaraná $3.90 · Guaraná Diet $3.90','',''],
+[13,'Juices','$7','Passion fruit · Cashew · Coconut lemonade · Lemonade. Fresh orange $8','',''],
+[13,'Bottled juices & water','$3.50 – $7','Guava $5 · Cashew $5 · Grape $5 · Coconut water $7 · Sparkling water $3.50 · Spring water 0.5L $4 · 1L $7','',''],
+[13,'Beers','$7','Heineken · Corona · Stella · Brahma · Blue Moon · Bud Light','',''],
+[13,'Wine','Glass $8 · Bottle $28','','',''],
+];
+const API='https://samba-cupons.rrenanpedroberg.workers.dev';
+const PAINEL='https://samba-painel.rrenanpedroberg.workers.dev';
+const ARV='20261210c';
+const SEC=[];
+const AR3={'@torresmo':'/ar/torresmo.usdz','@bife':'/ar/bife.usdz','@bisteca':'/ar/bisteca.usdz'};
+const IMG={'@torresmo':'torresmo.jpg','@bife':'bife.jpg','@bisteca':'bisteca.jpg'};
+let lang=(()=>{try{const x=localStorage.getItem('mtLang');if(x)return x;}catch(e){}for(const x of (navigator.languages||[navigator.language||'en']).map(v=>String(v).slice(0,2).toLowerCase()))if(['en','pt','es'].includes(x))return x;return 'en';})();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const show=id=>{for(const s of ['s-offer','s-form','s-code','s-menu'])$(s).hidden=s!==id;window.scrollTo(0,0);if(id==='s-menu')requestAnimationFrame(()=>{cur=null;spy(true)});giftBar();};
+function giftBar(){const on=CFG.cadastro==='faixa'&&!$('s-menu').hidden&&!store.get('samba_signup');$('giftbar').hidden=!on;$('s-menu').classList.toggle('withbar',on);$('gifttx').textContent=!foraDoRestaurante()?T[lang].gift:new URLSearchParams(location.search).get('ref')?T[lang].invH:T[lang].giftSite;}
+const arIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>';
+const IOSAR=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})();
+const ANDROID=/Android/i.test(navigator.userAgent);
+function wireAR(){
+  document.querySelectorAll('a.ar').forEach(a=>{
+    a.addEventListener('message',e=>{
+      if(e.data!=='_apple_ar_quicklook_button_tapped')return;
+      a.scrollIntoView({block:'center'});
+    },false);
+    a.addEventListener('click',e=>{
+      if(IOSAR||!ANDROID||!a.dataset.glb)return;
+      e.preventDefault();
+      const glb=new URL(a.dataset.glb,location.href).href;
+      location.href='intent://arvr.google.com/scene-viewer/1.2?file='+encodeURIComponent(glb)+'&mode=ar_preferred&title='+encodeURIComponent(a.dataset.t||'')+'#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(glb)+';end;';
+    });
+  });
+}
+// ===== Template config (OwnerFlow): change here, or test with ?tema=creme&layout=fotos&demo=1 =====
+const CFG={tema:'samba',layout:'lista',novidades:[],cadastro:'faixa'};
+const QS=new URLSearchParams(location.search);
+// Mesa: só quem abre pelo QR da mesa (?qr, ?mesa=N ou #mesa-N) ganha o brigadeiro; vale por 4 horas no aparelho
+function mesaAtual(){const q=new URLSearchParams(location.search);const h=(location.hash.match(/mesa-(\d+)/)||[])[1];const m=h||q.get('mesa')||(q.has('qr')?'0':null);
+  if(m!=null&&!q.get('ref')){try{localStorage.setItem('samba_mesa',JSON.stringify({m:String(m).replace(/\D/g,'').slice(0,3)||'0',t:Date.now()}))}catch(e){}return String(m).replace(/\D/g,'').slice(0,3)||'0';}
+  try{const x=JSON.parse(localStorage.getItem('samba_mesa'));if(x&&Date.now()-x.t<4*3600e3&&!q.get('ref'))return x.m;}catch(e){}return null;}
+function foraDoRestaurante(){return mesaAtual()==null;}
+const TEMAS=['samba','creme','verde','branco'],LAYOUTS=['lista','fotos'];
+let tema=TEMAS.includes(QS.get('tema'))?QS.get('tema'):CFG.tema;
+let layout=LAYOUTS.includes(QS.get('layout'))?QS.get('layout'):CFG.layout;
+// assets resolve against the live site when this page is opened anywhere else (previews)
+const LIVE=/sambabrazilmiami\.com$/.test(location.hostname);
+const SITE='https://sambabrazilmiami.com';const PR=x=>{x=String(x);const t={pt:['para um','para dois'],es:['para uno','para dos']}[typeof lang!=='undefined'?lang:'en'];return t?x.replace(/for one/g,t[0]).replace(/for two/g,t[1]):x;};const asset=p=>!p||LIVE?p:p[0]==='/'?SITE+p:SITE+'/menu/'+p;
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const isNew=m=>CFG.novidades.includes(m[1]);
+function dish(m){
+  const t=T[lang];
+  const img=m[4]?asset(IMG[m[4]]||'p/'+m[4]+'.jpg'):'';
+  const ar=m[5]&&SEC.includes(m[0])?asset('/ar/sec/'+m[5].replace('@','')+'.usdz?v='+ARV):m[5]?asset((AR3[m[5]]||'/ar/'+m[5]+'.usdz')+'?v='+ARV)+'#'+['callToAction='+encodeURIComponent(t.next),'checkoutTitle='+encodeURIComponent(m[1]),'checkoutSubtitle='+encodeURIComponent(m[2])].join('&'):'';
+  const glb=m[5]?asset('/ar/'+m[5].replace('@','')+'.glb?v='+ARV):'';
+  return {img,ar,glb};
+}
+function arBtn(m,d,cls){return '<a class="ar'+(cls?' '+cls:'')+'" rel="ar" href="'+d.ar+'" data-glb="'+d.glb+'" data-t="'+esc(m[1])+'"><img src="'+d.img+'" alt="" style="display:none">'+arIcon+esc(cls?T[lang].arS:T[lang].ar)+'</a>';}
+let cur=null,spyLock=0;
+function renderMenu(){
+  const t=T[lang];
+  document.documentElement.dataset.tema=tema;
+  $('menu').className=layout;
+  $('q').placeholder=t.search;
+  const news=M.map((m,k)=>[m,k]).filter(([m])=>isNew(m)&&m[4]);
+  const ORD=[0,1,2,3,4,5,6,7,8,9,14,10,11,12,13];
+  const cats=(news.length?[['new',t.newT]]:[]).concat(ORD.map(i=>[i,t.cats[i]]));
+  $('tabs').innerHTML='<span class="pill" id="pill"></span>'+cats.map(([k,c])=>'<button type="button" data-k="'+k+'">'+(k==='new'?'✨ ':'')+esc(c)+'</button>').join('');
+  let html=M.some(m=>m[5])&&layout==='lista'?'<div class="hints"><div class="arhint"><div class="cube">'+arIcon+'</div><div><b>'+esc(X().h3H)+'</b><span>'+esc(X().h3P)+'</span></div></div><a class="arhint hw" href="videos.html?l='+lang+'"><div class="cube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></div><div><b>'+esc(X().hwH)+'</b><span>'+esc(X().hwP)+'</span></div></a></div>':'';
+  if(news.length){
+    html+='<section class="cat" data-k="new" id="cat-new"><h2>'+esc(t.newT)+'</h2><div class="newrow">'+news.map(([m,k])=>{const d=dish(m);return '<button type="button" class="nc" data-m="'+k+'"><span class="im"><img src="'+d.img+'" alt="" loading="lazy"></span><span class="tx"><span class="n">'+esc(m[1])+'</span><span class="p">'+esc(PR(m[2]))+'</span></span></button>';}).join('')+'</div></section>';
+  }
+  html+=ORD.map(i=>{const c=t.cats[i];
+    const items=M.map((m,k)=>[m,k]).filter(([m])=>m[0]===i).map(([m,k])=>{
+      const d=dish(m),nw=isNew(m)?'<span class="nw">'+esc(t.newB)+'</span>':'';
+      const s=' data-ix="'+k+'" data-s="'+esc(norm(m[1]+' '+m[3]+' '+c))+'"';
+      if(layout==='fotos'){
+        let h='<div class="item"'+s+'><div class="n">'+esc(m[1])+nw+(d.ar?'<span class="badge">3D</span>':'')+'</div><div class="p">'+esc(PR(m[2]))+'</div>'+(m[3]?'<div class="d">'+esc(m[3])+'</div>':'');
+        if(d.img)h+='<div class="star"><img src="'+d.img+'" alt="'+esc(m[1])+'" loading="lazy">'+(d.ar?'<div class="row"><span>'+esc(m[1])+'</span>'+arBtn(m,d)+'</div>':'')+'</div>';
+        return h+'</div>';
+      }
+      const tx='<span class="tx"><span class="n">'+esc(m[1])+nw+'</span>'+(m[3]?'<span class="d">'+esc(m[3])+'</span>':'')+'<span class="p">'+esc(PR(m[2]))+'</span></span>';
+      if(!d.img)return '<div class="item plain"'+s+'>'+tx+'</div>';
+      return '<div class="item" role="button" tabindex="0" data-m="'+k+'"'+s+'>'+tx+'<span class="pc">'+(LIKES[m[1]]?'<span class="lk">❤️</span>':'')+'<span class="th"><img src="'+d.img+'" alt="" loading="lazy"></span>'+(d.ar?arBtn(m,d,'mini'):'')+'</span></div>';
+    }).join('');
+    return '<section class="cat" data-k="'+i+'" id="cat'+i+'"><h2>'+esc(c)+'</h2>'+(t.notes[i]?'<p class="note">'+esc(t.notes[i])+'</p>':'')+items+'</section>';
+  }).join('');
+  $('menu').innerHTML=html;
+  $('empty').textContent=t.none;
+  cur=null;wireAR();filter();
+  requestAnimationFrame(()=>spy(true));
+}
+// ----- active chip follows the scroll -----
+function setOn(k,instant){
+  k=String(k);if(cur===k)return;cur=k;
+  let on=null;$('tabs').querySelectorAll('button').forEach(b=>{const x=b.dataset.k===k;b.classList.toggle('on',x);if(x)on=b;});
+  if(!on)return;const p=$('pill');
+  if(instant){p.style.transition='none';requestAnimationFrame(()=>{p.style.transition=''});}
+  p.style.left=on.offsetLeft+'px';p.style.width=on.offsetWidth+'px';
+  const tb=$('tabs');tb.scrollTo({left:on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2,behavior:instant?'auto':'smooth'});
+}
+function spy(instant){
+  if($('s-menu').hidden||(Date.now()<spyLock&&!instant))return;
+  const secs=[...document.querySelectorAll('#menu .cat')].filter(x=>!x.hidden);if(!secs.length)return;
+  const off=$('mtop').getBoundingClientRect().bottom+24;let k=secs[0].dataset.k;
+  for(const x of secs){if(x.getBoundingClientRect().top<=off)k=x.dataset.k;else break;}
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=secs[secs.length-1].dataset.k;
+  setOn(k,instant);
+}
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;spy()})},{passive:true});
+addEventListener('resize',()=>{const k=cur;cur=null;if(k!==null)setOn(k,true)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const sec=$('menu').querySelector('.cat[data-k="'+b.dataset.k+'"]');if(!sec)return;
+  setOn(b.dataset.k);spyLock=Date.now()+900;
+  scrollTo({top:sec.getBoundingClientRect().top+scrollY-$('mtop').offsetHeight+2,behavior:'smooth'});});
+// ----- search -----
+function filter(){
+  const q=norm($('q').value.trim());$('qx').hidden=!q;
+  let n=0;
+  document.querySelectorAll('#menu .cat').forEach(sec=>{
+    if(sec.dataset.k==='new'){sec.hidden=!!q;return;}
+    let v=0;sec.querySelectorAll('.item').forEach(it=>{const ok=!q||q.split(/\s+/).every(w=>it.dataset.s.includes(w));it.hidden=!ok;if(ok)v++;});
+    sec.querySelectorAll('.note').forEach(x=>x.hidden=!!q);
+    sec.hidden=!v;n+=v;
+  });
+  $('tabs').hidden=!!q;$('count').hidden=!q;$('count').textContent=n+' '+T[lang].results;$('empty').hidden=!(q&&!n);
+}
+$('q').addEventListener('input',()=>{filter();if($('q').value)scrollTo({top:$('s-menu').offsetTop+$('mtop').offsetTop-14});else spy(true);});
+$('qx').addEventListener('click',()=>{$('q').value='';filter();$('q').focus();spy(true);});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('q').blur();});
+// ----- dish sheet -----
+function openSheet(k){
+  const m=M[k],d=dish(m),t=T[lang];
+  $('sbox').innerHTML='<button class="cl" type="button" aria-label="'+esc(t.close)+'">×</button><div class="ph"><img src="'+d.img+'" alt="'+esc(m[1])+'"></div><div class="bd"><h3>'+esc(m[1])+'</h3><div class="pr">'+esc(PR(m[2]))+'</div>'+(m[3]?'<p class="ds">'+esc(m[3])+'</p>':'<p class="ds"></p>')+(d.ar?arBtn(m,d):'')+'<div class="shb"><button type="button" id="shlike" class="'+(LIKES[m[1]]?'liked':'')+'">'+(LIKES[m[1]]?'❤️ ':'🤍 ')+X().like+'</button>'+(VID(m)?'<button type="button" id="shvid">▶ '+X().how+'</button>':'')+'</div></div>';
+  SHEETK=k;SHEET0=Date.now();ST.ab[m[1]]=(ST.ab[m[1]]||0)+1;salvaST();MEV('open',m[1]);
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('sheet').classList.add('open')));
+  wireAR();history.pushState({sheet:1},'');
+  $('sbox').querySelector('.cl').focus({preventScroll:true});
+}
+function closeSheet(fromPop){
+  if($('sheet').hidden)return;if(SHEETK!=null){const n=M[SHEETK][1];const _ms=Date.now()-SHEET0;ST.tp[n]=(ST.tp[n]||0)+_ms;salvaST();MEV('time',n,_ms);SHEETK=null;}$('sheet').classList.remove('open');document.body.style.overflow='';
+  setTimeout(()=>{$('sheet').hidden=true},280);
+  if(!fromPop&&history.state&&history.state.sheet)history.back();
+}
+$('menu').addEventListener('click',e=>{if(e.target.closest('a.ar'))return;const b=e.target.closest('[data-m]');if(b)openSheet(+b.dataset.m);});
+$('menu').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('div[data-m]')){e.preventDefault();openSheet(+e.target.dataset.m);}});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('.cl'))closeSheet();});
+addEventListener('popstate',()=>closeSheet(true));
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+// ----- demo switcher for selling templates -----
+if(QS.get('demo')==='1'){
+  const d=document.createElement('div');d.className='demo';
+  d.innerHTML='<select id="dt">'+TEMAS.map(x=>'<option'+(x===tema?' selected':'')+'>'+x+'</option>').join('')+'</select><select id="dl">'+LAYOUTS.map(x=>'<option'+(x===layout?' selected':'')+'>'+x+'</option>').join('')+'</select>';
+  document.body.appendChild(d);
+  $('dt').onchange=e=>{tema=e.target.value;renderMenu()};$('dl').onchange=e=>{layout=e.target.value;renderMenu()};
+}
+function apply(){
+  const t=T[lang];document.documentElement.lang=lang==='pt'?'pt-BR':lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t[el.dataset.t]});if(new URLSearchParams(location.search).get('ref')){const de=(new URLSearchParams(location.search).get('de')||'').replace(/[^\p{L}\p{M}' -]/gu,'').trim().slice(0,20);document.querySelector('.offer .tag').textContent=de?t.invTagN.replace('{nome}',de):t.invTag;document.querySelector('.offer h1').textContent=t.invH;}
+  if(foraDoRestaurante()){const h=document.querySelector('#s-code [data-t=brigH]'),p=document.querySelector('#s-code [data-t=brigP]');if(h){h.textContent=t.cardH;p.textContent=t.cardP;}}
+  ['en','pt','es'].forEach(l=>$('l'+l).setAttribute('aria-pressed',l===lang));document.querySelectorAll('a.rl').forEach(a=>a.href='/regras/?l='+lang);{const sg=store.get('samba_signup')||store.get('samba_conta');$('meu').textContent=sg?t.meuIn:t.meuOut;$('meu').href='/conta/?'+(sg&&sg.code?String(sg.code).replace(/^SAMBA-/i,'')+'&':'')+'l='+lang;}
+  renderMenu();showCode();if(typeof giftBar==='function')giftBar();if(typeof gate==='function')try{gate()}catch(e){}
+}
+let qrLib=null;
+function loadQR(){if(!qrLib)qrLib=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';x.onload=ok;x.onerror=no;document.head.appendChild(x);});return qrLib;}
+function couponUrl(c){return 'https://sambabrazilmiami.com/c/?'+String(c).replace(/^SAMBA-/i,'');}
+function drawQR(c){loadQR().then(()=>{const q=qrcode(0,'M');q.addData(couponUrl(c));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}).catch(()=>{});}
+function showCode(){const s=store.get('samba_signup');if(!s)return;$('meu').textContent=T[lang].meuIn;$('meu').href='/conta/?'+String(s.code).replace(/^SAMBA-/i,'')+'&l='+lang;$('hello').textContent=T[lang].hello+String(s.name||'').split(' ')[0]+'!';$('code').textContent=s.code;drawQR(s.code);{const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),ok=LIVE&&!/DEMO/.test(s.code);$('addApple').href=ok?PAINEL+'/pub/wallet/'+String(s.code).replace(/^SAMBA-/i,'')+'.pkpass':'#';$('addApple').hidden=!ios;const and=GW_ON&&/Android/i.test(navigator.userAgent);$('addGoogle').href=ok?PAINEL+'/pub/gwallet/'+String(s.code).replace(/^SAMBA-/i,''):'#';$('addGoogle').hidden=!and;if(!ios&&!and)document.querySelector('#s-code .alt').open=true;}$('mylink').href=couponUrl(s.code);const d=new Date(s.until);$('valid').textContent=T[lang].valid+' '+d.toLocaleDateString(lang==='pt'?'pt-BR':lang==='es'?'es-US':'en-US',{month:'long',day:'numeric'});}
+['en','pt','es'].forEach(l=>$('l'+l).addEventListener('click',()=>{lang=l;apply();}));
+$('yes').addEventListener('click',()=>{show(store.get('samba_signup')?'s-code':'s-form');});
+$('skip').addEventListener('click',()=>show('s-menu'));
+$('giftbtn').addEventListener('click',()=>show('s-form'));
+$('formback').addEventListener('click',()=>show('s-menu'));
+['addApple','addGoogle'].forEach(id=>$(id).addEventListener('click',e=>{if($(id).getAttribute('href')==='#'){e.preventDefault();const d=document.querySelector('#s-code .alt');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}}));
+$('tomenu').addEventListener('click',()=>show('s-menu'));
+$('share').addEventListener('click',async()=>{const s=store.get('samba_signup');if(!s)return;const pn=String(s.name||'').trim().split(/\s+/)[0].slice(0,20);const url='https://sambabrazilmiami.com/convite/?ref='+encodeURIComponent(s.code)+(pn?'&de='+encodeURIComponent(pn):'');const t=T[lang];const tx=pn?t.shareTx.replace('{nome}',pn):t.shareTx.replace(/^¡?\{nome\}[^!]*!\s*/,'');
+  try{if(navigator.share){await navigator.share({title:'Samba Brazil',text:tx,url});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(tx+' '+url);$('share').textContent=t.copied;setTimeout(()=>{$('share').textContent=t.refBtn},2000)}catch(e){prompt('',url)}});
+const ccv=()=>{const v=$('cc').value;return v==='other'?$('ccother').value.replace(/\D/g,''):v};
+const phoneOk=()=>{const c=ccv(),n=$('phone').value.replace(/\D/g,'');return c==='1'?n.replace(/^1/,'').length===10:(c.length>=1&&n.length>=6&&(c+n).length<=15)};
+const intl=()=>ccv()!=='1';
+const gate=()=>{$('constx').textContent=intl()?T[lang].consEmail:T[lang].consent;$('emaillb').textContent=intl()?T[lang].email.replace(/\s*\(.*\)/,''):T[lang].email;const ok=$('name').value.trim()&&phoneOk()&&$('consent').checked&&(!intl()||/^\S+@\S+\.\S+$/.test($('email').value.trim()));$('getbtn').disabled=!ok;$('hint').hidden=!!ok;};
+['name','phone','email','consent','cc','ccother'].forEach(id=>{$(id).addEventListener('input',gate);$(id).addEventListener('change',gate);});
+$('cc').addEventListener('change',()=>{$('ccother').hidden=$('cc').value!=='other';$('phone').placeholder=$('cc').value==='1'?'(305) 555-0123':($('cc').value==='55'?'(11) 91234-5678':'');gate();});gate();
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const t=T[lang];const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,''),email=$('email').value.trim();
+  if(!name){$('err').textContent=t.errName;return}
+  if(!phoneOk()){$('err').textContent=t.errPhone;return}
+  if(!$('consent').checked)return;
+  if(intl()&&!email){$('err').textContent=t.errEmailReq;return}
+  if(email&&!/^\S+@\S+\.\S+$/.test(email)){$('err').textContent=t.errEmail;return}
+  $('err').textContent='';$('getbtn').disabled=true;
+  const table=new URLSearchParams(location.search).get('src')==='email'?'900':mesaAtual();
+  try{
+    if(!LIVE){const now=Date.now();store.set('samba_signup',{name,code:'SAMBA-DEMO',from:now+864e5,until:now+15*864e5,status:'demo'});showCode();show('s-code');return;}
+    try{const x=await fetch(PAINEL+'/pub/existe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cc:ccv(),phone,email})});const xd=await x.json();if(xd.existe){$('err').textContent=t.errDup;$('getbtn').disabled=false;return;}}catch(e){}
+    const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref'),origem:(function(){var q=new URLSearchParams(location.search);if(q.get('src')==='email')return 'email';if(q.get('ref'))return 'convite';if(q.has('qr')||q.get('mesa')||/mesa-\d/.test(location.hash))return 'qr';return table!=null?'qr-memoria':'link';})()})});
+    const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
+    store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
+    showCode();show('s-code');
+  }catch(err){$('err').textContent=t.errNet;$('getbtn').disabled=false;}
+});
+if(!LIVE)$('logo').src='https://sambabrazilmiami.com/img/logo.png';
+document.documentElement.dataset.tema=tema;
+// ===== TESTE: vídeos, curtir, estatísticas e "me ajuda a escolher" =====
+const XT={
+  en:{menu:'📋 Menu',vids:'🎬 See how it’s made',like:'Like',how:'See how it’s made',howS:'How it’s made',hwH:'How it’s made',hwP:'Short videos of our dishes, like Reels.',h3H:'On your table',h3P:'See any dish in 3D, real size, right where you sit.',pick:'🎲 Help me pick',
+    q1:'How many of you?',q1s:'A couple of taps and we’ll pick your meal.',p1:'Just me',p2:'Two of us',p3:'3–4 of us',
+    q2:'What are you craving?',c:['Beef','Pork','Chicken','Fish & shrimp','Vegetarian','Anything'],surpr:'just surprise me',back:'‹ Back',
+    spin:'Spinning…',again:'🎲 Spin again',over:'Start over',total:'YOUR MEAL',tap:'Tap a dish to see it',forTwo:'for two',forOne:'for one',
+    stats:'What the system measured (test)',sOpen:'opened',sTime:'time looking',sLike:'liked',sCats:'Categories viewed',sSpin:'Help me pick used',close:'Close',
+    note:'In this test it stays on this phone only. In the real version it adds up all customers in the owner’s panel.'},
+  pt:{menu:'📋 Cardápio',vids:'🎬 Veja como é feito',like:'Curtir',how:'Veja como é feito',howS:'Como é feito',hwH:'Como é feito',hwP:'Vídeos curtos dos nossos pratos, igual ao Reels.',h3H:'Na sua mesa',h3P:'Veja o prato em 3D, em tamanho real, aí na mesa.',pick:'🎲 Me ajuda a escolher',
+    q1:'Quantas pessoas?',q1s:'Dois toques e a gente monta sua refeição.',p1:'Só eu',p2:'Dois',p3:'3 a 4',
+    q2:'Do que você tem vontade?',c:['Carne','Porco','Frango','Peixe e camarão','Vegetariano','Tanto faz'],surpr:'me surpreenda',back:'‹ Voltar',
+    spin:'Sorteando…',again:'🎲 Sortear de novo',over:'Começar de novo',total:'SUA REFEIÇÃO',tap:'Toque num prato para ver',forTwo:'para dois',forOne:'para um',
+    stats:'O que o sistema mediu (teste)',sOpen:'abriu',sTime:'tempo olhando',sLike:'curtiu',sCats:'Categorias vistas',sSpin:'Usou o "me ajuda a escolher"',close:'Fechar',
+    note:'Neste teste fica só neste celular. Na versão final soma todos os clientes no painel do dono.'},
+  es:{menu:'📋 Menú',vids:'🎬 Mira cómo se hace',like:'Me gusta',how:'Mira cómo se hace',howS:'Cómo se hace',hwH:'Cómo se hace',hwP:'Videos cortos de nuestros platos, como en Reels.',h3H:'En tu mesa',h3P:'Mira el plato en 3D, tamaño real, en tu mesa.',pick:'🎲 Ayúdame a elegir',
+    q1:'¿Cuántos son?',q1s:'Dos toques y armamos tu comida.',p1:'Solo yo',p2:'Dos',p3:'3 a 4',
+    q2:'¿Qué se te antoja?',c:['Carne','Cerdo','Pollo','Pescado y camarón','Vegetariano','Lo que sea'],surpr:'sorpréndeme',back:'‹ Atrás',
+    spin:'Girando…',again:'🎲 Girar otra vez',over:'Empezar de nuevo',total:'TU COMIDA',tap:'Toca un plato para verlo',forTwo:'para dos',forOne:'para uno',
+    stats:'Lo que midió el sistema (prueba)',sOpen:'abrió',sTime:'tiempo mirando',sLike:'le gustó',sCats:'Categorías vistas',sSpin:'Usó "ayúdame a elegir"',close:'Cerrar',
+    note:'En esta prueba queda solo en este celular. En la versión final suma todos los clientes en el panel del dueño.'}};
+const X=()=>XT[lang]||XT.en;
+const VIDS=["picanha", "churrasco", "feijoada", "fraldinha", "torresmo", "coxinhas", "frango", "isca", "paodequeijo", "coalho", "caldo", "calabresa", "borboleta", "pasteis", "bacalhau", "calamari", "modacasa", "bife", "strogonoff", "filet", "parmegiana", "milanesa", "caesar", "house", "moqueca", "bobo", "branzino", "fishmilanesa", "camarao", "sugo", "alfredo", "carbonara", "piamontese", "tropeiro", "birobiro", "beefstew", "seaside", "bisteca", "beefbites", "goldenchicken", "gardenstrog", "petit", "pudim", "brigadeiro", "mousse", "churros"];
+const VID=m=>{const k=String(m[5]||'').replace('@','');return VIDS.includes(k)?k:'';};
+const LIKES=store.get('mtLikes')||{};
+const ST=Object.assign({ab:{},tp:{},cat:{},sorteio:0,gira:0},store.get('mtStats')||{});
+const salvaST=()=>store.set('mtStats',ST);
+// ----- estatísticas anônimas enviadas ao painel do dono (só no site oficial) -----
+const MEVON=/(^|\.)sambabrazilmiami\.com$/.test(location.hostname),MEVQ=[];
+const MEVD=(()=>{try{let d=localStorage.getItem('mtDev');if(!d){d=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('mtDev',d);}return d;}catch(x){return 'x'+Math.random().toString(36).slice(2,14);}})();
+function mevFlush(){if(!MEVQ.length)return;const b=JSON.stringify({d:MEVD,e:MEVQ.splice(0,80)});const u='https://samba-painel.rrenanpedroberg.workers.dev/pub/menu-ev';try{if(!(navigator.sendBeacon&&navigator.sendBeacon(u,b)))fetch(u,{method:'POST',body:b,keepalive:true,mode:'no-cors'});}catch(x){}}
+function MEV(ev,k,v){if(!MEVON)return;MEVQ.push([ev,k==null?null:String(k),v||0]);if(MEVQ.length>=25)mevFlush();}
+setInterval(mevFlush,10000);addEventListener('pagehide',mevFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)mevFlush();});
+MEV('visit');
+document.addEventListener('click',ev=>{const a=ev.target.closest('a[rel="ar"]');if(a){MEV('ar',a.dataset.t);return;}if(ev.target.closest('.hw'))MEV('reels');else if(ev.target.closest('#shvid'))MEV('reels',SHEETK!=null?M[SHEETK][1]:null);},true);
+
+let SHEETK=null,SHEET0=0;
+const irVideo=v=>{location.href=(window.__comMesa||String)('videos.html?v='+encodeURIComponent(v)+'&l='+lang);};
+function coracao(x,y){const h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.left=((x||innerWidth/2)-48)+'px';h.style.top=((y||innerHeight/2)-60)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),950);}
+function curtir(nome,forcar,x,y){if(forcar&&LIKES[nome]){coracao(x,y);return;}LIKES[nome]=forcar?1:LIKES[nome]?0:1;MEV('like',nome,LIKES[nome]?1:0);if(!LIKES[nome])delete LIKES[nome];store.set('mtLikes',LIKES);
+  const b=$('shlike');if(b){b.classList.toggle('liked',!!LIKES[nome]);b.textContent=(LIKES[nome]?'❤️ ':'🤍 ')+X().like;}if(LIKES[nome])coracao(x,y);}
+// categoria vista
+{const _s=setOn;setOn=function(k,i){if(String(k)!==cur){const c=k==='new'?'new':T[lang].cats[+k];if(c){ST.cat[c]=(ST.cat[c]||0)+1;salvaST();if(performance.now()>2500)MEV('cat',k==='new'?'New':T.en.cats[+k]);}}return _s(k,i);};}
+// textos que dependem do idioma
+{const _a=apply;apply=function(){_a();$('pickbtn').textContent=X().pick;};}
+$('menu').addEventListener('click',e=>{const v=e.target.closest('.vb');if(v){e.stopPropagation();irVideo(v.dataset.v);}},true);
+let toque=0;
+$('sheet').addEventListener('click',e=>{
+  if(SHEETK==null)return;const nome=M[SHEETK][1];
+  if(e.target.closest('#shlike')){curtir(nome,false,e.clientX,e.clientY);return;}
+  if(e.target.closest('#shvid')){irVideo(VID(M[SHEETK]));return;}
+  if(e.target.closest('.ph')){const t=Date.now();if(t-toque<320){curtir(nome,true,e.clientX,e.clientY);toque=0;}else toque=t;}
+});
+setInterval(()=>{const on=!$('s-menu').hidden&&$('sheet').hidden;$('pickbtn').hidden=!on;$('pickbtn').style.bottom=$('giftbar').hidden?'':'calc(env(safe-area-inset-bottom) + 84px)';},400);
+
+// ----- me ajuda a escolher -----
+const preco=(m,dois)=>{const s=String(m[2]);if(dois){const x=s.match(/\$\s*(\d+(?:\.\d+)?)\s*(?:for two|para dois|para dos)/i)||s.match(/(?:two|dois|dos)[^$]*\$\s*(\d+(?:\.\d+)?)/i);if(x)return +x[1];}const y=s.match(/\$\s*(\d+(?:\.\d+)?)/);return y?+y[1]:0;};
+const temDois=m=>/(two|dois|dos)/i.test(m[2])&&/\$/.test(m[2]);
+const txt=m=>norm(m[1]+' '+m[3]);
+const PREF=[/picanha|beef|steak|bife|fraldinha|carne|cupim|isca|mignon|cavalo|churrasco|feijoada/,/pork|porco|linguica|calabresa|sausage|torresmo|bisteca|ribs|cerdo|pururuca|feijoada|churrasco/,/chicken|frango|pollo|passarinho|coxinha/,/fish|shrimp|camar|salm|branzino|tilap|moqueca|peixe|pescado|lula|calamar/,null,null];
+const comImg=i=>M.map((m,k)=>[m,k]).filter(([m])=>m[0]===i&&m[4]);
+let RECENT=new Set();
+function sorteia(lista,n,usados){const out=[];const pool=lista.filter(([m,k])=>!usados.has(k));for(let j=0;j<n&&pool.length;j++){const w=pool.map(([m])=>(LIKES[m[1]]?3:1)*(RECENT.has(m[1])?0.25:1)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,ix=0;while(ix<w.length-1&&r>w[ix]){r-=w[ix];ix++;}const [x]=pool.splice(ix,1);usados.add(x[1]);out.push(x);}return out;}
+const BEB={en:[['Guaraná',3.9,'🥤'],['Coke',3.5,'🥤'],['Passion fruit juice',7,'🧃'],['Cashew juice',7,'🧃'],['Coconut lemonade',7,'🥥'],['Lemonade',7,'🍋']],
+  pt:[['Guaraná',3.9,'🥤'],['Coca-Cola',3.5,'🥤'],['Suco de maracujá',7,'🧃'],['Suco de caju',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']],
+  es:[['Guaraná',3.9,'🥤'],['Coca-Cola',3.5,'🥤'],['Jugo de maracuyá',7,'🧃'],['Jugo de marañón',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']]};
+const bebK=()=>{const i=M.findIndex(m=>m[0]===13&&/juice/i.test(m[1]));return i<0?null:i;};
+const item=([m,k],dois)=>{const um=!dois&&temDois(m);return {nome:m[1]+(dois?' ('+X().forTwo+')':um?' ('+X().forOne+')':''),curto:m[1],preco:preco(m,dois),img:dish(m).img,k,dois,um};};
+function monta(pessoas,pref){
+  let ent=[0,1].flatMap(comImg);const sob=comImg(12);
+  if(pref===4){const e2=ent.filter(([m])=>![0,1,2,3].some(i=>PREF[i].test(txt(m))));if(e2.length)ent=e2;}
+  const dia=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})).getDay();let pri=[2,3,5,6,11].concat([0,3,6].includes(dia)?[8]:[]).flatMap(comImg);
+  const PRATO_EXTRA=/torresmo de rolo/;pri=pri.concat([0,1].flatMap(comImg).filter(([m])=>PRATO_EXTRA.test(norm(m[1]))));
+  if(pref===4)pri=comImg(11).concat(comImg(6));else if(PREF[pref])pri=pri.filter(([m])=>PREF[pref].test(txt(m)));
+  if(!pri.length)pri=[2,3,5,6].flatMap(comImg);
+  const u=new Set(),r=[],np=pessoas===1?1:pessoas===2?2:4;
+  const add=(arr,dois)=>arr.forEach(x=>r.push(item(x,dois)));
+  if(pessoas===1){add(sorteia(pri,1,u));add(sorteia(Math.random()<.5?ent:sob,1,u));}
+  else{
+    add(sorteia(ent,pessoas===2?1:2,u));
+    const duplos=pri.filter(([m])=>temDois(m));
+    if(duplos.length&&Math.random()<.35){add(sorteia(duplos,pessoas===2?1:1,u),true);if(pessoas>2)add(sorteia(pri,2,u));}
+    else add(sorteia(pri,pessoas===2?2:3,u));
+    add(sorteia(sob,pessoas===2?1:2,u));
+  }
+  const bl=(BEB[lang]||BEB.en).slice().sort(()=>Math.random()-.5);
+  for(let i=0;i<np;i++){const b=bl[i%bl.length];r.push({nome:b[0],curto:b[0],preco:b[1],emo:b[2],k:bebK()});}
+  RECENT=new Set(r.map(x=>x.curto.replace(/ \(.*/,'')));
+  return r;
+}
+let PK={};
+function pkTela(h){$('pkb').innerHTML='<button class="x" type="button" id="pkx">×</button>'+h;$('pkx').onclick=()=>{$('pick').hidden=true;};}
+function passo1(){const t=X();pkTela('<h3>'+esc(t.q1)+'</h3><div class="sub">'+esc(t.q1s)+'</div>'+[[1,t.p1],[2,t.p2],[3,t.p3]].map(([n,l])=>'<button class="op" type="button" data-p="'+n+'">'+esc(l)+'</button>').join('')+'<button class="lnk" type="button" id="surp">'+esc(t.surpr)+'</button>');
+  $('pkb').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PK.p=+b.dataset.p;passo2();});$('surp').onclick=()=>{PK.p=2;PK.pref=5;roda();};}
+function passo2(){const t=X();pkTela('<h3>'+esc(t.q2)+'</h3><div class="sub"></div>'+t.c.map((c,i)=>'<button class="op" type="button" data-c="'+i+'">'+esc(c)+'</button>').join('')+'<button class="lnk" type="button" id="pkb2">'+esc(t.back)+'</button>');
+  $('pkb').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PK.pref=+b.dataset.c;roda();});$('pkb2').onclick=passo1;}
+const tile=x=>x.img?'<div class="tl"><img src="'+x.img+'" alt=""></div>':'<div class="tl emo">'+x.emo+'</div>';
+function roda(again){
+  const t=X();ST.sorteio++;if(again)ST.gira++;salvaST();MEV('pick',PK.pref);
+  const res=monta(PK.p,PK.pref),todos=[0,1,2,3,5,6,11,12].flatMap(comImg).map(x=>item(x));
+  const bebs=(BEB[lang]||BEB.en).map(b=>({emo:b[2]}));
+  const slots=res.map((r,i)=>{const pool=r.emo?bebs:todos;const fake=Array.from({length:26+i*8},()=>pool[Math.floor(Math.random()*pool.length)]);return '<div class="slot"><div class="strip">'+fake.concat([r]).map(tile).join('')+'</div><div class="cap" hidden></div></div>';}).join('');
+  pkTela('<h3>'+esc(t.pick.replace(/^🎲\s*/,''))+'</h3><div class="reels" id="rl">'+slots+'</div><div class="tot" id="tt">&nbsp;<b>&nbsp;</b></div><button class="big" type="button" disabled>'+esc(t.spin)+'</button>');
+  const els=[...$('rl').children];
+  requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach((el,i)=>{const st=el.querySelector('.strip'),n=st.children.length,h=el.clientHeight;const dur=2.4+i*0.6;st.style.transition='transform '+dur+'s cubic-bezier(.22,.08,.12,1)';st.style.transform='translateY(-'+((n-1)*h)+'px)';
+    setTimeout(()=>{const r=res[i],c=el.querySelector('.cap');c.hidden=false;c.innerHTML=esc(r.curto)+'<div class="pr2">$'+r.preco.toFixed(r.preco%1?2:0)+(r.dois?' · '+esc(t.forTwo):r.um?' · '+esc(t.forOne):'')+'</div>';el.classList.add('done');if(i===els.length-1)fim(res);},dur*1000+50);})));
+}
+function fim(res){
+  const t=X(),tot=res.reduce((a,r)=>a+r.preco,0);
+  $('tt').innerHTML=esc(t.total)+'<b>$'+tot.toFixed(2)+'</b>';
+  const b=$('pkb').querySelector('.big');b.disabled=false;b.textContent=t.again;b.onclick=()=>roda(true);
+  b.insertAdjacentHTML('afterend','<div class="lst">'+res.map(r=>'<button type="button"'+(r.k!=null?' data-k="'+r.k+'"':'')+'><span>'+(r.emo?r.emo+' ':'')+esc(r.nome)+'</span><span>$'+r.preco.toFixed(r.preco%1?2:0)+'</span></button>').join('')+'</div><div class="sub" style="margin-top:8px">'+esc(t.tap)+'</div><button class="lnk" type="button" id="pkover">'+esc(t.over)+'</button>');
+  $('pkb').querySelectorAll('.lst [data-k]').forEach(x=>x.onclick=()=>{$('pick').hidden=true;openSheet(+x.dataset.k);});
+  $('pkover').onclick=passo1;
+}
+$('pickbtn').onclick=()=>{PK={};$('pick').hidden=false;passo1();};
+$('pick').addEventListener('click',e=>{if(e.target===$('pick'))$('pick').hidden=true;});
+// ----- painel do teste -----
+document.addEventListener('click',e=>{if(e.target.closest('#tstats'))abreStats();});
+function abreStats(){
+  const t=X(),d=document.createElement('div');d.className='stt';
+  const nomes=[...new Set(Object.keys(ST.ab).concat(Object.keys(LIKES)))].sort((a,b)=>(ST.tp[b]||0)-(ST.tp[a]||0));
+  d.innerHTML='<h3>📊 '+esc(t.stats)+'</h3><p class="sub" style="color:var(--mute);margin-bottom:12px">'+esc(t.note)+'</p>'+
+    (nomes.length?nomes.map(n=>'<div class="r"><span>'+esc(n)+'</span><span>👁 '+(ST.ab[n]||0)+' · ⏱ <b>'+Math.round((ST.tp[n]||0)/1000)+'s</b> · '+(LIKES[n]?'❤️':'🤍')+'</span></div>').join(''):'<div class="r"><span>—</span></div>')+
+    '<h3 style="margin-top:18px;font-size:18px">'+esc(t.sCats)+'</h3>'+Object.entries(ST.cat).sort((a,b)=>b[1]-a[1]).map(([c,n])=>'<div class="r"><span>'+esc(c)+'</span><b>'+n+'</b></div>').join('')+
+    '<div class="r" style="margin-top:12px"><span>'+esc(t.sSpin)+'</span><b>'+ST.sorteio+'</b></div><button class="big" type="button" id="sttx">'+esc(t.close)+'</button>';
+  document.body.appendChild(d);d.querySelector('#sttx').onclick=()=>d.remove();
+}
+// ----- filtros -----
+const FT={en:{f:'Filters',t:'Filter the menu',pr:'Show me',av:'Avoid',clear:'Clear all',done:'Show results',note:'Filters follow our standard recipes. Ingredients can vary — please tell your server about any allergy. Gluten-free and dairy-free tags will be marked by the restaurant before going live.'},
+  pt:{f:'Filtros',t:'Filtrar o cardápio',pr:'Quero ver',av:'Evitar',clear:'Limpar',done:'Ver resultados',note:'Os filtros seguem as receitas padrão. Ingredientes podem variar — avise o garçom sobre alergias. Sem glúten e sem lactose o restaurante vai marcar antes de ir para o ar.'},
+  es:{f:'Filtros',t:'Filtrar el menú',pr:'Quiero ver',av:'Evitar',clear:'Limpiar',done:'Ver resultados',note:'Los filtros siguen las recetas estándar. Los ingredientes pueden variar — avisa al mesero sobre alergias. Sin gluten y sin lácteos los marcará el restaurante antes de publicar.'}};
+const FX=()=>FT[lang]||FT.en;
+const FIL=[
+ {id:'carne',g:'p',l:{en:'🥩 Beef',pt:'🥩 Carne',es:'🥩 Carne'},f:m=>m[0]!==13&&m[0]!==12&&PREF[0].test(txt(m))},
+ {id:'porco',g:'p',l:{en:'🐷 Pork',pt:'🐷 Porco',es:'🐷 Cerdo'},f:m=>m[0]!==13&&m[0]!==12&&PREF[1].test(txt(m))},
+ {id:'frango',g:'p',l:{en:'🍗 Chicken',pt:'🍗 Frango',es:'🍗 Pollo'},f:m=>m[0]!==13&&PREF[2].test(txt(m))},
+ {id:'mar',g:'p',l:{en:'🦐 Fish & shrimp',pt:'🦐 Peixe e camarão',es:'🦐 Pescado y camarón'},f:m=>m[0]!==13&&PREF[3].test(txt(m))},
+ {id:'veg',g:'p',l:{en:'🌱 Vegetarian',pt:'🌱 Vegetariano',es:'🌱 Vegetariano'},f:m=>m[0]===11||m[0]===12||(m[0]===4&&![0,1,2,3].some(i=>PREF[i].test(txt(m))))},
+ {id:'ent',g:'p',l:{en:'🥟 Appetizers',pt:'🥟 Entradas',es:'🥟 Entradas'},f:m=>m[0]===0||m[0]===1},
+ {id:'doce',g:'p',l:{en:'🍮 Desserts',pt:'🍮 Sobremesas',es:'🍮 Postres'},f:m=>m[0]===12},
+ {id:'alc',g:'p',l:{en:'🍺 Drinks with alcohol',pt:'🍺 Bebidas com álcool',es:'🍺 Bebidas con alcohol'},f:m=>m[0]===13&&/beer|cerve|wine|vinho|caipir|sangria|cocktail|drink|margarit|mimosa|chopp/.test(txt(m))},
+ {id:'semalc',g:'p',l:{en:'🧃 Non-alcoholic',pt:'🧃 Sem álcool',es:'🧃 Sin alcohol'},f:m=>m[0]===13&&!/beer|cerve|wine|vinho|caipir|sangria|cocktail|drink|margarit|mimosa|chopp/.test(txt(m))},
+ {id:'semporco',g:'a',l:{en:'🚫 Pork',pt:'🚫 Porco',es:'🚫 Cerdo'},f:m=>!/pork|porco|bacon|torresmo|linguica|calabresa|sausage|presunto|ham|pururuca|cerdo|feijoada/.test(txt(m))},
+ {id:'semmar',g:'a',l:{en:'🚫 Seafood',pt:'🚫 Frutos do mar',es:'🚫 Mariscos'},f:m=>!/shrimp|camar|lula|calamar|marisco|moqueca/.test(txt(m))}
+];
+const FON=new Set(store.get('mtFil')||[]);
+const passa=m=>{const p=FIL.filter(x=>x.g==='p'&&FON.has(x.id)),a=FIL.filter(x=>x.g==='a'&&FON.has(x.id));return (!p.length||p.some(x=>x.f(m)))&&a.every(x=>x.f(m));};
+{const _f=filter;filter=function(){_f();if(!FON.size){fsum();return;}let n=0;
+  document.querySelectorAll('#menu .cat').forEach(sec=>{if(sec.dataset.k==='new'){sec.hidden=true;return;}let v=0;sec.querySelectorAll('.item').forEach(it=>{const ix=it.dataset.ix;if(ix!=null&&!it.hidden&&!passa(M[+ix]))it.hidden=true;if(!it.hidden)v++;});sec.hidden=!v;n+=v;});
+  $('count').hidden=false;$('count').textContent=n+' '+T[lang].results;$('empty').hidden=!!n;fsum();};}
+function fsum(){const t=FX();$('frow').innerHTML='<button type="button" class="fx'+(FON.size?' on':'')+'" id="fbtn">☰ '+esc(t.f)+(FON.size?' · '+FON.size:'')+'</button>';}
+function fAbre(){const t=FX();const cnt=x=>M.filter(m=>x.g==='p'?x.f(m):!x.f(m)).length;
+  const ch=g=>'<div class="chips">'+FIL.filter(x=>x.g===g).map(x=>'<button type="button" class="chip'+(FON.has(x.id)?' on':'')+'" data-fi="'+x.id+'">'+esc(x.l[lang]||x.l.en)+'<small>'+(g==='p'?cnt(x):'')+'</small></button>').join('')+'</div>';
+  $('fbox').innerHTML='<h3>'+esc(t.t)+'</h3><h4>'+esc(t.pr)+'</h4>'+ch('p')+'<h4>'+esc(t.av)+'</h4>'+ch('a')+'<p class="fnote">'+esc(t.note)+'</p><div class="fbt"><button type="button" class="lnk" id="fcl">'+esc(t.clear)+'</button><button type="button" class="big" id="fok">'+esc(t.done)+'</button></div>';
+  $('filt').hidden=false;}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#fbtn')){fAbre();return;}
+  const o=e.target.closest('[data-fo]');if(o){FON.delete(o.dataset.fo);store.set('mtFil',[...FON]);filter();return;}
+  const c=e.target.closest('[data-fi]');if(c){const id=c.dataset.fi;FON.has(id)?FON.delete(id):FON.add(id);c.classList.toggle('on');ST.fil=ST.fil||{};if(FON.has(id)){ST.fil[id]=(ST.fil[id]||0)+1;salvaST();MEV('fil',id);}return;}
+  if(e.target.closest('#fcl')){FON.clear();$('fbox').querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));return;}
+  if(e.target.closest('#fok')||e.target===$('filt')){$('filt').hidden=true;store.set('mtFil',[...FON]);filter();scrollTo({top:0});}
+});
+
+// ----- idioma automático + links discretos no rodapé -----
+{const r=document.querySelector('.review');if(r){r.insertAdjacentHTML('afterend','<p class="lgs"><a href="#" data-lg="en">English</a> · <a href="#" data-lg="pt">Português</a> · <a href="#" data-lg="es">Español</a>'+(QS.get('stats')==='1'?'<br><button type="button" class="tst" id="tstats">📊 estatísticas</button>':'')+'</p>');}
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-lg]');if(!a)return;e.preventDefault();lang=a.dataset.lg;try{localStorage.setItem('mtLang',lang)}catch(x){}apply();scrollTo({top:0});});}
+
+// ===== PEDIDO PELO CELULAR — TESTE (nada é enviado para a cozinha) =====
+const PED_TESTE=true;
+const OT={
+en:{add:'Add',addOrder:'Add to order',req:'Required',choose:'Choose one',chooseN:'Choose {n}',opt:'Optional',size:'Size',one:'For one',two:'For two',ponto:'How would you like it cooked?',sides:'Your two sides',side1:'Your side',meat:'Choose your protein',flav:'Flavor',extras:'Extras',note:'Notes for the kitchen',notePh:'e.g. no onion',cart:'Your order',view:'View order',items:'items',total:'Subtotal',send:'Send to the kitchen',remove:'Remove',empty:'Your order is empty.',table:'Table',tableAsk:'What is your table number?',taxNote:'Tax and service are added on your bill. Your server will bring the check.',appH:'While your dish is being prepared…',appP:'How about something to open your appetite?',drkH:'And what are we drinking today?',drkP:'Fresh, cold and made to order.',no:'No, thanks',pairs:'Goes great with your order',fries:'Add a side of french fries 🍟',friesSub:'Already comes with rice, beans, farofa and vinaigrette.',friesFj:'Your feijoada already comes with rice, farofa, collard greens, pork rinds and orange.',more:'Learn more',okH:'Order sent to the kitchen! 🔥',okP:'Your server will check on you soon. Want anything else? Just add it here.',testH:'🧪 Test — nothing was sent',testP:'In the live version this order goes straight to the kitchen printer and opens on your table in Clover. Ticket preview:',close:'Close',keep:'Keep browsing',need:'Choose: ',hint:'Tap + to add to your order'},
+pt:{add:'Adicionar',addOrder:'Adicionar ao pedido',req:'Obrigatório',choose:'Escolha um',chooseN:'Escolha {n}',opt:'Opcional',size:'Tamanho',one:'Para 1',two:'Para 2',ponto:'Qual o ponto da carne?',sides:'Seus 2 acompanhamentos',side1:'Seu acompanhamento',meat:'Escolha a proteína',flav:'Sabor',extras:'Extras',note:'Observação para a cozinha',notePh:'ex.: sem cebola',cart:'Seu pedido',view:'Ver pedido',items:'itens',total:'Subtotal',send:'Enviar para a cozinha',remove:'Remover',empty:'Seu pedido está vazio.',table:'Mesa',tableAsk:'Qual é o número da sua mesa?',taxNote:'Impostos e serviço entram na conta. O garçom leva a conta na mesa.',appH:'Enquanto seu prato fica pronto…',appP:'Que tal alguma coisa para abrir o apetite?',drkH:'E pra beber hoje?',drkP:'Gelado, fresquinho e feito na hora.',no:'Não, obrigado',pairs:'Combina com seu pedido',fries:'Adicionar uma porção de batata frita 🍟',friesSub:'Já vem com arroz, feijão, farofa e vinagrete.',friesFj:'Sua feijoada já vem com arroz, farofa, couve, torresmo e laranja.',more:'Saiba mais',okH:'Pedido enviado para a cozinha! 🔥',okP:'O garçom já vem ver vocês. Quer mais alguma coisa? É só adicionar aqui.',testH:'🧪 Teste — nada foi enviado',testP:'Na versão final este pedido vai direto para a impressora da cozinha e fica aberto na mesa no Clover. Prévia do ticket:',close:'Fechar',keep:'Continuar vendo',need:'Escolha: ',hint:'Toque no + para adicionar ao pedido'},
+es:{add:'Agregar',addOrder:'Agregar al pedido',req:'Obligatorio',choose:'Elige uno',chooseN:'Elige {n}',opt:'Opcional',size:'Tamaño',one:'Para uno',two:'Para dos',ponto:'¿Término de la carne?',sides:'Tus 2 acompañantes',side1:'Tu acompañante',meat:'Elige la proteína',flav:'Sabor',extras:'Extras',note:'Nota para la cocina',notePh:'ej.: sin cebolla',cart:'Tu pedido',view:'Ver pedido',items:'artículos',total:'Subtotal',send:'Enviar a la cocina',remove:'Quitar',empty:'Tu pedido está vacío.',table:'Mesa',tableAsk:'¿Cuál es el número de tu mesa?',taxNote:'Impuestos y servicio se agregan a la cuenta. Tu mesero te lleva la cuenta.',appH:'Mientras tu plato está listo…',appP:'¿Qué tal algo para abrir el apetito?',drkH:'¿Y qué vamos a tomar hoy?',drkP:'Fresco, frío y hecho al momento.',no:'No, gracias',pairs:'Combina con tu pedido',fries:'Agregar una porción de papas fritas 🍟',friesSub:'Ya viene con arroz, frijoles, farofa y vinagreta.',friesFj:'Tu feijoada ya viene con arroz, farofa, col, chicharrón y naranja.',more:'Saber más',okH:'¡Pedido enviado a la cocina! 🔥',okP:'Tu mesero pasará pronto. ¿Quieres algo más? Solo agrégalo aquí.',testH:'🧪 Prueba — no se envió nada',testP:'En la versión final este pedido va directo a la impresora de la cocina y queda abierto en tu mesa en Clover. Vista previa:',close:'Cerrar',keep:'Seguir viendo',need:'Elige: ',hint:'Toca + para agregar a tu pedido'}};
+const O=()=>OT[lang]||OT.en;
+// rótulos dos modificadores do Clover (o valor enviado continua o nome do Clover)
+const LB={'FOR ONE':['For one','Para 1','Para uno'],'FOR TWO':['For two','Para 2','Para dos'],'RARE':['Rare','Mal passada','Roja'],'MEDIUM RARE':['Medium rare','Ao ponto para mal','Término medio-rojo'],'MEDIUM':['Medium','Ao ponto','Término medio'],'MEDIUM WELL':['Medium well','Ao ponto para bem','Tres cuartos'],'WELL DONE':['Well done','Bem passada','Bien cocida'],
+'Batata Frita':['French fries','Batata frita','Papas fritas'],'Pure de Batata':['Mashed potatoes','Purê de batata','Puré de papa'],'Beans':['Pinto beans','Feijão','Frijoles'],'Vinagrete':['Vinaigrette','Vinagrete','Vinagreta'],'SALADA PEQUENa':['Side salad','Salada pequena','Ensalada pequeña'],'Farofa':['Farofa','Farofa','Farofa'],'Salada de Maionese':['Potato salad','Salada de maionese','Ensalada de papa'],'Banana Frita':['Fried banana','Banana frita','Plátano frito'],'Mandioca Frita':['Fried yuca','Mandioca frita','Yuca frita'],'Polenta Frita':['Fried polenta','Polenta frita','Polenta frita'],'Collard Greens':['Collard greens','Couve','Col rizada'],'Fried Eggs':['Fried eggs','Ovos fritos','Huevos fritos'],'MAC & CHEESE':['Mac & cheese','Mac & cheese','Mac & cheese'],
+'BEEF':['Beef','Carne','Res'],'CHICKEN':['Chicken','Frango','Pollo'],'SHRIMP':['Shrimp','Camarão','Camarón'],'VEGETARIAN':['Vegetarian','Vegetariano','Vegetariano'],'BIFE':['Beef','Bife','Res'],'FRANGO':['Chicken','Frango','Pollo'],'FILLET MIGNON':['Filet mignon','Filé mignon','Filete mignon'],'FISH':['Fish','Peixe','Pescado'],'MISTA':['Mixed','Mista','Mixta'],
+'CARNE':['Beef','Carne','Res'],'QUEIJO':['Cheese','Queijo','Queso'],'FRANGO CATUPIRY':['Chicken & catupiry','Frango com catupiry','Pollo con catupiry'],'GARLIC SAUCE':['Garlic sauce','Molho de alho','Salsa de ajo'],
+'Chicken':['Chicken','Frango','Pollo'],'Shrimp':['Shrimp','Camarão','Camarón'],'Beef':['Beef','Carne','Res'],'Add Chicken':['Add chicken','Com frango','Con pollo'],'Add Shrimp':['Add shrimp','Com camarão','Con camarón'],
+'Lime':['Lime','Limão','Limón'],'Passion Fruit':['Passion fruit','Maracujá','Maracuyá'],'Cashew':['Cashew','Caju','Marañón'],'Coconut Lemonade':['Coconut lemonade','Limonada suíça de coco','Limonada de coco'],'Lemonade':['Lemonade','Limonada','Limonada'],'Orange':['Fresh orange','Laranja','Naranja'],'Pineapple Mint':['Pineapple mint','Abacaxi com hortelã','Piña con menta'],
+'SEM ACUCAR':['No sugar','Sem açúcar','Sin azúcar'],'COM ADOCANTE':['With sweetener','Com adoçante','Con endulzante'],'SEM GELO':['No ice','Sem gelo','Sin hielo'],'GRAPE':['Grape','Uva','Uva'],'GUAVA':['Guava','Goiaba','Guayaba'],'CASHEW':['Cashew','Caju','Marañón'],'PASSION FRUIT':['Passion fruit','Maracujá','Maracuyá'],'Alfredo Kids':['Alfredo sauce','Molho Alfredo','Salsa Alfredo']};
+const lb=s=>{const x=LB[s];return x?x[{en:0,pt:1,es:2}[lang]||0]:s;};
+const usd=c=>'$'+(c/100).toFixed(2).replace(/\.00$/,'');
+// grupos de modificadores (gid = id do grupo no Clover)
+const G_PONTO={gid:'X9SPA4CHASK7W',t:'ponto',req:1,max:1,o:[['RARE',0],['MEDIUM RARE',0],['MEDIUM',0],['MEDIUM WELL',0],['WELL DONE',0]]};
+const G_SIDES=n=>({gid:'A5N558F4STNCC',t:n===1?'side1':'sides',req:n,max:n,o:[['Batata Frita',0],['Pure de Batata',0],['Beans',0],['Vinagrete',0],['SALADA PEQUENa',0],['Farofa',0],['Banana Frita',200],['Mandioca Frita',200],['Polenta Frita',200],['Collard Greens',200],['Fried Eggs',200],['Salada de Maionese',200],['MAC & CHEESE',200]]});
+const G_ALHO={gid:'RDSXQFFCB9AQ0',t:'extras',req:0,max:1,o:[['GARLIC SAUCE',0]]};
+const G_ENT={gid:'NX2DGRHJHKKMT',auto:'ENTRADA'};
+const G_PASTA={gid:'M24JF6E999NGR',t:'extras',req:0,max:1,o:[['Chicken',600],['Shrimp',700],['Beef',800]]};
+const G_SALAD={gid:'9SDGPKVFK4B14',t:'extras',req:0,max:1,o:[['Add Chicken',600],['Add Shrimp',700],['Beef',800]]};
+const sz=(gid,a,b)=>({gid,t:'size',req:1,max:1,o:[['FOR ONE',a],['FOR TWO',b]]});
+const one=(gid,t,o)=>({gid,t,req:1,max:1,o});
+// tipo: a=entrada, m=prato principal, s=acompanhamento, d=bebida, x=sobremesa, k=kids
+const it=(id,c,tp,g,x)=>Object.assign({id,c,tp,g:g||[]},x||{});
+const P={
+'Coxinhas':it('78GXXM5MMVMD0',1200,'a',[G_ALHO,G_ENT]),
+'Frango à Passarinho':it('AW4FER0J07FWC',1600,'a',[G_ALHO,G_ENT]),
+'Isca de Picanha':it('TKZH697FKAW2R',2200,'a',[G_PONTO,G_ENT]),
+'Pão de Queijo':it('9WCG2E957RSAJ',1200,'a',[G_ENT]),
+'Queijo Coalho':it('KK3JDWZMZB6PT',1100,'a',[G_ENT]),
+'Caldo de Feijão':it('JWP1C31MXFR04',900,'a',[G_ENT]),
+'Calabresa Acebolada':it('2VEA3QHFY6XEA',1600,'a',[G_ENT]),
+'Camarão Borboleta':it('9RKATD2ZNY3BY',1600,'a',[G_ALHO,G_ENT]),
+'Pastéis':it('ZMHHB7T8WCRBM',900,'a',[{gid:'F125B227MCF2A',t:'flav',req:1,max:2,o:[['CARNE',0],['QUEIJO',0],['FRANGO CATUPIRY',0]]},G_ENT]),
+'Torresmo de Rolo':it('YVHBQ7ERMG8RW',1700,'a',[G_ENT]),
+'Bacalhau':it('PBCEQ7FJFKB6G',1800,'a',[G_ALHO,G_ENT]),
+'Calamari':it('3QCXA832YV9M4',1600,'a',[G_ALHO,G_ENT]),
+'Churrasco Misto':it('BKSMH32BVCRWP',0,'m',[sz('KBNFDRXE8658J',3000,4700),G_PONTO],{fr:1}),
+'Picanha':it('3HR4FHCKK5MNY',0,'m',[sz('SWE60GVHMY9PP',3200,4900),G_PONTO],{fr:1}),
+'Fraldinha':it('GS6VQ9SB287YT',0,'m',[sz('MZ5XSYGXP7K12',3300,5400),G_PONTO],{fr:1}),
+'Moda da Casa':it('KQXSJ8B0RZ6A6',0,'m',[one('2SZHJ735Q4GP4','meat',[['BEEF',2300],['CHICKEN',1900]]),Object.assign({},G_PONTO,{if:['2SZHJ735Q4GP4','BEEF']}),G_SIDES(2)]),
+'Bife a Cavalo':it('NR17ZEM9G4J18',2600,'m',[G_PONTO,G_SIDES(2)]),
+'Strogonoff':it('QE67NQJ0CR9M6',0,'m',[one('J2V8GJ9ZSP66T','meat',[['BEEF',2700],['CHICKEN',2600],['SHRIMP',2900]])]),
+'Filet Mignon Wine Sauce':it('TZ0A9B217ET0E',3300,'m',[G_PONTO]),
+'Parmegiana':it('FSAJCFHR02Z8Y',0,'m',[one('1E3XMERF1VZ6C','meat',[['BIFE',3000],['FRANGO',2600],['FILLET MIGNON',3500]]),G_SIDES(2)]),
+'Chicken Milanesa':it('G115BEHPH1144',0,'m',[{gid:'4K5NP6H7VQJ8R',fix:['FRANGO',2200]},G_SIDES(2)],{c0:2200}),
+'Caesar Salad':it('E59R7WC6QQJAG',900,'m',[G_SALAD]),
+'House Salad':it('1V07CA1TZ6J1Y',1100,'m',[G_SALAD]),
+'Moqueca':it('M22V1KS38Z5MP',0,'m',[one('VR9EBBP3F7AF2','meat',[['FISH',2800],['SHRIMP',3200],['MISTA',3000]])]),
+'Bobó de Camarão':it('9F289D5W74RNJ',3000,'m'),
+'Branzino Fillet':it('ZJ95XH61ADQ60',3000,'m',[G_SIDES(2)]),
+'Fish Milanesa':it('G115BEHPH1144',0,'m',[{gid:'4K5NP6H7VQJ8R',fix:['FISH',2300]},G_SIDES(2)],{c0:2300}),
+'Camarão à Piamontese':it('7TZC5AM99C9PC',2900,'m',[G_SIDES(1)]),
+'Ao Sugo':it('QKFGF6S4NK362',1490,'m',[G_PASTA]),
+'Alfredo':it('0ZCEKG0N8Z7XP',1700,'m',[G_PASTA]),
+'Carbonara':it('QCDCW283WECSW',2100,'m',[G_PASTA]),
+'Piamontese Rice':it('99QPKF40SFQNP',0,'s',[{gid:'984YSHRQQV2FE',t:'size',req:1,max:1,o:[['FOR ONE',700],['FOR TWO',1200]]}]),
+'Feijão Tropeiro':it('1FA8V2F46S3BE',0,'s',[sz('XR980BYRENE96',800,1300)]),
+'Biro Biro Rice':it('AEDF9TV0GES7T',0,'s',[{gid:'A7C961QSY15BP',t:'size',req:1,max:1,o:[['FOR ONE',700],['FOR TWO',1200]]}]),
+'Classic sides':{list:[['Pinto beans','687Z7E6TCXRC6',500],['Farofa','AGT637XX32RS0',400],['French fries','QFTVJ5T43WSZC',500],['Mashed potato','F2G0RYWYXE6TY',500],['Side salad','EYT84HRRNQC48',500],['Vinaigrette','Y62Y4AWK2MA0E',400]],tp:'s'},
+'Premium sides':{list:[['Extra white rice','JRHFZF7BYFRRA',400],['Mac & cheese','EFM4E4JE0N4K0',700],['Collard greens','X2G516Z1K685P',500],['Fried polenta','J8906FXJ80DGW',600],['Fried yuca','07GSETCKQ7Y8E',600],['Fried banana','5QWE9EWBXQPR4',400],['Fried eggs','88PGXEMC02BE6',400],['Potato sticks','JM23VN67H4Q5G',500],['Potato salad','WTRXC6ZBE2XP6',500]],tp:'s'},
+'Feijoada':{pick:[['FOR ONE','ZABNC5QFTZ5WJ',2500],['FOR TWO','E5X14HPGS88QR',4200]],tp:'m',fr:1},
+"Grandma's Beef Stew":it('4KMFY32Q79CXG',1600,'m'),
+'Seaside Fish Strips':it('CGE2GXR3R0G62',1500,'m'),
+'Pork Selection':it('07JY1QV7DEJAM',1600,'m'),
+'Brazilian Beef Bites':it('KYFWHZDSMGF4C',1600,'m'),
+'Golden Chicken Strips':it('RX6222F2JXY5A',1500,'m'),
+'Chicken Fingers':it('N3FNMWSEK4WBP',1190,'k'),
+'Mini Beef Bites':it('NBK3A7YYHYPYJ',1200,'k'),
+'Pasta':it('J41263TX0MJ5Y',990,'k',[{gid:'A5GA41CY9S9BG',t:'extras',req:0,max:1,o:[['Alfredo Kids',200]]}]),
+'Mac & Cheese':it('67K4A7C24TPK8',700,'k'),
+'Garden Strogonoff':it('QE67NQJ0CR9M6',0,'m',[{gid:'J2V8GJ9ZSP66T',fix:['VEGETARIAN',2400]}],{c0:2400}),
+'Petit Gâteau':it('HM9CHZ0YSB50J',1200,'x'),
+'Pudim':it('M6555RJYJQTST',700,'x'),
+'Brigadeiro':it('2K7JPEP747NHR',375,'x'),
+'Mousse de Maracujá':it('63N66AXGKKWKY',700,'x'),
+'Churros Ice Cream':it('H378FH9W2CCJ8',1200,'x'),
+'Caipirinha':it('HEN7YSBD1XHP6',1090,'d',[one('C994PWRJBP10Y','flav',[['Lime',0],['Passion Fruit',0],['Cashew',0],['Coconut Lemonade',0]])]),
+'Soft drinks':{list:[['Coke','YX2T9VQ3F6ZVT',350],['Coke Zero','1YTD26CP9YMFJ',350],['Sprite','N5KKG8Q0S26FW',350],['Guaraná','HJH6P59FGJBS8',390],['Guaraná Diet','1CV4TP3S03G82',390]],tp:'d'},
+'Juices':it('J1S4B5JKCCC6P',0,'d',[one('NVR5Q3W5TP6CY','flav',[['Passion Fruit',700],['Cashew',700],['Coconut Lemonade',700],['Lemonade',700],['Orange',800],['Pineapple Mint',700]]),{gid:'WC47W19D2E630',t:'extras',req:0,max:3,o:[['SEM ACUCAR',0],['COM ADOCANTE',0],['SEM GELO',0]]}]),
+'Bottled juices & water':{list:[['Coconut water','RPH3KKVTBAX8W',700],['Sparkling water','FRAKYKRR4WE5P',350],['Spring water 0.5L','YWZT8PQBQCGD2',400],['Spring water 1L','8EKJ1CKBSG288',700],['Bottled juice','VMX5CM66JP62A',0,[one('AQYPQ4HVRNPVJ','flav',[['GUAVA',500],['CASHEW',500],['GRAPE',500],['PASSION FRUIT',500]])]]],tp:'d'},
+'Beers':{list:[['Heineken','55685MV9GJ6VT',700],['Corona','9GG07FT4KA0FJ',700],['Stella','DR9VE1YRPD8VG',700],['Brahma','5YHF0HR5NQ1CG',700],['Blue Moon','16Z6KZ700BV7W',700],['Bud Light','1RWP02PD3ERBY',700]],tp:'d'},
+'Wine':{list:[['Wine — glass','0AXDBQ1HNKW2J',800],['Wine — bottle','72HGBX5H7F0BJ',2800]],tp:'d'},
+'Margherita':it('EMYBYHAF352JC',2490,'m'),'Mozzarella':it('XXM9MCAYTEQDP',2490,'m'),'Pepperoni':it('370W2QRJWBTRW',2690,'m'),'Calabresa':it('K249MBKDKYWZM',2790,'m'),'Vegetarian':it('39X5JK73C04XY',2790,'m'),'Four Cheeses':it('KA1EC12SKBX54',2990,'m'),'Portuguese':it('ZDSFF2N5NN412',2990,'m'),'Tuna & Onion':it('ZSNQN0YT7NW2C',2990,'m'),'Pantaneira • Coalho e Mel':it('ZPCZ3XX78AV7C',3190,'m'),'Canadian Ham & Catupiry':it('R8Y558E7VHHEE',3290,'m'),'Chicken Catupiry':it('6006FZ9761814',3290,'m'),'Hearts of Palm Catupiry':it('A0GJRAVY250M8',3290,'m'),'Pantaneira • Catupiry':it('P3WR64RY5AXGM',3390,'m'),'Brigadeiro Pizza 10"':it('Q97DZSCA6GQGG',1990,'x'),'Beijinho Pizza 10"':it('D9X6JDQQDEMBT',1990,'x'),'Churros Pizza 10"':it('HZ9Z71VZRHQBR',1990,'x')
+};
+// Caipirinha não estava no cardápio do QR: entra em Bebidas
+if(!M.some(m=>m[1]==='Caipirinha'))M.push([13,'Caipirinha','$10.90','The Brazilian classic with cachaça and fresh lime. Also passion fruit, cashew or coconut lemonade.','','']);
+const FRIES=['QFTVJ5T43WSZC',500];
+// ----- "Saiba mais": perguntas que os clientes sempre fazem -----
+const Q={
+farofa:{en:['What is farofa?','Toasted cassava flour, sautéed with butter, bacon and spices. Brazilians sprinkle it over rice and beans for crunch and flavor — try it!'],pt:['O que é farofa?','Farinha de mandioca torrada na manteiga com bacon e temperos. O brasileiro joga por cima do arroz com feijão para dar crocância e sabor — experimente!'],es:['¿Qué es la farofa?','Harina de yuca tostada con mantequilla, tocino y especias. Los brasileños la echan sobre el arroz y los frijoles para darle textura y sabor. ¡Pruébala!']},
+vina:{en:['What is vinaigrette?','A fresh Brazilian salsa of tomato, onion and bell pepper with vinegar and olive oil — perfect with grilled meat.'],pt:['O que é o vinagrete?','Molho fresco de tomate, cebola e pimentão com vinagre e azeite — combina demais com carne na brasa.'],es:['¿Qué es la vinagreta?','Salsa fresca brasileña de tomate, cebolla y pimiento con vinagre y aceite de oliva, perfecta con carne asada.']},
+picanha:{en:['What is picanha?','The king of Brazilian barbecue: the top sirloin cap, with its fat cap that melts on the grill and keeps the meat juicy. Best enjoyed medium rare or medium.'],pt:['O que é picanha?','A rainha do churrasco brasileiro: a capa do contrafilé (top sirloin cap), com a capinha de gordura que derrete na brasa e deixa a carne suculenta. Fica perfeita ao ponto.'],es:['¿Qué es la picanha?','La reina del asado brasileño: la tapa del lomo (top sirloin cap), con su capa de grasa que se derrite en la parrilla y deja la carne jugosa. Ideal término medio.']},
+fraldinha:{en:['What cut is fraldinha?','Flank/bottom sirloin flap — a juicy, well-marbled cut with long fibers, very popular in Brazilian churrascarias.'],pt:['Que corte é a fraldinha?','A fraldinha (flap steak) é um corte suculento e marmorizado, de fibras longas, muito amado nas churrascarias.'],es:['¿Qué corte es la fraldinha?','Es el vacío (flap steak): un corte jugoso y marmoleado, de fibras largas, muy popular en las churrasquerías brasileñas.']},
+churrasco:{en:['What comes in the Churrasco Misto?','A mixed grill: picanha, chicken, pork and Brazilian sausage, with rice, beans, farofa and vinaigrette. The "for two" is a real feast.'],pt:['O que vem no Churrasco Misto?','Uma mistura da brasa: picanha, frango, porco e linguiça, com arroz, feijão, farofa e vinagrete. O "para 2" é um banquete.'],es:['¿Qué trae el Churrasco Misto?','Una parrillada: picanha, pollo, cerdo y salchicha brasileña, con arroz, frijoles, farofa y vinagreta. El "para dos" es un banquete.']},
+feijoada:{en:['What is feijoada?','Brazil\'s national dish: black beans slow-cooked with pork and dried beef. Served with rice, farofa, collard greens, pork rinds and orange slices — the orange balances the richness.'],pt:['O que é feijoada?','O prato nacional do Brasil: feijão preto cozido devagar com carnes de porco e carne seca. Vem com arroz, farofa, couve, torresmo e laranja — a laranja equilibra o sabor.'],es:['¿Qué es la feijoada?','El plato nacional de Brasil: frijoles negros cocinados lentamente con cerdo y carne seca. Con arroz, farofa, col, chicharrón y naranja, que equilibra el sabor.']},
+strog:{en:['How is strogonoff made?','The Brazilian way: tender meat in a creamy sauce of cream, tomato and mushrooms, served with white rice and crunchy shoestring potatoes on top.'],pt:['Como é feito o strogonoff?','Do jeito brasileiro: carne macia num molho cremoso de creme de leite, tomate e cogumelos, com arroz branco e batata palha crocante por cima.'],es:['¿Cómo se prepara el strogonoff?','Al estilo brasileño: carne tierna en una salsa cremosa de crema, tomate y champiñones, con arroz blanco y papitas crujientes encima.']},
+coxinha:{en:['What is a coxinha?','Brazil\'s favorite snack: shredded chicken wrapped in a soft dough, shaped like a drumstick, breaded and fried until golden.'],pt:['O que é coxinha?','O salgado favorito do Brasil: frango desfiado envolto numa massa macia em formato de coxa, empanado e frito até dourar.'],es:['¿Qué es la coxinha?','El bocadillo favorito de Brasil: pollo desmenuzado envuelto en una masa suave con forma de muslo, empanizado y frito.']},
+pdq:{en:['What is pão de queijo?','Brazilian cheese bread made with cassava flour — crispy outside, chewy and cheesy inside. Naturally gluten-free.'],pt:['O que é pão de queijo?','Feito com polvilho e queijo — casquinha crocante e miolo macio e puxa-puxa. Naturalmente sem glúten.'],es:['¿Qué es el pão de queijo?','Pan de queso brasileño hecho con almidón de yuca: crujiente por fuera, suave y elástico por dentro. Sin gluten.']},
+coalho:{en:['What is queijo coalho?','A firm Brazilian cheese that doesn\'t melt — it gets golden and squeaky on the grill. Beach food in Brazil!'],pt:['O que é queijo coalho?','Queijo firme que não derrete: doura na brasa e fica rangendo no dente. Clássico de praia no Brasil!'],es:['¿Qué es el queijo coalho?','Un queso firme que no se derrite: se dora en la parrilla. ¡Comida de playa en Brasil!']},
+moqueca:{en:['What is moqueca?','A Bahian seafood stew cooked with coconut milk, tomatoes, peppers, cilantro and dendê (palm) oil. Comes with rice.'],pt:['O que é moqueca?','Ensopado baiano de peixe/camarão com leite de coco, tomate, pimentão, coentro e azeite de dendê. Acompanha arroz.'],es:['¿Qué es la moqueca?','Guiso bahiano de mariscos con leche de coco, tomate, pimiento, cilantro y aceite de dendê (palma). Con arroz.']},
+bobo:{en:['What is bobó de camarão?','Shrimp in a velvety cream of cassava and coconut milk with dendê oil — a classic from Bahia.'],pt:['O que é bobó de camarão?','Camarão num creme aveludado de mandioca com leite de coco e dendê — clássico da Bahia.'],es:['¿Qué es el bobó de camarão?','Camarones en una crema suave de yuca y leche de coco con aceite de dendê, un clásico de Bahía.']},
+pastel:{en:['What is a pastel?','A thin, crispy fried pastry, the classic Brazilian street-market snack. Choose beef, cheese or chicken with catupiry (creamy Brazilian cheese).'],pt:['O que é pastel?','Massa fininha e crocante, frita na hora — o clássico da feira. Carne, queijo ou frango com catupiry.'],es:['¿Qué es el pastel?','Una masa fina y crujiente frita al momento, el clásico de las ferias brasileñas. De carne, queso o pollo con catupiry.']},
+torresmo:{en:['What is torresmo de rolo?','Pork belly rolled, slow-roasted and fried until the skin crackles. Crunchy outside, tender inside.'],pt:['O que é torresmo de rolo?','Barriga de porco enrolada, assada devagar e frita até a pele pururucar. Crocante por fora, macio por dentro.'],es:['¿Qué es el torresmo de rolo?','Panceta enrollada, asada lentamente y frita hasta que la piel cruje. Crujiente por fuera, tierna por dentro.']},
+caldo:{en:['What is caldo de feijão?','A warm, creamy bean soup with bacon and garlic — Brazilians drink it as a starter.'],pt:['O que é caldo de feijão?','Caldinho cremoso de feijão com bacon e alho — o brasileiro toma de entrada.'],es:['¿Qué es el caldo de feijão?','Una sopa cremosa de frijoles con tocino y ajo, que en Brasil se toma de entrada.']},
+tropeiro:{en:['What is feijão tropeiro?','Beans tossed with bacon, sausage, eggs, collard greens and farofa — food of the old cattle drivers (tropeiros) of Minas Gerais.'],pt:['O que é feijão tropeiro?','Feijão misturado com bacon, linguiça, ovos, couve e farofa — comida dos antigos tropeiros de Minas Gerais.'],es:['¿Qué es el feijão tropeiro?','Frijoles mezclados con tocino, salchicha, huevo, col y farofa, la comida de los antiguos arrieros de Minas Gerais.']},
+caipi:{en:['What is a caipirinha?','Brazil\'s national cocktail: cachaça (sugar-cane spirit) with fresh lime and sugar over ice. 21+ only.'],pt:['O que é caipirinha?','O drinque nacional: cachaça com limão espremido, açúcar e gelo. Só para maiores de 21.'],es:['¿Qué es la caipirinha?','El cóctel nacional de Brasil: cachaça (aguardiente de caña) con limón, azúcar y hielo. Solo mayores de 21.']},
+guarana:{en:['What is Guaraná?','Brazil\'s most popular soda, made from the Amazon guaraná fruit — sweet and fruity.'],pt:['O que é Guaraná?','O refrigerante mais amado do Brasil, feito do fruto guaraná da Amazônia.'],es:['¿Qué es el Guaraná?','El refresco más popular de Brasil, hecho del fruto guaraná de la Amazonía, dulce y afrutado.']},
+catupiry:{en:['What is catupiry?','A creamy, mild Brazilian cheese spread — Brazilians love it with chicken.'],pt:['O que é catupiry?','O requeijão cremoso mais famoso do Brasil — combinação clássica com frango.'],es:['¿Qué es el catupiry?','Un queso crema brasileño, suave y cremoso; los brasileños lo aman con pollo.']}};
+const QK={'Picanha':['picanha','farofa','vina'],'Churrasco Misto':['churrasco','picanha','farofa'],'Fraldinha':['fraldinha','farofa','vina'],'Feijoada':['feijoada','farofa'],'Strogonoff':['strog'],'Garden Strogonoff':['strog'],'Coxinhas':['coxinha'],'Pão de Queijo':['pdq'],'Queijo Coalho':['coalho'],'Moqueca':['moqueca'],'Bobó de Camarão':['bobo'],'Pastéis':['pastel','catupiry'],'Torresmo de Rolo':['torresmo'],'Caldo de Feijão':['caldo'],'Feijão Tropeiro':['tropeiro','farofa'],'Caipirinha':['caipi'],'Soft drinks':['guarana'],'Isca de Picanha':['picanha'],'Chicken Catupiry':['catupiry'],'Classic sides':['farofa','vina'],'Moda da Casa':['farofa']};
+const qHtml=n=>(QK[n]||[]).map(k=>{const x=Q[k][lang]||Q[k].en;return '<details class="oq"><summary>'+esc(x[0])+'</summary><p>'+esc(x[1])+'</p></details>';}).join('');
+// ----- carrinho -----
+let CART=store.get('samba_cart')||[];const salvaC=()=>store.set('samba_cart',CART);
+const UP=store.get('samba_up')||{};const salvaU=()=>store.set('samba_up',UP);
+const tem=tp=>CART.some(l=>l.tp===tp);
+const sub=()=>CART.reduce((a,l)=>a+l.c*l.q,0);
+const oIx=n=>M.findIndex(m=>m[1]===n);
+// ----- folha de opções -----
+const oEl=document.createElement('div');oEl.innerHTML='<div class="osh" id="osh" hidden><div class="obx" id="obx"></div></div><div class="opop" id="opop" hidden><div class="obx" id="opb"></div></div><button type="button" class="obar" id="obar" hidden></button>';document.body.appendChild(oEl);
+let OS=null;
+function abreOpc(nome,sel){
+  const P0=P[nome];if(!P0)return;const m=M[oIx(nome)]||[0,nome,'','','',''];const t=O();
+  const d=dish(m);let h='<button class="ocl" type="button" aria-label="'+esc(t.close)+'">×</button>';
+  if(d.img)h+='<div class="oph"><img src="'+d.img+'" alt=""></div>';
+  h+='<div class="obd"><h3>'+esc(m[1])+'</h3>'+(m[3]?'<p class="ods">'+esc(m[3])+'</p>':'')+qHtml(nome);
+  if(P0.list){h+='<div class="olist">'+P0.list.map((x,i)=>'<div class="orow"><span>'+esc(x[0])+(x[2]?' <b>'+usd(x[2])+'</b>':'')+'</span><button type="button" class="oplus" data-li="'+i+'">+</button></div>').join('')+'</div></div>';
+    $('obx').innerHTML=h;OS={nome,P0};mostra('osh');return;}
+  let gs=P0.g;
+  if(P0.pick)gs=[{gid:'_pick',t:'size',req:1,max:1,o:P0.pick.map(x=>[x[0],x[2]])}];
+  OS={nome,P0,gs,sel:sel||{},q:1,fr:false};
+  gs.forEach((g,gi)=>{if(g.auto||g.fix)return;
+    const tit=t[g.t]||g.t,rq=g.req?(g.max>1?t.chooseN.replace('{n}',g.req===g.max?g.req:'1–'+g.max):t.req):t.opt;
+    h+='<div class="ogr" data-gi="'+gi+'"'+(g.if?' data-if="'+g.if.join('|')+'"':'')+'><div class="ogt"><b>'+esc(tit)+'</b><small class="'+(g.req?'rq':'')+'">'+esc(rq)+'</small></div>'+g.o.map((o,oi)=>'<label class="oop"><input type="'+(g.max>1||!g.req?'checkbox':'radio')+'" name="g'+gi+'" value="'+oi+'"><span>'+esc(lb(o[0]))+'</span>'+(o[1]&&!(P0.c===0&&g.t!=='extras'&&g.max===1&&g.req)?'<em>+'+usd(o[1])+'</em>':o[1]?'<em>'+usd(o[1])+'</em>':'')+'</label>').join('')+'</div>';});
+  if(P0.fr)h+='<div class="ofr"><p>'+esc(nome==='Feijoada'?t.friesFj:t.friesSub)+'</p><label class="oop up"><input type="checkbox" id="ofri"><span>'+esc(t.fries)+'</span><em>+'+usd(FRIES[1])+'</em></label></div>';
+  h+='<label class="onl">'+esc(t.note)+'<input id="onote" maxlength="80" placeholder="'+esc(t.notePh)+'"></label>';
+  h+='<div class="oft"><div class="oqt"><button type="button" id="oqm">−</button><span id="oqn">1</span><button type="button" id="oqp">+</button></div><button type="button" class="oadd" id="oadd"></button></div></div>';
+  $('obx').innerHTML=h;mostra('osh');atual();
+}
+function escolhas(){const r=[];OS.gs.forEach((g,gi)=>{if(g.auto){r.push({gi,g,o:[g.auto,0]});return;}if(g.fix){r.push({gi,g,o:g.fix});return;}
+  if(!grpOn(g))return;$('obx').querySelectorAll('input[name="g'+gi+'"]:checked').forEach(x=>r.push({gi,g,o:g.o[+x.value]}));});return r;}
+function grpOn(g){if(!g.if)return true;const gi=OS.gs.findIndex(x=>x.gid===g.if[0]);const c=$('obx').querySelector('input[name="g'+gi+'"]:checked');return !!c&&OS.gs[gi].o[+c.value][0]===g.if[1];}
+function falta(){const t=O();for(const [gi,g] of OS.gs.entries()){if(g.auto||g.fix||!g.req||!grpOn(g))continue;const n=$('obx').querySelectorAll('input[name="g'+gi+'"]:checked').length;if(n<g.req)return t[g.t]||g.t;}return null;}
+function oPreco(){const P0=OS.P0;let c=P0.c||0;for(const e of escolhas())c+=e.o[1]||0;return c;}
+function atual(){if(!OS||OS.P0.list)return;const t=O();
+  OS.gs.forEach((g,gi)=>{const box=$('obx').querySelector('.ogr[data-gi="'+gi+'"]');if(!box)return;box.hidden=!grpOn(g);
+    if(g.max>1){const ch=box.querySelectorAll('input:checked').length;box.querySelectorAll('input').forEach(x=>{x.disabled=!x.checked&&ch>=g.max;});}});
+  const f=falta(),c=(oPreco()+($('ofri')&&$('ofri').checked?FRIES[1]:0))*OS.q;
+  const b=$('oadd');b.classList.toggle('off',!!f);b.innerHTML=f?esc(t.need+f):esc(t.addOrder)+' · '+usd(c);$('oqn').textContent=OS.q;}
+document.addEventListener('change',e=>{if(e.target.closest('#obx')){
+  const g=e.target.name&&OS&&OS.gs?OS.gs[+e.target.name.slice(1)]:null;
+  if(g&&!g.req&&g.max===1&&e.target.checked)$('obx').querySelectorAll('input[name="'+e.target.name+'"]').forEach(x=>{if(x!==e.target)x.checked=false;});
+  atual();}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('.ocl')||e.target===$('osh')){fecha('osh');return;}
+  const pl=e.target.closest('.oplus');if(pl&&OS&&OS.P0.list){const x=OS.P0.list[+pl.dataset.li];
+    if(x[3]){fecha('osh');const nome=OS.nome+'·'+x[0];P[nome]=it(x[1],x[2],OS.P0.tp,x[3]);if(oIx(nome)<0)M.push([13,nome,'','','','']);setTimeout(()=>abreOpc(nome),300);return;}
+    poe({nome:x[0],id:x[1],c:x[2],tp:OS.P0.tp,mods:[],q:1});pl.textContent='✓';setTimeout(()=>{pl.textContent='+'},900);return;}
+  if(e.target.id==='oqm'&&OS){OS.q=Math.max(1,OS.q-1);atual();return;}
+  if(e.target.id==='oqp'&&OS){OS.q=Math.min(20,OS.q+1);atual();return;}
+  if(e.target.closest('#oadd')&&OS){const f=falta();if(f){const gi=OS.gs.findIndex(g=>g.req&&grpOn(g)&&(O()[g.t]||g.t)===f);const bx=$('obx').querySelector('.ogr[data-gi="'+gi+'"]');if(bx){bx.scrollIntoView({behavior:'smooth',block:'center'});bx.classList.add('shk');setTimeout(()=>bx.classList.remove('shk'),600);}return;}
+    const es=escolhas(),P0=OS.P0;let id=P0.id,mods=es;
+    if(P0.pick){const pk=P0.pick.find(x=>x[0]===es[0].o[0]);id=pk[1];mods=[];}
+    poe({nome:OS.nome+(P0.pick?' ('+lb(es[0].o[0])+')':''),id,c:oPreco(),tp:P0.tp,mods:mods.map(x=>({gid:x.g.gid,n:x.o[0],c:x.o[1]||0,auto:!!x.g.auto})),note:($('onote').value||'').trim(),q:OS.q});
+    if($('ofri')&&$('ofri').checked)poe({nome:'French fries',id:FRIES[0],c:FRIES[1],tp:'s',mods:[],q:1});
+    const tp=P0.tp;fecha('osh');setTimeout(()=>depois(tp),350);return;}
+  if(e.target.closest('#obar')){abreCarrinho();return;}
+  if(e.target.closest('#ono')||e.target===$('opop')){const k=$('opop').dataset.k;fecha('opop');if(k==='a')setTimeout(()=>depois('a!'),350);return;}
+  const su=e.target.closest('[data-su]');if(su){const n=su.dataset.su,k=$('opop').dataset.k;fecha('opop');const P0=P[n];
+    if(P0&&!P0.list&&!(P0.g||[]).some(g=>g.req)&&!P0.pick){poe({nome:n,id:P0.id,c:P0.c,tp:P0.tp,mods:(P0.g||[]).filter(g=>g.auto).map(g=>({gid:g.gid,n:g.auto,c:0,auto:true})),q:1});if(k==='a')setTimeout(()=>depois('a!'),350);else if(k==='c')setTimeout(abreCarrinho,350);}
+    else setTimeout(()=>abreOpc(n),300);return;}
+  const rm=e.target.closest('[data-rm]');if(rm){CART.splice(+rm.dataset.rm,1);salvaC();barra();abreCarrinho(true);return;}
+  if(e.target.closest('#osend')){envia();return;}
+});
+function mostra(id){$(id).hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>$(id).classList.add('open')));}
+function fecha(id){$(id).classList.remove('open');document.body.style.overflow='';setTimeout(()=>{$(id).hidden=true},280);}
+function poe(l){const k=JSON.stringify([l.id,l.mods,l.note||'']);const x=CART.find(y=>y.k===k);if(x)x.q+=l.q;else CART.push(Object.assign({k},l));salvaC();barra(true);}
+function barra(pulse){const n=CART.reduce((a,l)=>a+l.q,0),b=$('obar');b.hidden=!n;if(!n)return;b.innerHTML='<span class="on">'+n+'</span>'+esc(O().view)+'<b>'+usd(sub())+'</b>';if(pulse){b.classList.remove('pul');void b.offsetWidth;b.classList.add('pul');}}
+// ----- vendas: como um garçom de verdade -----
+const SUG={a:{def:['Coxinhas','Bacalhau','Pastéis'],carne:['Queijo Coalho','Coxinhas','Pão de Queijo'],feijoada:['Torresmo de Rolo','Caldo de Feijão','Coxinhas'],mar:['Camarão Borboleta','Bacalhau','Calamari']},d:['Caipirinha','Juices','Soft drinks','Beers']};
+const OVID='r/coxinha-dip.mp4';
+function sugA(){const ns=CART.map(l=>l.nome).join(' ');return /Picanha|Churrasco|Fraldinha|Bife|Filet/.test(ns)?SUG.a.carne:/Feijoada/.test(ns)?SUG.a.feijoada:/Moqueca|Bobó|Camarão|Branzino|Fish/.test(ns)?SUG.a.mar:SUG.a.def;}
+function cartao(n){const m=M[oIx(n)]||[0,n,''],d=dish(m),P0=P[n]||{};const pr=P0.list?'':P0.c?usd(P0.c):m[2]?PR(m[2]).split(' ')[0]:'';
+  const nm=n==='Juices'?{en:'Fresh juice',pt:'Suco natural',es:'Jugo natural'}[lang]:n==='Soft drinks'?{en:'Soda',pt:'Refrigerante',es:'Refresco'}[lang]:n==='Beers'?{en:'Beer',pt:'Cerveja',es:'Cerveza'}[lang]:n;
+  const emo={Caipirinha:'🍹',Juices:'🧃','Soft drinks':'🥤',Beers:'🍺'}[n];
+  return '<button type="button" class="osg" data-su="'+esc(n)+'">'+(d.img?'<img src="'+d.img+'" alt="">':'<span class="oem">'+(emo||'🍽')+'</span>')+'<span class="on2">'+esc(nm)+'</span><span class="op2">'+esc(pr)+'</span></button>';}
+function popup(k,h,p,lista,vid){const t=O();$('opop').dataset.k=k;
+  $('opb').innerHTML=(vid?'<video class="ovd" src="'+asset(vid)+'" autoplay muted loop playsinline></video>':'')+'<div class="obd"><h3>'+esc(h)+'</h3><p class="ods">'+esc(p)+'</p><div class="osgs">'+lista.map(cartao).join('')+'</div><button type="button" class="lnk" id="ono">'+esc(t.no)+'</button></div>';mostra('opop');}
+function depois(tp){const t=O();
+  if((tp==='m'||tp==='k')&&!tem('a')&&!UP.a){UP.a=1;salvaU();popup('a',t.appH,t.appP,sugA(),OVID);return;}
+  if((tp==='m'||tp==='k'||tp==='a'||tp==='a!')&&!tem('d')&&!UP.d){UP.d=1;salvaU();popup('d',t.drkH,t.drkP,SUG.d);return;}}
+// ----- carrinho / checkout -----
+function abreCarrinho(re){const t=O();const mesa=mesaAtual();
+  let h='<button class="ocl" type="button">×</button><div class="obd"><h3>'+esc(t.cart)+'</h3>';
+  if(!CART.length){h+='<p class="ods">'+esc(t.empty)+'</p></div>';$('obx').innerHTML=h;OS=null;if(!re)mostra('osh');return;}
+  h+='<div class="ocart">'+CART.map((l,i)=>'<div class="oci"><div><b>'+l.q+'× '+esc(l.nome)+'</b>'+(l.mods.filter(x=>!x.auto).length?'<small>'+l.mods.filter(x=>!x.auto).map(x=>esc(lb(x.n))).join(' · ')+'</small>':'')+(l.note?'<small>“'+esc(l.note)+'”</small>':'')+'</div><div class="ocr"><span>'+usd(l.c*l.q)+'</span><button type="button" data-rm="'+i+'">'+esc(t.remove)+'</button></div></div>').join('')+'</div>';
+  const falt=[];if(!tem('a')&&tem('m'))falt.push(...sugA().slice(0,2));if(!tem('d'))falt.push('Caipirinha','Juices');
+  if(falt.length)h+='<div class="opair"><b>'+esc(t.pairs)+'</b><div class="osgs sm">'+falt.map(cartao).join('')+'</div></div>';
+  h+='<div class="otot"><span>'+esc(t.total)+'</span><b>'+usd(sub())+'</b></div><p class="otax">'+esc(t.taxNote)+'</p>';
+  h+='<label class="onl">'+esc(t.table)+'<input id="omesa" inputmode="numeric" maxlength="3" value="'+(mesa&&mesa!=='0'?mesa:'')+'" placeholder="'+esc(t.tableAsk)+'"></label>';
+  h+='<button type="button" class="oadd" id="osend">'+esc(t.send)+' · '+usd(sub())+'</button></div>';
+  $('opop').dataset.k='c';$('obx').innerHTML=h;OS=null;if(!re)mostra('osh');}
+function envia(){const t=O();const mesa=($('omesa').value||'').replace(/\D/g,'');if(!mesa){$('omesa').focus();$('omesa').classList.add('shk');return;}
+  const pedido={mesa,lang,origem:'qr',itens:CART.map(l=>({item:l.id,nome:l.nome,qtd:l.q,preco:l.c,mods:l.mods.map(x=>({grupo:x.gid,nome:x.n})),obs:l.note||''}))};
+  if(PED_TESTE){const tk='MESA '+mesa+' — QR\n'+CART.map(l=>l.q+'x '+l.nome.toUpperCase()+(l.mods.length?'\n   '+l.mods.map(x=>x.n).join(', '):'')+(l.note?'\n   OBS: '+l.note:'')).join('\n');
+    $('obx').innerHTML='<button class="ocl" type="button">×</button><div class="obd"><h3>'+esc(t.testH)+'</h3><p class="ods">'+esc(t.testP)+'</p><pre class="otk">'+esc(tk)+'</pre><details class="oq"><summary>JSON → Clover</summary><pre class="otk sm">'+esc(JSON.stringify(pedido,null,1))+'</pre></details><button type="button" class="oadd" id="oreset">'+esc(t.close)+'</button></div>';
+    $('oreset').onclick=()=>{CART=[];salvaC();delete UP.a;delete UP.d;salvaU();barra();fecha('osh');};return;}
+}
+// ----- botões "+" no cardápio e no detalhe do prato -----
+{const _r=renderMenu;renderMenu=function(){_r();document.querySelectorAll('#menu .item[data-ix]').forEach(x=>{const m=M[+x.dataset.ix];if(!m||!P[m[1]]||x.querySelector('.oad'))return;
+  x.insertAdjacentHTML('beforeend','<button type="button" class="oad" data-n="'+esc(m[1])+'" aria-label="'+esc(O().add+' '+m[1])+'">+</button>');x.classList.add('oit');});
+  if(!document.querySelector('.ohint')){const mt=$('menu');mt.insertAdjacentHTML('beforebegin','<p class="ohint">🛎️ '+esc(O().hint)+'</p>');}else document.querySelector('.ohint').innerHTML='🛎️ '+esc(O().hint);barra();};}
+{const _o=openSheet;openSheet=function(k){_o(k);const m=M[k];if(!P[m[1]])return;const bd=$('sbox').querySelector('.bd');if(bd&&!bd.querySelector('.oadd'))bd.insertAdjacentHTML('beforeend',qHtml(m[1])+'<button type="button" class="oadd oad2" data-n="'+esc(m[1])+'">'+esc(O().addOrder)+'</button>');};}
+document.addEventListener('click',e=>{const ad=e.target.closest('.oad');if(ad&&!ad.classList.contains('oad2')){e.stopPropagation();e.preventDefault();abreOpc(ad.dataset.n);}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.oad2');if(b){closeSheet();setTimeout(()=>abreOpc(b.dataset.n),320);}});
+// ----- estilos -----
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'.ohint{margin:4px 2px 10px;color:var(--mute);font-size:13px}.item.oit{position:relative;padding-right:52px}.item.plain.oit{padding-right:52px}'+
+'.oad{position:absolute;right:6px;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--gold);color:#1a1408;font:700 24px/36px system-ui;box-shadow:0 2px 8px #0006;cursor:pointer;z-index:2}'+
+'.osh,.opop{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:#000b;opacity:0;transition:opacity .25s}.osh.open,.opop.open{opacity:1}'+
+'.opop{z-index:41}.obx{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.3,.8,.2,1)}.open .obx{transform:none}'+
+'.ocl{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:24px;z-index:3}'+
+'.oph img{width:100%;height:210px;object-fit:cover;display:block;border-radius:24px 24px 0 0}.ovd{width:100%;height:230px;object-fit:cover;display:block;border-radius:24px 24px 0 0;background:#000}'+
+'.obd{padding:18px 18px 4px}.obd h3{font:700 24px "Playfair Display",serif;margin:0 40px 6px 0}.ods{color:var(--mute);margin:0 0 12px;line-height:1.45}'+
+'.oq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.oq summary{cursor:pointer;color:var(--gold2);font-weight:600}.oq p{margin:8px 0 0;color:var(--ink);line-height:1.5}'+
+'.ogr{margin:16px 0 4px;border-radius:12px}.ogr.shk,.shk{animation:oshk .5s}@keyframes oshk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}'+
+'.ogt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.ogt small{color:var(--mute);font-size:12px}.ogt small.rq{background:var(--gold);color:#1a1408;padding:2px 8px;border-radius:99px;font-weight:700}'+
+'.oop{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}.oop input{width:20px;height:20px;accent-color:var(--gold)}.oop span{flex:1}.oop em{font-style:normal;color:var(--mute)}.oop input:disabled+span{opacity:.4}'+
+'.ofr{margin-top:16px;padding:12px;border-radius:14px;background:var(--offer);border:1px solid var(--offerline)}.ofr p{margin:0 0 4px;color:var(--mute);font-size:13px}.oop.up{border:0}'+
+'.onl{display:block;margin:16px 0 8px;color:var(--mute);font-size:13px}.onl input{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0004;color:var(--ink);font-size:16px}'+
+'.oft{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:12px 0 4px;background:var(--card)}.oqt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:99px;padding:4px}.oqt button{width:34px;height:34px;border-radius:50%;border:0;background:#fff1;color:var(--ink);font-size:20px}'+
+'.oadd{flex:1;width:100%;padding:15px;border:0;border-radius:99px;background:var(--gold);color:#1a1408;font-weight:700;font-size:16px;cursor:pointer}.oadd.off{background:#3a352c;color:var(--mute)}.oad2{margin:14px 0 6px}'+
+'.olist .orow{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}.orow b{color:var(--mute);font-weight:500;margin-left:6px}.oplus{width:34px;height:34px;border-radius:50%;border:0;background:var(--gold);color:#1a1408;font:700 20px system-ui}'+
+'.obar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;width:min(92vw,520px);padding:14px 18px;border:0;border-radius:99px;background:var(--gold);color:#1a1408;font-weight:700;font-size:16px;box-shadow:0 8px 24px #0008}.obar b{margin-left:auto}.obar .on{background:#1a1408;color:var(--gold2);border-radius:99px;min-width:26px;padding:2px 8px}.obar.pul{animation:opul .45s}@keyframes opul{50%{transform:translateX(-50%) scale(1.05)}}'+
+'.osgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.osgs.sm{grid-template-columns:repeat(4,1fr)}.osg{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:14px;border:1px solid var(--line);background:#0003;color:var(--ink);cursor:pointer}.osg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.oem{font-size:38px;line-height:1.6}.on2{font-size:13px;font-weight:600;text-align:center}.op2{font-size:12px;color:var(--gold2)}'+
+'.lnk{display:block;margin:6px auto 4px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:15px;padding:10px}'+
+'.ocart .oci{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.oci small{display:block;color:var(--mute);margin-top:3px}.ocr{text-align:right;white-space:nowrap}.ocr button{display:block;margin-top:4px;background:none;border:0;color:#e08a7a;font-size:12px}'+
+'.opair{margin:14px 0;padding:12px;border-radius:14px;background:var(--offer);border:1px solid var(--offerline)}.otot{display:flex;justify-content:space-between;font-size:18px;margin:14px 0 2px}.otax{color:var(--mute);font-size:12px;margin:0}'+
+'.otk{white-space:pre-wrap;background:#fff;color:#111;font:14px/1.45 ui-monospace,Menlo,monospace;padding:14px;border-radius:8px;margin:10px 0}.otk.sm{font-size:11px;max-height:240px;overflow:auto}'+
+'body:has(#giftbar:not([hidden])) .obar{bottom:calc(92px + env(safe-area-inset-bottom))}</style>');
+document.body.style.paddingBottom='90px';
+
+apply();
+if(QS.get('ref')&&!store.get('samba_signup')){show('s-offer');}else if(QS.get('modo')==='antes'){}else if(!LIVE||CFG.cadastro==='faixa'||QS.get('demo')==='1'||QS.get('ver')==='menu')show('s-menu');
+}
+</script>
+</body>
+</html>
