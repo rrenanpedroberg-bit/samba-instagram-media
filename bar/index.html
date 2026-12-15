@@ -80,7 +80,7 @@ li.feito{opacity:.35;text-decoration:line-through}
 'use strict';
 const API='https://samba-virtual.rrenanpedroberg.workers.dev';
 const CATS=['HG1WAB7MB2W0W','JYXED6ZA6N1K4','K77GK7Q08GSER']; // CERVEJA, Bebidas, SODAS & JUICES
-const POLL=5000, ESPERA_MS=10000, ATRASO_MIN=5;
+const POLL=5000, ESPERA_MS=10000, ATRASO_MIN=4;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let KEY=(function(){try{return localStorage.getItem('sambaKey')||''}catch(e){return ''}})();
