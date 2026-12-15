@@ -190,10 +190,15 @@ $('grid').addEventListener('click',e=>{
 $('desf').onclick=()=>{if(!ULT)return;ULT.ids.forEach(id=>delete FEITO[id]);ULT=null;salva();ciclo()};
 
 function apita(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const t=ac.currentTime+.05;
-    [0,.22,.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=i===2?1320:990;
-      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.6,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);
-      o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.2)});
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const t0=ac.currentTime+.05, comp=ac.createDynamicsCompressor(), mg=ac.createGain();
+    comp.threshold.value=-10;comp.ratio.value=4;mg.gain.value=1.6;comp.connect(mg);mg.connect(ac.destination);
+    // campainha "ding-dong" tocada 3 vezes (~3,5 s)
+    const notas=[[1046,0],[784,.45]];
+    for(let r=0;r<3;r++)for(const [f,d] of notas){const t=t0+r*1.15+d;
+      for(const [mult,tipo,vol] of [[1,'square',.55],[2,'sine',.35]]){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f*mult;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+        o.connect(g);g.connect(comp);o.start(t);o.stop(t+.62)}}
   }catch(e){}
   try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
 }
