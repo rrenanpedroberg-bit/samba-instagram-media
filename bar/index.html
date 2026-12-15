@@ -152,7 +152,7 @@ async function ciclo(){
         if(primeira&&agora-(li.createdTime||agora)>20*60e3){FEITO[li.id]=agora;continue}
         // aparece quando foi disparado (impresso) ou 10s depois de lançado, para o garçom terminar de lançar
         if(MODO==='fire'){if(!li.printed)continue}
-        else if(!li.printed&&agora-(li.createdTime||agora)<ESPERA_MS)continue;
+        else if(!li.printed&&!/ - QR$/i.test(o.title||'')&&agora-(li.createdTime||agora)<ESPERA_MS)continue;
         const it=itemDe(li); it.risco=!!RISCO[li.id];
         if(!VISTO[li.id]){VISTO[li.id]=agora;if(!primeira)novos++;it.novo=1}
         itens.push(it);
