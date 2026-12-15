@@ -1079,6 +1079,9 @@ new MutationObserver(()=>{if(document.body.dataset.v!=='C')posFlut();}).observe(
  document.head.insertAdjacentHTML('beforeend','<style>'+css[v]+'</style>');
  if(v==='C'){const pb=$('pickbtn'),f=$('frow');if(pb&&f){f.insertAdjacentElement('afterend',pb);pb.style.bottom='';}
    const pbT=()=>{pb.textContent='🎲';pb.setAttribute('aria-label','Help me pick');};pbT();new MutationObserver(()=>{if(pb.textContent!=='🎲')pbT();}).observe(pb,{childList:true});}
+ const tb=(QS.get('tab')||'').toLowerCase();
+ if(tb==='u')document.head.insertAdjacentHTML('beforeend','<style>.tabs .pill{background:transparent!important;box-shadow:none!important;border-radius:0!important;border-bottom:3px solid var(--gold)}.tabs button.on{color:var(--gold2)!important}</style>');
+ if(tb==='o')document.head.insertAdjacentHTML('beforeend','<style>.tabs .pill{background:transparent!important;border:1.5px solid var(--gold);box-shadow:none!important}.tabs button.on{color:var(--gold2)!important}</style>');
  setTimeout(()=>{barra();posFlut();},300);}}
 
 apply();
