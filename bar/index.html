@@ -73,7 +73,7 @@ li.feito{opacity:.35;text-decoration:line-through}
 'use strict';
 const API='https://samba-virtual.rrenanpedroberg.workers.dev';
 const CATS=['HG1WAB7MB2W0W','JYXED6ZA6N1K4','K77GK7Q08GSER']; // CERVEJA, Bebidas, SODAS & JUICES
-const POLL=7000, ESPERA_MS=40000, ATRASO_MIN=8;
+const POLL=7000, ESPERA_MS=10000, ATRASO_MIN=8;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let KEY=(function(){try{return localStorage.getItem('sambaKey')||''}catch(e){return ''}})();
@@ -135,7 +135,7 @@ async function ciclo(){
       for(const li of lis){
         if(FEITO[li.id])continue;
         if(primeira&&agora-(li.createdTime||agora)>20*60e3){FEITO[li.id]=agora;continue}
-        // aparece quando foi disparado (impresso) ou depois de 40s, para o garçom terminar de lançar
+        // aparece quando foi disparado (impresso) ou 10s depois de lançado, para o garçom terminar de lançar
         if(!li.printed&&agora-(li.createdTime||agora)<ESPERA_MS)continue;
         const it=itemDe(li); it.risco=!!RISCO[li.id];
         if(!VISTO[li.id]){VISTO[li.id]=agora;if(!primeira)novos++;it.novo=1}
