@@ -988,6 +988,10 @@ function depois(tp){const t=O();
   if((tp==='m'||tp==='k')&&!tem('a')&&!UP.a){UP.a=1;salvaU();popup('a',t.appH,t.appP,sugA(),OVID);return;}
   if((tp==='m'||tp==='k'||tp==='a'||tp==='a!')&&!tem('d')&&!UP.d){UP.d=1;salvaU();popup('d',t.drkH,t.drkP,SUG.d);return;}}
 // ----- carrinho / checkout -----
+// QR genérico (mesa 0): o cliente escolhe a mesa no carrinho — temporário até ter QR por mesa
+function mesaEsc(){try{return sessionStorage.getItem('samba_mesa_esc')||''}catch(e){return ''}}
+function mesaPed(){const m=mesaAtual();return m==='0'?mesaEsc():m}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='omesasel'){try{sessionStorage.setItem('samba_mesa_esc',e.target.value)}catch(x){}const b=document.getElementById('osend');if(b)b.disabled=!e.target.value;}});
 function abreCarrinho(re){const t=O();const mesa=mesaAtual();
   let h='<button class="ocl" type="button">×</button><div class="obd"><h3>'+esc(t.cart)+'</h3>';
   if(!CART.length){h+='<p class="ods">'+esc(t.empty)+'</p></div>';$('obx').innerHTML=h;OS=null;if(!re)mostra('osh');return;}
@@ -996,9 +1000,11 @@ function abreCarrinho(re){const t=O();const mesa=mesaAtual();
   if(falt.length)h+='<div class="opair"><b>'+esc(t.pairs)+'</b><div class="osgs sm">'+falt.map(cartao).join('')+'</div></div>';
   h+='<div class="osum"><div><span>'+esc(t.total)+'</span><span>'+usd(sub())+'</span></div><div><span>'+esc(t.svc)+'</span><span>'+usd(svc())+'</span></div><div><span>'+esc(t.tax)+'</span><span>'+usd(txa())+'</span></div><div class="otot"><span>'+esc(t.tot)+'</span><b>'+usd(totG())+'</b></div></div><p class="otax">'+esc(t.taxNote)+'</p>';
   const temMesa=mesa&&mesa!=='0';
-  h+=temMesa?'<div class="omesa">🪑 '+esc(t.table)+' <b>'+esc(mesa)+'</b></div><button type="button" class="oadd" id="osend">'+esc(t.send)+' · '+usd(totG())+'</button></div>':'<p class="onot">'+esc(t.noTable)+'</p></div>';
+  if(mesa==='0'){const es=mesaEsc();let op='<option value="">—</option>';for(let i=1;i<=11;i++)op+='<option value="'+i+'"'+(es==String(i)?' selected':'')+'>'+i+'</option>';op+='<option value="20"'+(es==='20'?' selected':'')+'>Bar</option>';
+    h+='<div class="omesa">🪑 '+esc(t.tableAsk)+' <select id="omesasel" style="font:inherit;font-size:18px;padding:6px 10px;border-radius:10px;margin-left:6px">'+op+'</select></div><button type="button" class="oadd" id="osend"'+(es?'':' disabled')+'>'+esc(t.send)+' · '+usd(totG())+'</button></div>';}
+  else h+=temMesa?'<div class="omesa">🪑 '+esc(t.table)+' <b>'+esc(mesa)+'</b></div><button type="button" class="oadd" id="osend">'+esc(t.send)+' · '+usd(totG())+'</button></div>':'<p class="onot">'+esc(t.noTable)+'</p></div>';
   $('opop').dataset.k='c';$('obx').innerHTML=h;OS=null;if(!re)mostra('osh');}
-function envia(){const t=O();const mesa=mesaAtual();if(!mesa||mesa==='0')return;
+function envia(){const t=O();const mesa=mesaPed();if(!mesa||mesa==='0'){const s=document.getElementById('omesasel');if(s)s.focus();return;}
   const pedido={mesa,lang,origem:'qr',subtotal:sub(),service:svc(),tax:txa(),total:totG(),itens:CART.map(l=>({item:l.id,nome:l.nome,qtd:l.q,preco:l.c,mods:l.mods.map(x=>({grupo:x.gid,nome:x.n})),obs:l.note||''}))};
   if(PED_TESTE){const tk='MESA '+mesa+' — QR\n'+CART.map(l=>l.q+'x '+l.nome.toUpperCase()+(l.mods.length?'\n   '+l.mods.map(x=>x.n).join(', '):'')+(l.note?'\n   OBS: '+l.note:'')).join('\n')+'\n-----\nSUBTOTAL '+usd(sub())+'\nSERVICE 18% '+usd(svc())+'\nTAX 7% '+usd(txa())+'\nTOTAL '+usd(totG());
     $('obx').innerHTML='<button class="ocl" type="button">×</button><div class="obd"><h3>'+esc(t.testH)+'</h3><p class="ods">'+esc(t.testP)+'</p><pre class="otk">'+esc(tk)+'</pre><details class="oq"><summary>JSON → Clover</summary><pre class="otk sm">'+esc(JSON.stringify(pedido,null,1))+'</pre></details><button type="button" class="oadd" id="oreset">'+esc(t.close)+'</button></div>';
