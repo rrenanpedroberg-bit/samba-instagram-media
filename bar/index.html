@@ -47,6 +47,7 @@ li.feito{opacity:.35;text-decoration:line-through}
 .ov[hidden]{display:none}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
 .ov .bx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:420px;width:100%;text-align:center}
+.hit{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.hit .hx{flex:1}.hit b{font-size:18px}.hit small{display:block;color:var(--mute)}.hit .hv{background:var(--gold);color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:800;font-size:16px}
 .ov h2{margin:0 0 8px;color:var(--gold)}
 .ov p{color:var(--mute);margin:0 0 16px}
 .ov input{width:100%;font-size:20px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b100d;color:var(--txt);margin-bottom:12px}
@@ -63,12 +64,17 @@ li.feito{opacity:.35;text-decoration:line-through}
 </header>
 <div id="grid"></div>
 <div id="vazio" hidden>Nenhuma bebida pendente 🎉</div>
-<div id="bar"><span id="ult">—</span><span class="sp" style="flex:1"></span><button id="desf" type="button" hidden>↩ Voltar último</button></div>
+<div id="bar"><span id="ult">—</span><span class="sp" style="flex:1"></span><button id="desf" type="button">🕘 Últimos prontos</button></div>
 
 <div class="ov" id="ovKey" hidden><div class="bx">
   <h2>KDS do Bar</h2><p>Digite a chave de acesso do Samba (só na primeira vez).</p>
   <input id="kin" type="password" autocomplete="off" placeholder="chave">
   <button class="go" id="kgo" type="button">Entrar</button>
+</div></div>
+<div class="ov" id="ovHist" hidden><div class="bx" style="max-width:640px;text-align:left;max-height:85vh;overflow:auto">
+  <h2 style="display:flex;align-items:center">Últimos prontos<button class="hb" id="hfecha" type="button" style="margin-left:auto;font-size:18px">✕</button></h2>
+  <p>Marcou pronto sem querer? Toque em <b>Voltar</b> para a bebida voltar para a tela.</p>
+  <div id="hlista"></div>
 </div></div>
 <div class="ov" id="ovSom" hidden><div class="bx">
   <h2>Toque para começar</h2><p>Libera o som de aviso e mantém a tela acesa.</p>
@@ -182,7 +188,7 @@ function desenha(cards){
       '<button class="pr" type="button">✓ PRONTO</button></div>';
   }).join('');
   $('cnt').textContent=n; $('vazio').hidden=cards.length>0;
-  $('ult').textContent=(ULT?'Último pronto: '+ULT.nome+'   ·   ':'')+mediaTxt(); $('desf').hidden=!ULT;
+  $('ult').textContent=(ULT?'Último pronto: '+ULT.nome+'   ·   ':'')+mediaTxt(); 
 }
 $('grid').addEventListener('click',e=>{
   const card=e.target.closest('.card'); if(!card)return;
@@ -198,7 +204,13 @@ $('grid').addEventListener('click',e=>{
   // tudo riscado = pronto
   if(c&&c.itens.every(i=>i.risco)){setTimeout(()=>{registra(c);c.itens.forEach(i=>i.ids.forEach(id=>{FEITO[id]=Date.now();delete RISCO[id]}));ULT={ids:c.itens.flatMap(i=>i.ids),nome:c.n};salva();desenha(ULTIMOS.filter(x=>x!==c))},600)}
 });
-$('desf').onclick=()=>{if(!ULT)return;ULT.ids.forEach(id=>delete FEITO[id]);ULT=null;salva();ciclo()};
+function hora(t){return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function abreHist(){const ini=inicioDia();const l=HIST.filter(x=>x.pronto>=ini);
+  $('hlista').innerHTML=l.length?l.map((x,i)=>'<div class="hit"><div class="hx"><b>'+esc(x.nome)+'</b> · '+esc(x.itens)+'<small>pronto às '+hora(x.pronto)+' · levou '+relogio(x.pronto-x.t0)+'</small></div><button class="hv" type="button" data-i="'+i+'">↩ Voltar</button></div>').join(''):'<p>Nada marcado como pronto hoje ainda.</p>';
+  $('ovHist').hidden=false}
+$('desf').onclick=abreHist;$('hfecha').onclick=()=>{$('ovHist').hidden=true};
+$('hlista').addEventListener('click',e=>{const b=e.target.closest('.hv');if(!b)return;const ini=inicioDia();const l=HIST.filter(x=>x.pronto>=ini);const x=l[+b.dataset.i];if(!x)return;
+  x.ids.forEach(id=>{delete FEITO[id];delete RISCO[id]});HIST=HIST.filter(h=>h!==x);ls.set('bar_hist',HIST);if(ULT&&ULT.nome===x.nome)ULT=null;salva();$('ovHist').hidden=true;ciclo()});
 
 function relogio(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+String(s).padStart(2,'0')}
 function registra(c){const agora=Date.now();TEMPOS.push([agora,agora-c.t0]);const ini=inicioDia();TEMPOS=TEMPOS.filter(x=>x[0]>=ini).slice(-200);ls.set('bar_tempos',TEMPOS);
@@ -206,8 +218,10 @@ function registra(c){const agora=Date.now();TEMPOS.push([agora,agora-c.t0]);cons
   FILA.push({id:c.oid+':'+ids[0],dia:new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}),pedido:c.oid,mesa:c.n,
     itens:c.itens.map(i=>i.q+'x '+i.nome+(i.mods.length?' ('+i.mods.join(', ')+')':'')).join('; '),qtd:c.itens.reduce((a,i)=>a+i.q,0),
     lancado:Math.min(...c.itens.map(i=>i.t||c.t0)),chegou:c.t0,pronto:agora});
+  HIST.unshift({ids,nome:c.n,itens:FILA[FILA.length-1].itens,pronto:agora,t0:c.t0});HIST=HIST.filter(x=>x.pronto>=inicioDia()).slice(0,30);ls.set('bar_hist',HIST);
   ls.set('bar_fila',FILA);envia();}
 let FILA=ls.get('bar_fila',[]),enviando=false;
+let HIST=ls.get('bar_hist',[]); // últimos prontos
 async function envia(){if(enviando||!FILA.length||!KEY)return;enviando=true;const lote=FILA.slice(0,50);
   try{const r=await fetch(API+'/bar-log?k='+encodeURIComponent(KEY),{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(lote)});
     if(r.ok){FILA=FILA.slice(lote.length);ls.set('bar_fila',FILA)}}catch(e){}enviando=false}
