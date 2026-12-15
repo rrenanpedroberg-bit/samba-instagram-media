@@ -52,6 +52,7 @@ li.feito{opacity:.35;text-decoration:line-through}
   <h1>🍹 BAR</h1><span id="cnt">0</span>
   <span class="sp"></span>
   <span id="st">conectando…</span>
+  <button class="hb" id="modo" type="button"></button>
   <button class="hb" id="som" type="button">🔔 teste</button>
 </header>
 <div id="grid"></div>
@@ -73,7 +74,7 @@ li.feito{opacity:.35;text-decoration:line-through}
 'use strict';
 const API='https://samba-virtual.rrenanpedroberg.workers.dev';
 const CATS=['HG1WAB7MB2W0W','JYXED6ZA6N1K4','K77GK7Q08GSER']; // CERVEJA, Bebidas, SODAS & JUICES
-const POLL=7000, ESPERA_MS=10000, ATRASO_MIN=8;
+const POLL=5000, ESPERA_MS=10000, ATRASO_MIN=8;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let KEY=(function(){try{return localStorage.getItem('sambaKey')||''}catch(e){return ''}})();
@@ -83,6 +84,7 @@ let RISCO=ls.get('bar_risco',{});      // lineItemId -> ts (riscado mas card ain
 let VISTO=ls.get('bar_visto',{});      // lineItemId -> ts (já apitou)
 let ULT=ls.get('bar_ult',null);        // último card finalizado {ids:[],nome}
 let primeira=!ls.get('bar_init',0);
+let MODO=ls.get('bar_modo','lancar'); // 'lancar' ou 'fire'
 let ac=null, wake=null, timer=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -136,7 +138,8 @@ async function ciclo(){
         if(FEITO[li.id])continue;
         if(primeira&&agora-(li.createdTime||agora)>20*60e3){FEITO[li.id]=agora;continue}
         // aparece quando foi disparado (impresso) ou 10s depois de lançado, para o garçom terminar de lançar
-        if(!li.printed&&agora-(li.createdTime||agora)<ESPERA_MS)continue;
+        if(MODO==='fire'){if(!li.printed)continue}
+        else if(!li.printed&&agora-(li.createdTime||agora)<ESPERA_MS)continue;
         const it=itemDe(li); it.risco=!!RISCO[li.id];
         if(!VISTO[li.id]){VISTO[li.id]=agora;if(!primeira)novos++;it.novo=1}
         itens.push(it);
@@ -202,6 +205,8 @@ function apita(){
   }catch(e){}
   try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
 }
+function mostraModo(){$('modo').textContent=MODO==='fire'?'Modo: só no FIRE':'Modo: ao lançar'}
+$('modo').onclick=()=>{MODO=MODO==='fire'?'lancar':'fire';ls.set('bar_modo',MODO);mostraModo();ciclo()};mostraModo();
 $('som').onclick=()=>{apita();
   // mostra um cartão de teste por 6 segundos
   const d=document.createElement('div');d.className='card nova';d.innerHTML='<div class="ch"><b>TESTE</b><span class="t">agora</span></div><ul><li><span class="q">1×</span><span>Caipirinha<span class="m">Lime</span></span></li></ul><p style="margin:6px 14px 14px;color:#9aa89f">Se ouviu 3 bipes, o som está ok. Se não, suba o volume de mídia do tablet.</p>';
