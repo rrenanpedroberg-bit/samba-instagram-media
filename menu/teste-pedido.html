@@ -92,8 +92,8 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
 .tabs{position:relative;display:flex;gap:4px;overflow-x:auto;padding:10px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;z-index:1;flex:none;background:none;border:0;color:var(--mute);border-radius:999px;padding:0 15px;font:600 14px Figtree,sans-serif;height:40px;cursor:pointer;transition:color .3s;white-space:nowrap}
-.tabs button.on{color:var(--on)}
-.tabs .pill{position:absolute;z-index:0;top:10px;left:0;height:40px;width:0;border-radius:999px;background:var(--gold);box-shadow:0 4px 14px color-mix(in srgb,var(--gold) 35%,transparent);transition:left .4s cubic-bezier(.3,.8,.2,1),width .4s cubic-bezier(.3,.8,.2,1)}
+.tabs button.on{color:var(--gold2)}
+.tabs .pill{position:absolute;z-index:0;top:10px;left:0;height:40px;width:0;border-radius:999px;background:transparent;border:1.5px solid var(--gold);box-sizing:border-box;transition:left .4s cubic-bezier(.3,.8,.2,1),width .4s cubic-bezier(.3,.8,.2,1)}
 .count{font-size:13px;color:var(--mute);padding:8px 0 10px}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 /* list layout: text left, standardized photo right */
@@ -181,7 +181,7 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
 .shb button.liked{border-color:#e0245e;color:#ff6b8f}
 .heart{position:fixed;font-size:96px;pointer-events:none;z-index:99;animation:pop .9s ease forwards;filter:drop-shadow(0 6px 12px #0009)}
 @keyframes pop{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}45%{transform:scale(.95)}80%{opacity:1}100%{transform:scale(1.1) translateY(-40px);opacity:0}}
-#pickbtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:40;background:var(--gold);color:var(--on);border:0;border-radius:999px;padding:12px 16px;font:700 15px Figtree,sans-serif;box-shadow:0 8px 24px #0007;cursor:pointer}
+#pickbtn{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:40;background:var(--card);color:var(--gold2);border:1.5px solid var(--gold);border-radius:999px;padding:12px 16px;font:700 15px Figtree,sans-serif;box-shadow:0 8px 24px #0007;cursor:pointer}
 #pick{position:fixed;inset:0;background:#000c;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 #pick[hidden]{display:none}
 .pk{background:var(--card);border:1px solid var(--line);border-radius:22px;width:100%;max-width:420px;padding:22px 18px 18px;color:var(--ink);position:relative;text-align:center;max-height:92vh;overflow:auto}
@@ -1060,7 +1060,7 @@ function posFlut(){const gb=$('giftbar')&&!$('giftbar').hidden,n=CART.length,v=d
 new MutationObserver(posFlut).observe($('giftbar'),{attributes:true});
 new MutationObserver(()=>{if(document.body.dataset.v!=='C')posFlut();}).observe($('pickbtn'),{attributes:true,attributeFilter:['style','hidden']});
 // ----- variações de cor para o Renan comparar (?v=A, B ou C) -----
-{const v=(QS.get('v')||'').toUpperCase();if(['A','B','C','D'].includes(v)){document.body.dataset.v=v;
+{const v=(QS.get('v')||'D').toUpperCase();if(['A','B','C','D'].includes(v)){document.body.dataset.v=v;
  const css={
  A:'.tabs .pill{background:transparent!important;border:1.5px solid var(--gold);box-shadow:none!important}.tabs button.on{color:var(--gold2)!important}'+
    '#giftbar button{background:#1c1b19!important;color:var(--ink)!important;border:1.5px solid var(--gold)!important}#giftbar .gi{background:#ffffff10!important}#giftbar .ga{color:var(--gold2)}'+
