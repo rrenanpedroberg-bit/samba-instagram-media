@@ -411,9 +411,9 @@ const M=[
 [14,'Brigadeiro Pizza 10"','$19.90','Sweet pizza with chocolate brigadeiro and sprinkles.','',''],
 [14,'Beijinho Pizza 10"','$19.90','Sweet pizza with coconut beijinho.','',''],
 [14,'Churros Pizza 10"','$19.90','Sweet pizza with dulce de leche, cinnamon and sugar.','',''],
-[13,'Soft drinks','$3.50 – $3.90','Coke $3.50 · Coke Zero $3.50 · Sprite $3.50 · Guaraná $3.90 · Guaraná Diet $3.90','',''],
-[13,'Juices','$7','Passion fruit · Cashew · Coconut lemonade · Lemonade. Fresh orange $8','',''],
-[13,'Bottled juices & water','$3.50 – $7','Guava $5 · Cashew $5 · Grape $5 · Coconut water $7 · Sparkling water $3.50 · Spring water 0.5L $4 · 1L $7','',''],
+[13,'Soft drinks','$3.50 – $3.90','Coke $3.50 · Coke Zero $3.50 · Sprite $3.50 · Guaraná $3.90 · Guaraná Diet $3.90','guarana',''],
+[13,'Juices','$7','Passion fruit · Cashew · Coconut lemonade · Lemonade. Fresh orange $8','sucos',''],
+[13,'Bottled juices & water','$3.50 – $7','Guava $5 · Cashew $5 · Passion fruit $5 · Grape $5 · Coconut water $7 · Sparkling water $3.50 · Spring water 0.5L $4 · 1L $7','garrafas',''],
 [13,'Beers','$7','Heineken · Corona · Stella · Brahma · Blue Moon · Bud Light','',''],
 [13,'Wine','Glass $8 · Bottle $28','','',''],
 ];
@@ -799,6 +799,8 @@ const LB={'FOR ONE':['For one','Para 1','Para uno'],'FOR TWO':['For two','Para 2
 'Chicken':['Chicken','Frango','Pollo'],'Shrimp':['Shrimp','Camarão','Camarón'],'Beef':['Beef','Carne','Res'],'Add Chicken':['Add chicken','Com frango','Con pollo'],'Add Shrimp':['Add shrimp','Com camarão','Con camarón'],
 'Lime':['Lime','Limão','Limón'],'Passion Fruit':['Passion fruit','Maracujá','Maracuyá'],'Cashew':['Cashew','Caju','Marañón'],'Coconut Lemonade':['Coconut lemonade','Limonada suíça de coco','Limonada de coco'],'Lemonade':['Lemonade','Limonada','Limonada'],'Orange':['Fresh orange','Laranja','Naranja'],'Pineapple Mint':['Pineapple mint','Abacaxi com hortelã','Piña con menta'],
 'SEM ACUCAR':['No sugar','Sem açúcar','Sin azúcar'],'COM ADOCANTE':['With sweetener','Com adoçante','Con endulzante'],'SEM GELO':['No ice','Sem gelo','Sin hielo'],'GRAPE':['Grape','Uva','Uva'],'GUAVA':['Guava','Goiaba','Guayaba'],'CASHEW':['Cashew','Caju','Marañón'],'PASSION FRUIT':['Passion fruit','Maracujá','Maracuyá'],'Alfredo Kids':['Alfredo sauce','Molho Alfredo','Salsa Alfredo']};
+const OIMG={NVR5Q3W5TP6CY:{'Passion Fruit':'suco-maracuja','Coconut Lemonade':'limonada-coco','Lemonade':'limonada-coco'},AQYPQ4HVRNPVJ:{GUAVA:'garrafa-goiaba',CASHEW:'garrafa-caju','PASSION FRUIT':'garrafa-maracuja'}};
+const LIMG={'Guaraná':'guarana','Guaraná Diet':'guarana','Bottled juice':'garrafas'};
 const lb=s=>{const x=LB[s];return x?x[{en:0,pt:1,es:2}[lang]||0]:s;};
 const usd=c=>'$'+(c/100).toFixed(2).replace(/\.00$/,'');
 // grupos de modificadores (gid = id do grupo no Clover)
@@ -918,14 +920,14 @@ function abreOpc(nome,sel){
   const d=dish(m);let h='<button class="ocl" type="button" aria-label="'+esc(t.close)+'">×</button>';
   if(d.img)h+='<div class="oph"><img src="'+d.img+'" alt=""></div>';
   h+='<div class="obd"><h3>'+esc(m[1])+'</h3>'+(m[3]?'<p class="ods">'+esc(m[3])+'</p>':'')+qHtml(nome);
-  if(P0.list){h+='<div class="olist">'+P0.list.map((x,i)=>'<div class="orow"><span>'+esc(x[0])+(x[2]?' <b>'+usd(x[2])+'</b>':'')+'</span><button type="button" class="oplus" data-li="'+i+'">+</button></div>').join('')+'</div></div>';
+  if(P0.list){h+='<div class="olist">'+P0.list.map((x,i)=>'<div class="orow"><span>'+(LIMG[x[0]]?'<img class="oth" src="'+asset('p/'+LIMG[x[0]]+'.jpg')+'" alt="">':'')+esc(x[0])+(x[2]?' <b>'+usd(x[2])+'</b>':'')+'</span><button type="button" class="oplus" data-li="'+i+'">+</button></div>').join('')+'</div></div>';
     $('obx').innerHTML=h;OS={nome,P0};mostra('osh');return;}
   let gs=P0.g;
   if(P0.pick)gs=[{gid:'_pick',t:'size',req:1,max:1,o:P0.pick.map(x=>[x[0],x[2]])}];
   OS={nome,P0,gs,sel:sel||{},q:1,fr:false};
   gs.forEach((g,gi)=>{if(g.auto||g.fix)return;
     const tit=t[g.t]||g.t,rq=g.req?(g.max>1?t.chooseN.replace('{n}',g.req===g.max?g.req:'1–'+g.max):t.req):t.opt;
-    h+='<div class="ogr" data-gi="'+gi+'"'+(g.if?' data-if="'+g.if.join('|')+'"':'')+'><div class="ogt"><b>'+esc(tit)+'</b><small class="'+(g.req?'rq':'')+'">'+esc(rq)+'</small></div>'+g.o.map((o,oi)=>'<label class="oop"><input type="'+(g.max>1||!g.req?'checkbox':'radio')+'" name="g'+gi+'" value="'+oi+'"><span>'+esc(lb(o[0]))+'</span>'+(o[1]&&!(P0.c===0&&g.t!=='extras'&&g.max===1&&g.req)?'<em>+'+usd(o[1])+'</em>':o[1]?'<em>'+usd(o[1])+'</em>':'')+'</label>').join('')+'</div>';});
+    h+='<div class="ogr" data-gi="'+gi+'"'+(g.if?' data-if="'+g.if.join('|')+'"':'')+'><div class="ogt"><b>'+esc(tit)+'</b><small class="'+(g.req?'rq':'')+'">'+esc(rq)+'</small></div>'+g.o.map((o,oi)=>'<label class="oop"><input type="'+(g.max>1||!g.req?'checkbox':'radio')+'" name="g'+gi+'" value="'+oi+'">'+(OIMG[g.gid]&&OIMG[g.gid][o[0]]?'<img class="oth" src="'+asset('p/'+OIMG[g.gid][o[0]]+'.jpg')+'" alt="">':'')+'<span>'+esc(lb(o[0]))+'</span>'+(o[1]&&!(P0.c===0&&g.t!=='extras'&&g.max===1&&g.req)?'<em>+'+usd(o[1])+'</em>':o[1]?'<em>'+usd(o[1])+'</em>':'')+'</label>').join('')+'</div>';});
   if(P0.fr)h+='<div class="ofr"><b>'+esc(t.turbo)+'</b><p>'+esc(nome==='Feijoada'?t.friesFj:t.friesSub)+'</p>'+EXT.map((x,i)=>x[6]&&nome==='Feijoada'?'':'<label class="oop up"><input type="checkbox" class="ofx" value="'+i+'"><span>'+x[5]+' '+esc(extN(x))+'</span><em>+'+usd(x[4])+'</em></label>').join('')+'</div>';
   h+='<label class="onl">'+esc(t.note)+'<input id="onote" maxlength="80" placeholder="'+esc(t.notePh)+'"></label>';
   h+='<div class="oft"><div class="oqt"><button type="button" id="oqm">−</button><span id="oqn">1</span><button type="button" id="oqp">+</button></div><button type="button" class="oadd" id="oadd"></button></div></div>';
@@ -1031,6 +1033,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.lnk{display:block;margin:6px auto 4px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:15px;padding:10px}'+
 '.ocart .oci{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.oci small{display:block;color:var(--mute);margin-top:3px}.ocr{text-align:right;white-space:nowrap}.ocr button{display:block;margin-top:4px;background:none;border:0;color:#e08a7a;font-size:12px}'+
 '.opair{margin:14px 0;padding:12px;border-radius:14px;background:var(--offer);border:1px solid var(--offerline)}.otot{display:flex;justify-content:space-between;font-size:18px;margin:14px 0 2px}.otax{color:var(--mute);font-size:12px;margin:0}'+
+'.oth{width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:10px}.orow span{display:flex;align-items:center}'+
 '.osum{margin-top:14px}.osum div{display:flex;justify-content:space-between;color:var(--mute);margin:4px 0}.osum .otot{color:var(--ink);font-size:18px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.omesa{margin:14px 0 10px;padding:12px;border-radius:12px;border:1px solid var(--line);text-align:center;font-size:16px}.onot{margin:14px 0;padding:14px;border-radius:12px;background:var(--offer);border:1px solid var(--offerline);text-align:center}'+
 '.otk{white-space:pre-wrap;background:#fff;color:#111;font:14px/1.45 ui-monospace,Menlo,monospace;padding:14px;border-radius:8px;margin:10px 0}.otk.sm{font-size:11px;max-height:240px;overflow:auto}'+
 'body:has(#giftbar:not([hidden])) .obar{bottom:calc(92px + env(safe-area-inset-bottom))}</style>');
