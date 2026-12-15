@@ -21,6 +21,12 @@ button{font:inherit;cursor:pointer}
 .card{background:var(--card);border:2px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;animation:in .35s ease}
 .card.nova{border-color:var(--new);box-shadow:0 0 0 3px rgba(230,180,34,.25)}
 .card.late{border-color:var(--late)}
+@keyframes pisca{0%,100%{background:var(--card)}50%{background:#4a1712}}
+.card.late{animation:pisca 1s infinite}
+.card .atr{display:none;background:var(--late);color:#fff;font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 14px 4px;align-self:flex-start}
+.card.late .atr{display:inline-block}
+.ch .t{font-variant-numeric:tabular-nums}
+.ch small{display:block}
 @keyframes in{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 .ch{display:flex;align-items:baseline;gap:8px;padding:10px 14px 6px}
 .ch b{font-size:24px}
@@ -74,7 +80,7 @@ li.feito{opacity:.35;text-decoration:line-through}
 'use strict';
 const API='https://samba-virtual.rrenanpedroberg.workers.dev';
 const CATS=['HG1WAB7MB2W0W','JYXED6ZA6N1K4','K77GK7Q08GSER']; // CERVEJA, Bebidas, SODAS & JUICES
-const POLL=5000, ESPERA_MS=10000, ATRASO_MIN=8;
+const POLL=5000, ESPERA_MS=10000, ATRASO_MIN=5;
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let KEY=(function(){try{return localStorage.getItem('sambaKey')||''}catch(e){return ''}})();
@@ -84,7 +90,8 @@ let RISCO=ls.get('bar_risco',{});      // lineItemId -> ts (riscado mas card ain
 let VISTO=ls.get('bar_visto',{});      // lineItemId -> ts (já apitou)
 let ULT=ls.get('bar_ult',null);        // último card finalizado {ids:[],nome}
 let primeira=!ls.get('bar_init',0);
-let MODO=ls.get('bar_modo','lancar'); // 'lancar' ou 'fire'
+let MODO=ls.get('bar_modo','lancar');
+let TEMPOS=ls.get('bar_tempos',[]); // [ts, duracaoMs] // 'lancar' ou 'fire'
 let ac=null, wake=null, timer=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -147,7 +154,7 @@ async function ciclo(){
       if(!itens.length)continue;
       // agrupa iguais (mesmo nome + mods + nota)
       const g={};for(const it of itens){const k=it.nome+'|'+it.mods.join(',')+'|'+it.nota+'|'+it.risco;(g[k]=g[k]||Object.assign({},it,{ids:[],q:0})).ids.push(it.id);g[k].q++;if(it.novo)g[k].novo=1}
-      const t0=Math.min(...itens.map(i=>i.t||agora));
+      const t0=Math.min(...itens.map(i=>VISTO[i.id]||agora));
       cards.push(Object.assign(nomeMesa(o),{oid:o.id,t0,itens:Object.values(g)}));
     }
     if(primeira){primeira=false;ls.set('bar_init',1)}
@@ -165,33 +172,43 @@ function desenha(cards){
   ULTIMOS=cards;
   const agora=Date.now(); let n=0;
   $('grid').innerHTML=cards.map(c=>{
-    const min=Math.floor((agora-c.t0)/60000); n+=c.itens.reduce((s,i)=>s+(i.risco?0:i.q),0);
+    const min=(agora-c.t0)/60000; n+=c.itens.reduce((s,i)=>s+(i.risco?0:i.q),0);
     const nova=c.itens.some(i=>i.novo&&!i.risco);
     return '<div class="card'+(nova?' nova':'')+(min>=ATRASO_MIN?' late':'')+'" data-o="'+c.oid+'">'+
-      '<div class="ch"><b>'+esc(c.n)+'</b>'+(c.qr?'<span class="qr">QR</span>':'')+'<span class="t">'+(min<1?'agora':min+' min')+'</span></div>'+
+      '<div class="ch"><b>'+esc(c.n)+'</b>'+(c.qr?'<span class="qr">QR</span>':'')+'<span class="t" data-t0="'+c.t0+'">'+relogio(agora-c.t0)+'</span></div>'+
+      '<div class="ch" style="padding-top:0"><small>chegou '+new Date(c.t0).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</small></div><span class="atr">⚠ ATRASADO</span>'+
       '<ul>'+c.itens.map(i=>'<li data-ids="'+i.ids.join(',')+'" class="'+(i.risco?'feito':'')+'"><span class="q">'+i.q+'×</span><span>'+esc(i.nome)+
         (i.mods.length?'<span class="m">'+esc(i.mods.join(' · '))+'</span>':'')+(i.nota?'<span class="n">“'+esc(i.nota)+'”</span>':'')+'</span></li>').join('')+'</ul>'+
       '<button class="pr" type="button">✓ PRONTO</button></div>';
   }).join('');
   $('cnt').textContent=n; $('vazio').hidden=cards.length>0;
-  $('ult').textContent=ULT?'Último pronto: '+ULT.nome:'—'; $('desf').hidden=!ULT;
+  $('ult').textContent=(ULT?'Último pronto: '+ULT.nome+'   ·   ':'')+mediaTxt(); $('desf').hidden=!ULT;
 }
 $('grid').addEventListener('click',e=>{
   const card=e.target.closest('.card'); if(!card)return;
   if(e.target.closest('.pr')){
     const c=ULTIMOS.find(x=>x.oid===card.dataset.o); if(!c)return;
     const ids=[];c.itens.forEach(i=>i.ids.forEach(id=>{FEITO[id]=Date.now();delete RISCO[id];ids.push(id)}));
-    ULT={ids,nome:c.n};salva();desenha(ULTIMOS.filter(x=>x!==c));return;
+    registra(c);ULT={ids,nome:c.n};salva();desenha(ULTIMOS.filter(x=>x!==c));return;
   }
   const li=e.target.closest('li'); if(!li)return;
   const ids=li.dataset.ids.split(',');const on=!li.classList.contains('feito');
   ids.forEach(id=>{if(on)RISCO[id]=Date.now();else delete RISCO[id]});li.classList.toggle('feito',on);salva();
   const c=ULTIMOS.find(x=>x.oid===card.dataset.o);if(c)c.itens.forEach(i=>{if(i.ids.join(',')===li.dataset.ids)i.risco=on});
   // tudo riscado = pronto
-  if(c&&c.itens.every(i=>i.risco)){setTimeout(()=>{c.itens.forEach(i=>i.ids.forEach(id=>{FEITO[id]=Date.now();delete RISCO[id]}));ULT={ids:c.itens.flatMap(i=>i.ids),nome:c.n};salva();desenha(ULTIMOS.filter(x=>x!==c))},600)}
+  if(c&&c.itens.every(i=>i.risco)){setTimeout(()=>{registra(c);c.itens.forEach(i=>i.ids.forEach(id=>{FEITO[id]=Date.now();delete RISCO[id]}));ULT={ids:c.itens.flatMap(i=>i.ids),nome:c.n};salva();desenha(ULTIMOS.filter(x=>x!==c))},600)}
 });
 $('desf').onclick=()=>{if(!ULT)return;ULT.ids.forEach(id=>delete FEITO[id]);ULT=null;salva();ciclo()};
 
+function relogio(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return m+':'+String(s).padStart(2,'0')}
+function registra(c){TEMPOS.push([Date.now(),Date.now()-c.t0]);const ini=inicioDia();TEMPOS=TEMPOS.filter(x=>x[0]>=ini).slice(-200);ls.set('bar_tempos',TEMPOS)}
+function mediaTxt(){const ini=inicioDia(),v=TEMPOS.filter(x=>x[0]>=ini).map(x=>x[1]);if(!v.length)return 'Tempo médio hoje: —';return 'Tempo médio hoje: '+relogio(v.reduce((a,b)=>a+b,0)/v.length)+' ('+v.length+' pedidos)'}
+// relógio ao vivo + atraso piscando
+setInterval(()=>{const agora=Date.now();document.querySelectorAll('.card .t[data-t0]').forEach(t=>{const ms=agora-+t.dataset.t0;t.textContent=relogio(ms);t.closest('.card').classList.toggle('late',ms>=ATRASO_MIN*60000)})},1000);
+// alarme de atraso a cada 30s enquanto tiver cartão atrasado
+let ultAlarme=0;setInterval(()=>{if(document.querySelector('.card.late')&&Date.now()-ultAlarme>29000){ultAlarme=Date.now();alarme()}},2000);
+function alarme(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const t0=ac.currentTime+.05,mg=ac.createGain();mg.gain.value=1.2;mg.connect(ac.destination);
+  for(let i=0;i<6;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=i%2?620:880;const t=t0+i*.25;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.01);g.gain.setValueAtTime(.5,t+.2);g.gain.linearRampToValueAtTime(0,t+.23);o.connect(g);g.connect(mg);o.start(t);o.stop(t+.24)}}catch(e){}}
 function apita(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
     const t0=ac.currentTime+.05, comp=ac.createDynamicsCompressor(), mg=ac.createGain();
