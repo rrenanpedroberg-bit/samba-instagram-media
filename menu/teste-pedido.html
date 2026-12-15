@@ -785,6 +785,7 @@ document.addEventListener('click',e=>{
 {const r=document.querySelector('.review');if(r){r.insertAdjacentHTML('afterend','<p class="lgs"><a href="#" data-lg="en">English</a> · <a href="#" data-lg="pt">Português</a> · <a href="#" data-lg="es">Español</a>'+(QS.get('stats')==='1'?'<br><button type="button" class="tst" id="tstats">📊 estatísticas</button>':'')+'</p>');}
  document.addEventListener('click',e=>{const a=e.target.closest('[data-lg]');if(!a)return;e.preventDefault();lang=a.dataset.lg;try{localStorage.setItem('mtLang',lang)}catch(x){}apply();scrollTo({top:0});});}
 
+/*PEDIDO-INI*/
 // ===== PEDIDO PELO CELULAR — TESTE (nada é enviado para a cozinha) =====
 const PED_TESTE=QS.get('teste')==='1';const PED_URL='https://samba-virtual.rrenanpedroberg.workers.dev/pedido';
 const OT={
@@ -1094,6 +1095,7 @@ new MutationObserver(()=>{if(document.body.dataset.v!=='C')posFlut();}).observe(
  if(tb==='o')document.head.insertAdjacentHTML('beforeend','<style>.tabs .pill{background:transparent!important;border:1.5px solid var(--gold);box-shadow:none!important}.tabs button.on{color:var(--gold2)!important}</style>');
  setTimeout(()=>{barra();posFlut();},300);}}
 
+/*PEDIDO-FIM*/
 apply();
 if(QS.get('ref')&&!store.get('samba_signup')){show('s-offer');}else if(QS.get('modo')==='antes'){}else if(!LIVE||CFG.cadastro==='faixa'||QS.get('demo')==='1'||QS.get('ver')==='menu')show('s-menu');
 }
