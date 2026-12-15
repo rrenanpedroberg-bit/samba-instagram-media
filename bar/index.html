@@ -190,14 +190,17 @@ $('grid').addEventListener('click',e=>{
 $('desf').onclick=()=>{if(!ULT)return;ULT.ids.forEach(id=>delete FEITO[id]);ULT=null;salva();ciclo()};
 
 function apita(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const t=ac.currentTime+.05;
     [0,.22,.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=i===2?1320:990;
       g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.6,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);
       o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.2)});
   }catch(e){}
   try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
 }
-$('som').onclick=apita;
+$('som').onclick=()=>{apita();
+  // mostra um cartão de teste por 6 segundos
+  const d=document.createElement('div');d.className='card nova';d.innerHTML='<div class="ch"><b>TESTE</b><span class="t">agora</span></div><ul><li><span class="q">1×</span><span>Caipirinha<span class="m">Lime</span></span></li></ul><p style="margin:6px 14px 14px;color:#9aa89f">Se ouviu 3 bipes, o som está ok. Se não, suba o volume de mídia do tablet.</p>';
+  $('vazio').hidden=true;$('grid').prepend(d);setTimeout(()=>{d.remove();$('vazio').hidden=$('grid').children.length>0},6000);};
 async function acordado(){try{if('wakeLock' in navigator){wake=await navigator.wakeLock.request('screen')}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){acordado();ciclo()}});
 
