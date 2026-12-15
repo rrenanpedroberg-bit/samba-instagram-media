@@ -1052,6 +1052,32 @@ function proximo(){if(!PQ)return;if(!PQ.length){PQ=null;barra(true);setTimeout(a
 // durante a fila, depois de adicionar segue para o próximo item (sem pop-ups de venda)
 {const _d=depois;depois=function(tp){if(PQ){proximo();return;}_d(tp);};}
 document.addEventListener('click',e=>{if(PQ&&(e.target.closest('.ocl')||e.target===$('osh')))setTimeout(proximo,320);});
+// ----- arrumação dos botões flutuantes (não ficar um em cima do outro) -----
+function posFlut(){const gb=$('giftbar')&&!$('giftbar').hidden,n=CART.length,v=document.body.dataset.v;
+  if($('obar'))$('obar').style.bottom='calc('+(gb?92:14)+'px + env(safe-area-inset-bottom))';
+  const pb=$('pickbtn');if(pb&&v!=='C')pb.style.bottom='calc('+((gb?84:16)+(n?66:0))+'px + env(safe-area-inset-bottom))';}
+{const _b=barra;barra=function(p){_b(p);if(document.body.dataset.v==='C'&&$('giftbar'))$('giftbar').classList.toggle('vcz',CART.length>0);posFlut();};}
+new MutationObserver(posFlut).observe($('giftbar'),{attributes:true});
+new MutationObserver(()=>{if(document.body.dataset.v!=='C')posFlut();}).observe($('pickbtn'),{attributes:true,attributeFilter:['style','hidden']});
+// ----- variações de cor para o Renan comparar (?v=A, B ou C) -----
+{const v=(QS.get('v')||'').toUpperCase();if(['A','B','C'].includes(v)){document.body.dataset.v=v;
+ const css={
+ A:'.tabs .pill{background:transparent!important;border:1.5px solid var(--gold);box-shadow:none!important}.tabs button.on{color:var(--gold2)!important}'+
+   '#giftbar button{background:#1c1b19!important;color:var(--ink)!important;border:1.5px solid var(--gold)!important}#giftbar .gi{background:#ffffff10!important}#giftbar .ga{color:var(--gold2)}'+
+   '#pickbtn{background:#1c1b19!important;color:var(--gold2)!important;border:1.5px solid var(--gold)!important}'+
+   '.oad{background:#1c1b19!important;color:var(--gold2)!important;border:1.5px solid var(--gold)!important}',
+ B:'.tabs .pill{background:#0B3D2E!important;box-shadow:none!important}.tabs button.on{color:#fff!important}'+
+   '#giftbar button{background:#0B3D2E!important;color:#fff!important;border:1px solid #1f6b52!important}#giftbar .gi{background:#ffffff18!important}'+
+   '#pickbtn{background:#0B3D2E!important;color:#fff!important;border:1px solid #1f6b52!important}'+
+   '.oad{background:#0B3D2E!important;color:var(--gold2)!important;border:1px solid #1f6b52!important}',
+ C:'.tabs .pill{background:transparent!important;box-shadow:none!important;border-radius:0!important;border-bottom:3px solid var(--gold);height:40px}.tabs button.on{color:var(--gold2)!important}'+
+   '#pickbtn{position:static!important;flex:none;background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;padding:0 14px!important;height:48px;font-size:14px!important;border-radius:999px}'+
+   '#giftbar button{background:#1c1b19!important;color:var(--ink)!important;border:1px solid var(--line)!important;min-height:48px!important;font-size:14px!important}#giftbar.vcz{display:none!important}'+
+   '.oad{background:transparent!important;color:var(--gold2)!important;border:1.5px solid var(--gold)!important;box-shadow:none!important}'};
+ document.head.insertAdjacentHTML('beforeend','<style>'+css[v]+'</style>');
+ if(v==='C'){const pb=$('pickbtn'),f=$('frow');if(pb&&f){f.insertAdjacentElement('afterend',pb);pb.style.bottom='';}
+   const pbT=()=>{pb.textContent='🎲';pb.setAttribute('aria-label','Help me pick');};pbT();new MutationObserver(()=>{if(pb.textContent!=='🎲')pbT();}).observe(pb,{childList:true});}
+ setTimeout(()=>{barra();posFlut();},300);}}
 
 apply();
 if(QS.get('ref')&&!store.get('samba_signup')){show('s-offer');}else if(QS.get('modo')==='antes'){}else if(!LIVE||CFG.cadastro==='faixa'||QS.get('demo')==='1'||QS.get('ver')==='menu')show('s-menu');
