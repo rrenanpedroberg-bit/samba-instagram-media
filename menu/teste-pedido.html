@@ -391,7 +391,8 @@ const M=[
 [11,'Garden Strogonoff','$24','Sautéed vegetables in a creamy tomato and mushroom sauce, with rice and shoestring potatoes.','gardenstrog','gardenstrog'],
 [12,'Petit Gâteau','$12','Warm chocolate lava cake with vanilla ice cream.','petit','petit'],
 [12,'Pudim','$7','Creamy caramel flan, smooth and traditional.','pudim','pudim'],
-[12,'Brigadeiro','$5','Soft chocolate fudge, served by the spoon.','brigadeiro','brigadeiro'],
+[12,'Brigadeiro','$3.75','Soft Brazilian chocolate fudge ball.','brigadeiro','brigadeiro'],
+[12,'Sweet Bites','$8.50','Three Brazilian sweets shaped like brigadeiros: chocolate brigadeiro, beijinho (coconut) and churros.','brigadeiro',''],
 [12,'Mousse de Maracujá','$7','Light and tangy passion fruit mousse.','mousse','mousse'],
 [12,'Churros Ice Cream','$12','Warm, crispy churros with vanilla ice cream and caramel.','churros','churros'],
 [14,'Margherita','$24.90','Tomato sauce, mozzarella, fresh tomato and basil.','',''],
@@ -1031,6 +1032,23 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.otk{white-space:pre-wrap;background:#fff;color:#111;font:14px/1.45 ui-monospace,Menlo,monospace;padding:14px;border-radius:8px;margin:10px 0}.otk.sm{font-size:11px;max-height:240px;overflow:auto}'+
 'body:has(#giftbar:not([hidden])) .obar{bottom:calc(92px + env(safe-area-inset-bottom))}</style>');
 document.body.style.paddingBottom='90px';
+// ----- "Me ajuda a escolher": botão para colocar tudo no pedido -----
+const BEBP=[['HJH6P59FGJBS8',390,'Guaraná'],['YX2T9VQ3F6ZVT',350,'Coke'],['J1S4B5JKCCC6P',700,'Juice','Passion Fruit'],['J1S4B5JKCCC6P',700,'Juice','Cashew'],['J1S4B5JKCCC6P',700,'Juice','Coconut Lemonade'],['J1S4B5JKCCC6P',700,'Juice','Lemonade']];
+let PQ=null;
+function proximo(){if(!PQ)return;if(!PQ.length){PQ=null;barra(true);setTimeout(abreCarrinho,200);return;}
+  const r=PQ.shift();
+  if(r.emo){const i=(BEB[lang]||BEB.en).findIndex(b=>b[0]===r.nome);const b=BEBP[i];if(b)poe({nome:r.nome,id:b[0],c:b[1],tp:'d',mods:b[3]?[{gid:'NVR5Q3W5TP6CY',n:b[3],c:b[1]}]:[],q:1});if(b&&b[3]){const l=CART[CART.length-1];l.c=b[1];}proximo();return;}
+  const m=M[r.k];if(!m||!P[m[1]]){proximo();return;}const P0=P[m[1]];
+  const simples=!P0.list&&!P0.pick&&!(P0.g||[]).some(g=>g.req);
+  if(simples){poe({nome:m[1],id:P0.id,c:P0.c,tp:P0.tp,mods:(P0.g||[]).filter(g=>g.auto).map(g=>({gid:g.gid,n:g.auto,c:0,auto:true})),q:1});proximo();return;}
+  abreOpc(m[1]);const alvo=r.dois?'FOR TWO':r.um?'FOR ONE':null;
+  if(alvo&&OS&&OS.gs)OS.gs.forEach((g,gi)=>{if(g.t==='size'){const oi=g.o.findIndex(o=>o[0]===alvo);const x=$('obx').querySelector('input[name="g'+gi+'"][value="'+oi+'"]');if(x){x.checked=true;atual();}}});}
+{const _fim=fim;fim=function(res){_fim(res);const b=$('pkb').querySelector('.big');if(!b||$('pkadd'))return;
+  b.insertAdjacentHTML('beforebegin','<button type="button" class="oadd" id="pkadd" style="margin:10px 0">🛒 '+esc({en:'Add all to my order',pt:'Adicionar tudo ao pedido',es:'Agregar todo a mi pedido'}[lang]||'Add all to my order')+'</button>');
+  $('pkadd').onclick=()=>{$('pick').hidden=true;UP.a=1;UP.d=1;salvaU();PQ=res.slice();proximo();};};}
+// durante a fila, depois de adicionar segue para o próximo item (sem pop-ups de venda)
+{const _d=depois;depois=function(tp){if(PQ){proximo();return;}_d(tp);};}
+document.addEventListener('click',e=>{if(PQ&&(e.target.closest('.ocl')||e.target===$('osh')))setTimeout(proximo,320);});
 
 apply();
 if(QS.get('ref')&&!store.get('samba_signup')){show('s-offer');}else if(QS.get('modo')==='antes'){}else if(!LIVE||CFG.cadastro==='faixa'||QS.get('demo')==='1'||QS.get('ver')==='menu')show('s-menu');
