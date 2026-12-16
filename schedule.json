@@ -71,6 +71,20 @@
   },
   "2026-12-14": {
    "story": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-08/story_1214.jpg"
+  },
+  "2026-12-17": {
+   "feed": {
+    "type": "reel",
+    "video": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-09/1217_moqueca_reel.mp4",
+    "caption": "O gostinho do litoral brasileiro: peixe e camarão no leite de coco.\nA taste of the Brazilian coast: fish and shrimp in coconut milk.\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm"
+   }
+  },
+  "2026-12-20": {
+   "feed": {
+    "type": "reel",
+    "video": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-09/1220_picanha_reel.mp4",
+    "caption": "Domingo é dia de picanha, da brasa pra sua mesa. 🔥\nSunday is for picanha, from the grill to your table.\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm"
+   }
   }
  }
 }
