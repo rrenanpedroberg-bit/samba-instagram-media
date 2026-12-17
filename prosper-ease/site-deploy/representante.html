@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prosper Ease · Simulador do representante</title>
+<meta name="description" content="Simule quanto você ganha vendendo o Prosper Ease para restaurantes: 50% do setup e 20% da mensalidade todo mês.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prosper Ease">
+<meta property="og:title" content="Prosper Ease · Quanto você ganha como representante">
+<meta property="og:description" content="50% do setup na hora e 20% da mensalidade todo mês. Simule a sua renda.">
+<meta property="og:url" content="https://getprosperease.com/representante">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://getprosperease.com/media/og_rep.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(/assets/montserrat-latin-800-normal-axpkC1rd.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(/assets/montserrat-latin-700-normal-BdjcYUrC.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(/assets/inter-latin-wght-normal-Dx4kXJAl.woff2) format("woff2")}
+:root{--bg:#0A0A0B;--card:#141416;--line:#26262A;--txt:#F4F4F5;--mute:#A1A1AA;--green:#28A55D;--gold:#E6C385;--gold2:#F7DCA1}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+header img{height:34px;display:block}
+.hero{padding:44px 0 28px;background:radial-gradient(600px 300px at 0 0,rgba(40,165,93,.18),transparent 70%)}
+.kicker{color:var(--green);font-weight:600;font-size:14px;letter-spacing:.02em;margin-bottom:12px}
+h1{font:800 clamp(32px,7vw,48px)/1.08 Montserrat,sans-serif;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{color:var(--mute);font-size:17px;margin-top:16px;max-width:560px}
+h2{font:700 22px/1.25 Montserrat,sans-serif;margin-bottom:14px}
+section{padding:26px 0}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.rule .big{font:800 34px/1 Montserrat,sans-serif;color:var(--gold)}
+.rule .big.g{color:var(--green)}
+.rule p{color:var(--mute);font-size:14px;margin-top:8px}
+.rule b{color:var(--txt);font-weight:600}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.q{font-weight:600;font-size:17px}
+.count{display:flex;align-items:center;gap:14px;margin:14px 0 6px}
+.count .n{font:800 56px/1 Montserrat,sans-serif;color:var(--txt)}
+.count .u{color:var(--mute);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--green) var(--p,10%),#2A2A2F var(--p,10%));outline:none;margin:10px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--green);box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--green);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.quick button{background:#1E1E22;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.quick button.on{background:var(--green);border-color:var(--green);color:#04120A}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.box{background:#0F0F11;border:1px solid var(--line);border-radius:16px;padding:16px}
+.box .l{color:var(--mute);font-size:13px}
+.box .v{font:800 26px/1.15 Montserrat,sans-serif;margin-top:6px}
+.box.hl{grid-column:1/-1;border-color:rgba(230,195,133,.45);background:linear-gradient(135deg,rgba(230,195,133,.12),rgba(230,195,133,.02))}
+.box.hl .v{font-size:38px;color:var(--gold2)}
+.box .s{color:var(--mute);font-size:13px;margin-top:4px}
+.chart{margin-top:24px}
+.chart .t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.chart .t span{color:var(--mute);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:2px;transition:height .35s ease}
+.bar i{display:block;transition:height .35s ease}
+.bar .rs{background:var(--green)}
+.bar .st{background:var(--gold)}
+.mlabels{display:flex;gap:6px;margin-top:6px}
+.mlabels span{flex:1;text-align:center;color:var(--mute);font-size:11px}
+.legend{display:flex;gap:16px;margin-top:12px;color:var(--mute);font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:12px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+td small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+ul.ok{list-style:none}
+ul.ok li{padding:8px 0 8px 28px;position:relative;color:#D4D4D8}
+ul.ok li:before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#04120A;text-decoration:none;font:700 17px Montserrat,sans-serif;padding:18px;border-radius:999px;margin-top:8px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:13px;text-align:center}
+@media(max-width:520px){.rules,.out{grid-template-columns:1fr}.box.hl .v{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/media/logo_business.webp" alt="Prosper Ease for Business"></div></header>
+
+<div class="hero"><div class="wrap">
+  <p class="kicker">Programa de representantes · Brasil</p>
+  <h1>Venda para restaurantes. <em>Ganhe todo mês.</em></h1>
+  <p class="lead">Você ganha metade do setup na hora e uma parte da mensalidade de cada restaurante, todo mês, enquanto ele continuar cliente. Arraste abaixo e veja quanto você ganharia.</p>
+</div></div>
+
+<div class="wrap">
+<section>
+  <h2>Como você ganha</h2>
+  <div class="rules">
+    <div class="rule"><div class="big">50%</div><p><b>do setup</b>, na venda.<br>Setup de R$&nbsp;790 → <b>R$&nbsp;395 para você</b> por restaurante.</p></div>
+    <div class="rule"><div class="big g">20%</div><p><b>da mensalidade</b>, todo mês.<br><b>R$&nbsp;29,80</b> nos 3 primeiros meses e <b>R$&nbsp;39,80</b> depois, por restaurante.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sim">
+    <p class="q">Quantos restaurantes você fecha por mês?</p>
+    <div class="count"><span class="n" id="n">3</span><span class="u" id="nu">restaurantes por mês</span></div>
+    <input type="range" id="r" min="1" max="20" value="3" aria-label="Restaurantes por mês">
+    <div class="ticks"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+    <div class="quick" id="quick"></div>
+
+    <div class="out">
+      <div class="box hl"><div class="l">Total que você ganha em 12 meses</div><div class="v" id="tot">—</div><div class="s" id="totS"></div></div>
+      <div class="box"><div class="l">No 1º mês</div><div class="v" id="m1">—</div></div>
+      <div class="box"><div class="l">No 6º mês</div><div class="v" id="m6">—</div></div>
+      <div class="box"><div class="l">No 12º mês</div><div class="v" id="m12">—</div></div>
+      <div class="box"><div class="l">Renda mensal da sua carteira no mês 13, mesmo sem vender mais nada</div><div class="v" id="m13">—</div></div>
+    </div>
+
+    <div class="chart">
+      <div class="t"><b>Quanto você ganha por mês</b><span>mês 1 a 12</span></div>
+      <div class="bars" id="bars"></div>
+      <div class="mlabels" id="ml"></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Setup (na venda)</span><span><i style="background:var(--green)"></i>Mensalidades (recorrente)</span></div>
+    </div>
+    <p class="note">Simulação considerando que os restaurantes continuam clientes. Valores brutos, antes de impostos.</p>
+  </div>
+</section>
+
+<section>
+  <h2>O que o restaurante paga</h2>
+  <table>
+    <tr><td>Setup<small>Inclui 5 pratos escaneados em 3D, fotos, QR das mesas e cartão Wallet</small></td><td>R$&nbsp;790</td></tr>
+    <tr><td>Mensalidade de lançamento<small>3 primeiros meses</small></td><td>R$&nbsp;149/mês</td></tr>
+    <tr><td>Mensalidade depois<small>Sem contrato, cancela quando quiser</small></td><td>R$&nbsp;199/mês</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>O que você vende</h2>
+  <ul class="ok">
+    <li>Cardápio QR com as fotos do restaurante e cada prato em 3D, no idioma do celular do cliente</li>
+    <li>Cartão fidelidade no Apple Wallet e Google Wallet, com carimbos e prêmios</li>
+    <li>Ofertas e lembretes automáticos que trazem o cliente de volta</li>
+    <li>Mais avaliações no Google e um painel para o dono ver quem voltou</li>
+  </ul>
+  <p class="note">Veja o site completo: <a href="/pt" style="color:var(--gold)">getprosperease.com/pt</a></p>
+</section>
+
+<section>
+  <h2>Como funciona</h2>
+  <ul class="ok">
+    <li>Você apresenta, o restaurante assina e paga. A gente cuida da instalação, do 3D e do suporte.</li>
+    <li>A comissão é paga depois que o restaurante paga.</li>
+    <li>Se o restaurante cancelar nos primeiros 90 dias, a comissão do setup daquele restaurante é devolvida.</li>
+    <li>Material de venda, treinamento e apoio no WhatsApp.</li>
+  </ul>
+  <p class="note">As condições finais ficam no contrato de representação.</p>
+  <a class="cta" href="https://wa.me/17863188347?text=Ol%C3%A1!%20Vi%20o%20simulador%20e%20quero%20ser%20representante%20Prosper%20Ease." target="_blank" rel="noopener">Quero ser representante</a>
+</section>
+</div>
+
+<footer>© 2026 Prosper Ease</footer>
+
+<script>
+(function(){
+  var SETUP=790, P1=149, P2=199, CS=0.5, CR=0.2, INTRO=3;
+  var r=document.getElementById('r');
+  var brl=function(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  var brl0=function(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR');};
+  function month(n,m){ // ganhos no mes m (1-based) fechando n por mes
+    var setup=n*SETUP*CS, rec=0;
+    for(var k=1;k<=m;k++){ var age=m-k+1; rec+=n*(age<=INTRO?P1:P2)*CR; }
+    return {setup:setup, rec:rec, tot:setup+rec};
+  }
+  function carteira13(n){ var rec=0; for(var k=1;k<=12;k++){ var age=13-k+1; rec+=n*(age<=INTRO?P1:P2)*CR; } return rec; }
+  var q=document.getElementById('quick');
+  [1,2,3,5,10].forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=v+(v==1?' por mês':' por mês');b.onclick=function(){r.value=v;draw();};q.appendChild(b);});
+  var bars=document.getElementById('bars'), ml=document.getElementById('ml');
+  for(var i=1;i<=12;i++){var d=document.createElement('div');d.className='bar';d.innerHTML='<i class="rs"></i><i class="st"></i>';bars.appendChild(d);var s=document.createElement('span');s.textContent=i;ml.appendChild(s);}
+  function draw(){
+    var n=+r.value; r.style.setProperty('--p',((n-1)/19*100)+'%');
+    document.getElementById('n').textContent=n;
+    document.getElementById('nu').textContent=n==1?'restaurante por mês':'restaurantes por mês';
+    [].forEach.call(q.children,function(b){b.classList.toggle('on',parseInt(b.textContent)==n);});
+    var ms=[],tot=0; for(var m=1;m<=12;m++){var x=month(n,m);ms.push(x);tot+=x.tot;}
+    document.getElementById('tot').textContent=brl0(tot);
+    document.getElementById('totS').textContent=(n*12)+' restaurantes na sua carteira no fim do ano';
+    document.getElementById('m1').textContent=brl(ms[0].tot);
+    document.getElementById('m6').textContent=brl(ms[5].tot);
+    document.getElementById('m12').textContent=brl(ms[11].tot);
+    document.getElementById('m13').textContent=brl(carteira13(n));
+    var max=ms[11].tot;
+    [].forEach.call(bars.children,function(b,i){var x=ms[i];b.style.height=(x.tot/max*100)+'%';b.children[0].style.height=(x.rec/x.tot*100)+'%';b.children[1].style.height=(x.setup/x.tot*100)+'%';});
+  }
+  r.addEventListener('input',draw); draw();
+})();
+</script>
+</body>
+</html>
