@@ -994,10 +994,15 @@ const PED_JANELA=30*60e3;
 (function(){try{const q=new URLSearchParams(location.search);const tem=q.get('mesa')||/mesa-\d/.test(location.hash)||q.has('qr');if(!tem||q.get('ref'))return;
   let interno=false;try{interno=!!document.referrer&&new URL(document.referrer).origin===location.origin;}catch(x){}
   const nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};if(nv.type==='reload'||nv.type==='back_forward')interno=true;
-  if(!interno)localStorage.setItem('samba_scan',String(Date.now()));}catch(e){}})();
+  if(!interno){const ja=localStorage.getItem('samba_visto');localStorage.setItem('samba_scan',String(Date.now()));localStorage.setItem('samba_scan1',ja?'0':'1');localStorage.setItem('samba_visto','1');}}catch(e){}})();
+// 1a vez que o link abre neste celular: ate 30 min sem pedir nada. Depois disso (ou link ja aberto antes): pede a localizacao
+const SAMBA_LL=[25.8602968,-80.1212999];
+function distM(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x));}
+function primeiraOk(){try{return scanOk()&&localStorage.getItem('samba_scan1')==='1';}catch(e){return false;}}
+function pegaLoc(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0)}),()=>res(null),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});});}
 function scanOk(){try{const t=+localStorage.getItem('samba_scan')||0;return t>0&&Date.now()-t<=PED_JANELA;}catch(e){return false;}}
 function horaOk(){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const h=+p.find(x=>x.type==='hour').value,mi=+p.find(x=>x.type==='minute').value;const m=h*60+mi;return m>=720&&m<1320;}catch(e){return true;}}
-function travaMsg(tipo){const T={scan:{en:'To send your order, tap your phone on the table tag or scan the table QR code again.',pt:'Para enviar seu pedido, encoste o celular na plaquinha da mesa ou escaneie o QR da mesa de novo.',es:'Para enviar tu pedido, acerca tu celular a la placa de la mesa o escanea el QR de la mesa otra vez.'},hora:{en:'Phone orders are open from 12pm to 10pm. Please call your server.',pt:'Pedidos pelo celular: das 12h às 22h. Por favor, chame o garçom.',es:'Pedidos por celular: de 12pm a 10pm. Por favor, llama a tu mesero.'}};return (T[tipo][lang]||T[tipo].en);}
+function travaMsg(tipo){const T={scan:{en:'We could not confirm you are at Samba Brazil. To order from your phone, allow location access or call your server.',pt:'Não conseguimos confirmar que você está no Samba Brazil. Para pedir pelo celular, permita a localização ou chame o garçom.',es:'No pudimos confirmar que estás en Samba Brazil. Para pedir desde tu celular, permite la ubicación o llama a tu mesero.'},hora:{en:'Phone orders are open from 12pm to 10pm. Please call your server.',pt:'Pedidos pelo celular: das 12h às 22h. Por favor, chame o garçom.',es:'Pedidos por celular: de 12pm a 10pm. Por favor, llama a tu mesero.'}};return (T[tipo][lang]||T[tipo].en);}
 function mesaEsc(){try{return sessionStorage.getItem('samba_mesa_esc')||''}catch(e){return ''}}
 function mesaPed(){const m=mesaAtual();return m==='0'?mesaEsc():m}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='omesasel'){try{sessionStorage.setItem('samba_mesa_esc',e.target.value)}catch(x){}const b=document.getElementById('osend');if(b)b.disabled=!e.target.value;}});
@@ -1013,8 +1018,13 @@ function abreCarrinho(re){const t=O();const mesa=mesaAtual();
     h+='<div class="omesa">🪑 '+esc(t.tableAsk)+' <select id="omesasel" style="font:inherit;font-size:18px;padding:6px 10px;border-radius:10px;margin-left:6px">'+op+'</select></div><button type="button" class="oadd" id="osend"'+(es?'':' disabled')+'>'+esc(t.send)+' · '+usd(sub())+'</button></div>';}
   else h+=temMesa?'<div class="omesa">🪑 '+esc(t.table)+' <b>'+esc(mesa)+'</b></div><button type="button" class="oadd" id="osend">'+esc(t.send)+' · '+usd(sub())+'</button></div>':'<p class="onot">'+esc(t.noTable)+'</p></div>';
   $('opop').dataset.k='c';$('obx').innerHTML=h;OS=null;if(!re)mostra('osh');}
-function envia(){const t=O();if(!PED_TESTE&&!horaOk()){alert(travaMsg('hora'));return;}if(!scanOk()){alert(travaMsg('scan'));return;}const mesa=mesaPed();if(!mesa||mesa==='0'){const s=document.getElementById('omesasel');if(s)s.focus();return;}
-  const pedido={mesa,lang,origem:'qr',scan:+(localStorage.getItem('samba_scan')||0),subtotal:sub(),service:svc(),tax:txa(),total:totG(),itens:CART.map(l=>({item:l.id,nome:l.nome,qtd:l.q,preco:l.c,mods:l.mods.map(x=>({grupo:x.gid,nome:x.n})),obs:l.note||''}))};
+let PED_LOC=null;
+async function envia(){const t=O();if(!PED_TESTE&&!horaOk()){alert(travaMsg('hora'));return;}
+  PED_LOC=null;if(!primeiraOk()){const bt0=$('osend');const tx0=bt0?bt0.textContent:'';if(bt0){bt0.disabled=true;bt0.textContent='📍 …';}
+    const l=await pegaLoc();if(bt0){bt0.disabled=false;bt0.textContent=tx0;}
+    if(!l||distM(l.lat,l.lng,SAMBA_LL[0],SAMBA_LL[1])>200+Math.min(l.acc||0,150)){alert(travaMsg('scan'));return;}PED_LOC=l;}
+  const mesa=mesaPed();if(!mesa||mesa==='0'){const s=document.getElementById('omesasel');if(s)s.focus();return;}
+  const pedido={mesa,lang,origem:'qr',scan:+(localStorage.getItem('samba_scan')||0),loc:PED_LOC,subtotal:sub(),service:svc(),tax:txa(),total:totG(),itens:CART.map(l=>({item:l.id,nome:l.nome,qtd:l.q,preco:l.c,mods:l.mods.map(x=>({grupo:x.gid,nome:x.n})),obs:l.note||''}))};
   if(PED_TESTE){const tk='MESA '+mesa+' — QR\n'+CART.map(l=>l.q+'x '+l.nome.toUpperCase()+(l.mods.length?'\n   '+l.mods.map(x=>x.n).join(', '):'')+(l.note?'\n   OBS: '+l.note:'')).join('\n')+'\n-----\nSUBTOTAL '+usd(sub())+'\nSERVICE 18% '+usd(svc())+'\nTAX 7% '+usd(txa())+'\nTOTAL '+usd(totG());
     $('obx').innerHTML='<button class="ocl" type="button">×</button><div class="obd"><h3>'+esc(t.testH)+'</h3><p class="ods">'+esc(t.testP)+'</p><pre class="otk">'+esc(tk)+'</pre><details class="oq"><summary>JSON → Clover</summary><pre class="otk sm">'+esc(JSON.stringify(pedido,null,1))+'</pre></details><button type="button" class="oadd" id="oreset">'+esc(t.close)+'</button></div>';
     $('oreset').onclick=()=>{CART=[];salvaC();delete UP.a;delete UP.d;salvaU();barra();fecha('osh');};return;}
