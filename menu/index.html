@@ -679,9 +679,9 @@ const PREF=[/picanha|beef|steak|bife|fraldinha|carne|cupim|isca|mignon|cavalo|ch
 const comImg=i=>M.map((m,k)=>[m,k]).filter(([m])=>m[0]===i&&m[4]);
 let RECENT=new Set();
 function sorteia(lista,n,usados){const out=[];const pool=lista.filter(([m,k])=>!usados.has(k));for(let j=0;j<n&&pool.length;j++){const w=pool.map(([m])=>(LIKES[m[1]]?3:1)*(RECENT.has(m[1])?0.25:1)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,ix=0;while(ix<w.length-1&&r>w[ix]){r-=w[ix];ix++;}const [x]=pool.splice(ix,1);usados.add(x[1]);out.push(x);}return out;}
-const BEB={en:[['Guaraná',3.9,'🥤'],['Coke',3.5,'🥤'],['Passion fruit juice',7,'🧃'],['Cashew juice',7,'🧃'],['Coconut lemonade',7,'🥥'],['Lemonade',7,'🍋']],
-  pt:[['Guaraná',3.9,'🥤'],['Coca-Cola',3.5,'🥤'],['Suco de maracujá',7,'🧃'],['Suco de caju',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']],
-  es:[['Guaraná',3.9,'🥤'],['Coca-Cola',3.5,'🥤'],['Jugo de maracuyá',7,'🧃'],['Jugo de marañón',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']]};
+const BEB={en:[['Guaraná',3.9,'🥤'],['Soda',3.5,'🥤'],['Passion fruit juice',7,'🧃'],['Cashew juice',7,'🧃'],['Coconut lemonade',7,'🥥'],['Lemonade',7,'🍋']],
+  pt:[['Guaraná',3.9,'🥤'],['Refrigerante',3.5,'🥤'],['Suco de maracujá',7,'🧃'],['Suco de caju',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']],
+  es:[['Guaraná',3.9,'🥤'],['Refresco',3.5,'🥤'],['Jugo de maracuyá',7,'🧃'],['Jugo de marañón',7,'🧃'],['Limonada de coco',7,'🥥'],['Limonada',7,'🍋']]};
 const bebK=()=>{const i=M.findIndex(m=>m[0]===13&&/juice/i.test(m[1]));return i<0?null:i;};
 const item=([m,k],dois)=>{const um=!dois&&temDois(m);return {nome:m[1]+(dois?' ('+X().forTwo+')':um?' ('+X().forOne+')':''),curto:m[1],preco:preco(m,dois),img:dish(m).img,k,dois,um};};
 function monta(pessoas,pref){
@@ -989,6 +989,15 @@ function depois(tp){const t=O();
   if((tp==='m'||tp==='k'||tp==='a'||tp==='a!')&&!tem('d')&&!UP.d){UP.d=1;salvaU();popup('d',t.drkH,t.drkP,SUG.d);return;}}
 // ----- carrinho / checkout -----
 // QR genérico (mesa 0): o cliente escolhe a mesa no carrinho — temporário até ter QR por mesa
+// Trava: so envia para a cozinha ate 30 min depois de escanear o QR / encostar no NFC da mesa, e das 12h as 22h (Miami)
+const PED_JANELA=30*60e3;
+(function(){try{const q=new URLSearchParams(location.search);const tem=q.get('mesa')||/mesa-\d/.test(location.hash)||q.has('qr');if(!tem||q.get('ref'))return;
+  let interno=false;try{interno=!!document.referrer&&new URL(document.referrer).origin===location.origin;}catch(x){}
+  const nv=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};if(nv.type==='reload'||nv.type==='back_forward')interno=true;
+  if(!interno)localStorage.setItem('samba_scan',String(Date.now()));}catch(e){}})();
+function scanOk(){try{const t=+localStorage.getItem('samba_scan')||0;return t>0&&Date.now()-t<=PED_JANELA;}catch(e){return false;}}
+function horaOk(){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const h=+p.find(x=>x.type==='hour').value,mi=+p.find(x=>x.type==='minute').value;const m=h*60+mi;return m>=720&&m<1320;}catch(e){return true;}}
+function travaMsg(tipo){const T={scan:{en:'To send your order, tap your phone on the table tag or scan the table QR code again.',pt:'Para enviar seu pedido, encoste o celular na plaquinha da mesa ou escaneie o QR da mesa de novo.',es:'Para enviar tu pedido, acerca tu celular a la placa de la mesa o escanea el QR de la mesa otra vez.'},hora:{en:'Phone orders are open from 12pm to 10pm. Please call your server.',pt:'Pedidos pelo celular: das 12h às 22h. Por favor, chame o garçom.',es:'Pedidos por celular: de 12pm a 10pm. Por favor, llama a tu mesero.'}};return (T[tipo][lang]||T[tipo].en);}
 function mesaEsc(){try{return sessionStorage.getItem('samba_mesa_esc')||''}catch(e){return ''}}
 function mesaPed(){const m=mesaAtual();return m==='0'?mesaEsc():m}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='omesasel'){try{sessionStorage.setItem('samba_mesa_esc',e.target.value)}catch(x){}const b=document.getElementById('osend');if(b)b.disabled=!e.target.value;}});
@@ -1004,8 +1013,8 @@ function abreCarrinho(re){const t=O();const mesa=mesaAtual();
     h+='<div class="omesa">🪑 '+esc(t.tableAsk)+' <select id="omesasel" style="font:inherit;font-size:18px;padding:6px 10px;border-radius:10px;margin-left:6px">'+op+'</select></div><button type="button" class="oadd" id="osend"'+(es?'':' disabled')+'>'+esc(t.send)+' · '+usd(sub())+'</button></div>';}
   else h+=temMesa?'<div class="omesa">🪑 '+esc(t.table)+' <b>'+esc(mesa)+'</b></div><button type="button" class="oadd" id="osend">'+esc(t.send)+' · '+usd(sub())+'</button></div>':'<p class="onot">'+esc(t.noTable)+'</p></div>';
   $('opop').dataset.k='c';$('obx').innerHTML=h;OS=null;if(!re)mostra('osh');}
-function envia(){const t=O();const mesa=mesaPed();if(!mesa||mesa==='0'){const s=document.getElementById('omesasel');if(s)s.focus();return;}
-  const pedido={mesa,lang,origem:'qr',subtotal:sub(),service:svc(),tax:txa(),total:totG(),itens:CART.map(l=>({item:l.id,nome:l.nome,qtd:l.q,preco:l.c,mods:l.mods.map(x=>({grupo:x.gid,nome:x.n})),obs:l.note||''}))};
+function envia(){const t=O();if(!PED_TESTE&&!horaOk()){alert(travaMsg('hora'));return;}if(!scanOk()){alert(travaMsg('scan'));return;}const mesa=mesaPed();if(!mesa||mesa==='0'){const s=document.getElementById('omesasel');if(s)s.focus();return;}
+  const pedido={mesa,lang,origem:'qr',scan:+(localStorage.getItem('samba_scan')||0),subtotal:sub(),service:svc(),tax:txa(),total:totG(),itens:CART.map(l=>({item:l.id,nome:l.nome,qtd:l.q,preco:l.c,mods:l.mods.map(x=>({grupo:x.gid,nome:x.n})),obs:l.note||''}))};
   if(PED_TESTE){const tk='MESA '+mesa+' — QR\n'+CART.map(l=>l.q+'x '+l.nome.toUpperCase()+(l.mods.length?'\n   '+l.mods.map(x=>x.n).join(', '):'')+(l.note?'\n   OBS: '+l.note:'')).join('\n')+'\n-----\nSUBTOTAL '+usd(sub())+'\nSERVICE 18% '+usd(svc())+'\nTAX 7% '+usd(txa())+'\nTOTAL '+usd(totG());
     $('obx').innerHTML='<button class="ocl" type="button">×</button><div class="obd"><h3>'+esc(t.testH)+'</h3><p class="ods">'+esc(t.testP)+'</p><pre class="otk">'+esc(tk)+'</pre><details class="oq"><summary>JSON → Clover</summary><pre class="otk sm">'+esc(JSON.stringify(pedido,null,1))+'</pre></details><button type="button" class="oadd" id="oreset">'+esc(t.close)+'</button></div>';
     $('oreset').onclick=()=>{CART=[];salvaC();delete UP.a;delete UP.d;salvaU();barra();fecha('osh');};return;}
@@ -1053,10 +1062,12 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 document.body.style.paddingBottom='90px';
 // ----- "Me ajuda a escolher": botão para colocar tudo no pedido -----
 const BEBP=[['HJH6P59FGJBS8',390,'Guaraná'],['YX2T9VQ3F6ZVT',350,'Coke'],['J1S4B5JKCCC6P',700,'Juice','Passion Fruit'],['J1S4B5JKCCC6P',700,'Juice','Cashew'],['J1S4B5JKCCC6P',700,'Juice','Coconut Lemonade'],['J1S4B5JKCCC6P',700,'Juice','Lemonade']];
-let PQ=null;
+let PQ=null,PQ_SODA=false;
+// refrigerante no 'Me ajuda a escolher': o cliente escolhe (Coke, Zero, Sprite, Guaraná, Diet) e a fila segue
+document.addEventListener('click',e=>{if(!PQ_SODA)return;if(e.target.closest('.oplus')){PQ_SODA=false;setTimeout(()=>{fecha('osh');proximo();},450);return;}if(e.target.closest('.ocl')||e.target===$('osh')){PQ_SODA=false;setTimeout(proximo,300);}});
 function proximo(){if(!PQ)return;if(!PQ.length){PQ=null;barra(true);setTimeout(abreCarrinho,200);return;}
   const r=PQ.shift();
-  if(r.emo){const i=(BEB[lang]||BEB.en).findIndex(b=>b[0]===r.nome);const b=BEBP[i];if(b)poe({nome:r.nome,id:b[0],c:b[1],tp:'d',mods:b[3]?[{gid:'NVR5Q3W5TP6CY',n:b[3],c:b[1]}]:[],q:1});if(b&&b[3]){const l=CART[CART.length-1];l.c=b[1];}proximo();return;}
+  if(r.emo){const i=(BEB[lang]||BEB.en).findIndex(b=>b[0]===r.nome);if(i===0||i===1){if(P['Soft drinks']){PQ_SODA=true;abreOpc('Soft drinks');return;}}const b=BEBP[i];if(b)poe({nome:r.nome,id:b[0],c:b[1],tp:'d',mods:b[3]?[{gid:'NVR5Q3W5TP6CY',n:b[3],c:b[1]}]:[],q:1});if(b&&b[3]){const l=CART[CART.length-1];l.c=b[1];}proximo();return;}
   const m=M[r.k];if(!m||!P[m[1]]){proximo();return;}const P0=P[m[1]];
   const simples=!P0.list&&!P0.pick&&!(P0.g||[]).some(g=>g.req);
   if(simples){poe({nome:m[1],id:P0.id,c:P0.c,tp:P0.tp,mods:(P0.g||[]).filter(g=>g.auto).map(g=>({gid:g.gid,n:g.auto,c:0,auto:true})),q:1});proximo();return;}
