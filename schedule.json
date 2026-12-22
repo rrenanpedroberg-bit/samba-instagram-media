@@ -91,28 +91,47 @@
         "type": "image",
         "image": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/1222_pizza_pantaneira.jpg",
         "caption": "This is not your regular pizza. 🍕\nMeet the Pantaneira: shredded carne seca (Brazilian dried beef) and creamy catupiry, baked fresh in our oven.\n\nEssa não é uma pizza qualquer. 🍕\nPantaneira: carne seca desfiada e muito catupiry, direto do nosso forno.\n\nDine-in, delivery & to go · tonight 5–10pm\n📍 7438 Collins Ave, Miami Beach\n#sambapizza #brazilianpizza #carneseca #catupiry #miamibeach"
-      }
+      },
+      "stories": [
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_prato_pizza.jpg"
+      ]
     },
     "2026-12-23": {
       "feed": {
         "type": "image",
         "image": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/1223_parmegiana.jpg",
         "caption": "Melted cheese, rich tomato sauce and that Brazilian comfort-food hug. 🧀\nOur parmegiana comes with white rice and sweet plantains, the way it's served back home.\n\nQueijo derretido, molho de tomate e gostinho de comida de casa. 🧀\nNosso parmegiana vem com arroz branco e banana frita.\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#parmegiana #brazilianfood #comfortfood #miamibeach #sambabrazil"
-      }
+      },
+      "stories": [
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_prato_parmegiana.jpg"
+      ]
     },
     "2026-12-24": {
       "feed": {
         "type": "image",
         "image": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/1224_natal.jpg",
         "caption": "Merry Christmas from the Samba Brazil family to yours. 🎄\n\nThank you for every meal, every birthday and every bit of saudade you cured at our table this year. To our team: obrigado for the love you put into every plate.\n\nFeliz Natal da família Samba Brazil para a sua. 🎄\nObrigado por cada refeição, cada comemoração e cada saudade que você matou na nossa mesa este ano.\n\nHoliday hours / Horário:\nDec 24 · Open until 5 PM / Aberto até as 17h\nDec 25 · Closed / Fechado\n\n📍 7438 Collins Ave, Miami Beach\n#merrychristmas #feliznatal #miamibeach #brazilianfood #sambabrazil"
-      }
+      },
+      "stories": [
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_natal_1.jpg",
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_natal_2.jpg",
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_natal_3.jpg"
+      ]
+    },
+    "2026-12-26": {
+      "stories": [
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_prato_steak.jpg"
+      ]
     },
     "2026-12-27": {
       "feed": {
         "type": "image",
         "image": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/1227_branzino.jpg",
         "caption": "Golden, grilled and finished with fresh lime. 🍋\nBranzino, a taste of the coast in Miami Beach, served with rice and two sides.\n\nBranzino grelhado, douradinho, com limão. 🍋\nO gostinho do litoral, servido com arroz e dois acompanhamentos.\n\n📍 7438 Collins Ave, Miami Beach · 12pm–10pm\n#branzino #grilledfish #brazilianfood #miamibeach #sambabrazil"
-      }
+      },
+      "stories": [
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_prato_peixe.jpg"
+      ]
     },
     "2026-12-29": {
       "feed": {
@@ -127,7 +146,12 @@
         "type": "image",
         "image": "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/1231_ano_novo.jpg",
         "caption": "Happy New Year from the Samba Brazil family! 🥂\n\nThank you to our guests, our team and our Miami Beach community for a beautiful year at our table. Here's to full plates and warm hearts in 2027.\n\nFeliz Ano Novo da família Samba Brazil! 🥂\nObrigado por fazer parte da nossa história. Que 2027 venha com mesa cheia e boa companhia.\n\nHoliday hours / Horário:\nDec 31 · Open until 5 PM / Aberto até as 17h\nJan 1 · Closed / Fechado\n\n📍 7438 Collins Ave, Miami Beach\n#happynewyear #felizanonovo #miamibeach #brazilianfood #sambabrazil"
-      }
+      },
+      "stories": [
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_ano_novo_1.jpg",
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_ano_novo_2.jpg",
+        "https://raw.githubusercontent.com/rrenanpedroberg-bit/samba-instagram-media/main/2026-12/semana-10/story_ano_novo_3.jpg"
+      ]
     }
   }
 }
