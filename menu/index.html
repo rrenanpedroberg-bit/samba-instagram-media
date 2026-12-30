@@ -427,23 +427,23 @@ const M=[
 [5,'Branzino Fillet','$30','Delicate Mediterranean white fish with rice and two classic sides.','branzino','branzino'],
 [5,'Fish Milanesa','$23','Golden-fried tilapia fillet with rice and two classic sides.','fishmilanesa','fishmilanesa'],
 [5,'Camarão à Piamontese','$29','Sautéed shrimp with creamy mushroom and cheese rice and one classic side.','camarao','camarao'],
-[6,'Ao Sugo','$14','Pasta with homemade tomato sauce.','sugo','sugo'],
+[6,'Ao Sugo','$14.90','Pasta with homemade tomato sauce.','sugo','sugo'],
 [6,'Alfredo','$17','Classic pasta with Alfredo sauce.','alfredo','alfredo'],
 [6,'Carbonara','$21','Pasta with bacon, egg and parmesan.','carbonara','carbonara'],
 [7,'Piamontese Rice','$7 · large $12','Creamy rice with cheese and mushrooms.','piamontese','piamontese'],
 [7,'Feijão Tropeiro','$8 · large $13','Beans, bacon, sausage, eggs, collard greens and farofa.','tropeiro','tropeiro'],
 [7,'Biro Biro Rice','$7 · large $12','Rice with crispy bacon, eggs and potato sticks.','birobiro','birobiro'],
 [7,'Classic sides','$4 – $5','Pinto beans $5 · Farofa $4 · French fries $5 · Mashed potato $5 · Side salad $5 · Vinaigrette $4','',''],
-[7,'Premium sides','$4 – $7','Extra white rice $4 · Mac & cheese $7 · Collard greens $5 · Fried polenta $6 · Fried yuca $6 · Fried banana $4 · Fried eggs $4 · Potato sticks $5 · Potato salad $6','',''],
+[7,'Premium sides','$4 – $7','Extra white rice $4 · Mac & cheese $7 · Collard greens $5 · Fried polenta $6 · Fried yuca $6 · Fried banana $4 · Fried eggs $4 · Potato sticks $5 · Potato salad $5','',''],
 [8,'Feijoada','$25 for one · $42 for two','Brazil\'s most iconic dish: black bean stew with dried beef, pork loin, pork belly, sausage and ribs. With rice, farofa, collard greens, pork rinds and orange.','feijoada','feijoada'],
 [9,'Grandma\'s Beef Stew','$16','Slow-cooked beef with potatoes, rice and french fries.','beefstew','beefstew'],
 [9,'Seaside Fish Strips','$15','Crispy fried tilapia with rice, beans and french fries.','seaside','seaside'],
 [9,'Pork Selection','$16','Grilled bone-in pork chop and Brazilian sausage, with rice, beans and crispy fries.','@bisteca','@bisteca'],
 [9,'Brazilian Beef Bites','$16','Beef strips sautéed with onions, with rice, beans and crispy fries.','beefbites','beefbites'],
 [9,'Golden Chicken Strips','$15','Chicken strips sautéed with onions, with rice, beans and golden fries.','goldenchicken','goldenchicken'],
-[10,'Chicken Fingers','$12','With rice, beans and fries.','',''],
+[10,'Chicken Fingers','$11.90','With rice, beans and fries.','',''],
 [10,'Mini Beef Bites','$12','With rice, beans and fries.','',''],
-[10,'Pasta','$9','Plain or with tomato sauce and parmesan. Alfredo sauce +$2.','',''],
+[10,'Pasta','$9.90','Plain or with tomato sauce and parmesan. Alfredo sauce +$2.','',''],
 [10,'Mac & Cheese','$7','Creamy macaroni in rich cheese sauce.','',''],
 [11,'Garden Strogonoff','$24','Sautéed vegetables in a creamy tomato and mushroom sauce, with rice and shoestring potatoes.','gardenstrog','gardenstrog'],
 [12,'Petit Gâteau','$12','Warm chocolate lava cake with vanilla ice cream.','petit','petit'],
@@ -1207,7 +1207,7 @@ new MutationObserver(()=>{if(document.body.dataset.v!=='C')posFlut();}).observe(
 
 // ----- avaliacao no Google (abre direto nas estrelas) + Wi-Fi da casa -----
 const REV_URL='https://search.google.com/local/writereview?placeid=ChIJ3-bMr26z2YgRCZBr-AH0VOk';
-const WIFI={rede:'',senha:''}; // vazio = botao escondido
+const WIFI={rede:'Samba Brazil',senha:'samba7438'}; // vazio = botao escondido
 const RT={en:{h:'How’s your experience so far?',h2:'How was your visit?',p:'Your review means a lot to us and really helps our restaurant grow. It takes 20 seconds. Thank you! 💛',b:'Leave a Google review',d:'Not now',j:'I already did',w:'Free Wi-Fi',n:'Network',s:'Password',c:'Copy password',ok:'Copied ✓',hw:'Copy the password, open Wi-Fi in your phone settings, pick our network and paste.'},
 pt:{h:'Está gostando do Samba?',h2:'Como foi sua visita?',p:'Sua avaliação ajuda demais o nosso restaurante a crescer. Leva 20 segundos. Muito obrigado! 💛',b:'Avaliar no Google',d:'Agora não',j:'Já avaliei',w:'Wi-Fi grátis',n:'Rede',s:'Senha',c:'Copiar senha',ok:'Copiada ✓',hw:'Copie a senha, abra o Wi-Fi nos ajustes do celular, escolha a nossa rede e cole.'},
 es:{h:'¿Qué tal va todo?',h2:'¿Cómo estuvo tu visita?',p:'Tu reseña ayuda muchísimo a que nuestro restaurante crezca. Toma 20 segundos. ¡Gracias! 💛',b:'Dejar reseña en Google',d:'Ahora no',j:'Ya la dejé',w:'Wi-Fi gratis',n:'Red',s:'Contraseña',c:'Copiar contraseña',ok:'Copiada ✓',hw:'Copia la contraseña, abre el Wi-Fi en los ajustes del teléfono, elige nuestra red y pégala.'}};
