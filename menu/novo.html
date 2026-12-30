@@ -253,6 +253,7 @@ a.arhint.hw .cube svg{width:22px;height:22px;animation:none;margin-left:3px}
 .hints .arhint span{font-size:12px;line-height:1.3;display:block;margin-top:3px}
 
 /* ===== layout novo ===== */
+#giftbar .cb{background:#1c1b19;color:var(--ink);border:1.5px solid var(--gold)}#giftbar .cb .gi{background:#ffffff14}#giftbar .cb b{display:block;font-size:15px}#giftbar .cb small{display:block;font-size:13px;font-weight:500;color:var(--gold2)}#giftbar .cb .ga{color:var(--gold2)}
 .lang{display:none!important}
 .tt2{background:#7a1f1f;color:#fff;text-align:center;font:600 12.5px Figtree,sans-serif;padding:6px 10px}
 .novo h2{font-size:32px;line-height:1.1;margin:0 0 2px;font-weight:700}
@@ -1237,6 +1238,15 @@ document.addEventListener('click',e=>{
     poe({nome:x[0],id:x[1],c:x[2],tp:P0.tp,mods:[],q:1});c.classList.add('ok1');setTimeout(()=>c.classList.remove('ok1'),900);}
 },true);
 fetch(RLS).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.l){RLN=d;if($('rs'))nReels();}}).catch(()=>{});
+
+// ===== quem ja se cadastrou neste celular: barra com o cartao no lugar do convite =====
+const CB={en:['Hi, {n}!','Hi!','Open my Samba card','🍫 Your free brigadeiro is waiting today'],pt:['Oi, {n}!','Oi!','Abrir meu cartão Samba','🍫 Seu brigadeiro grátis é hoje'],es:['¡Hola, {n}!','¡Hola!','Abrir mi tarjeta Samba','🍫 Tu brigadeiro gratis es hoy']};
+let CBD=null;const cbSalvo=()=>{const a=store.get('samba_signup'),b=store.get('samba_conta');const c=(a&&a.code)||(b&&b.code)||'';return c?{code:String(c).replace(/^SAMBA-/i,''),nome:String((CBD&&CBD.nome)||(a&&a.name)||'').trim().split(/\s+/)[0]}:null;};
+{const _g=giftBar;giftBar=function(){_g();const s=cbSalvo(),b=$('giftbtn'),i=b.querySelector('.gi');if(!s){b.classList.remove('cb');if(i)i.textContent='🎁';return;}
+  const on=!$('s-menu').hidden;$('giftbar').hidden=!on;$('s-menu').classList.toggle('withbar',on);const t=CB[lang]||CB.en,brig=CBD&&(CBD.premios||[]).some(p=>/brigadeiro/i.test(p.label));
+  b.classList.add('cb');if(i)i.textContent=brig?'🍫':'👤';$('gifttx').innerHTML='<b>'+esc(s.nome?t[0].replace('{n}',s.nome):t[1])+'</b><small>'+esc(brig?t[3].replace(/^🍫 /,''):t[2])+'</small>';};}
+$('giftbtn').addEventListener('click',e=>{const s=cbSalvo();if(!s)return;e.preventDefault();e.stopImmediatePropagation();location.href=(window.__comMesa||String)('/conta/?c='+s.code+'&l='+lang);},true);
+{const s=cbSalvo();if(s)fetch(PAINEL+'/pub/conta?c='+encodeURIComponent(s.code)).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.code){CBD=d;giftBar();}}).catch(()=>{});}
 /*NOVO-FIM*/
 
 apply();
