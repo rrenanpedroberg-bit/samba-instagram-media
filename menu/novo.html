@@ -511,7 +511,7 @@ const QS=new URLSearchParams(location.search);
 // Mesa: só quem abre pelo QR da mesa (?qr, ?mesa=N ou #mesa-N) ganha o brigadeiro; vale por 4 horas no aparelho
 function mesaAtual(){const q=new URLSearchParams(location.search);const h=(location.hash.match(/mesa-(\d+)/)||[])[1];const m=h||q.get('mesa')||(q.has('qr')?'0':null);
   if(m!=null&&!q.get('ref')){try{localStorage.setItem('samba_mesa',JSON.stringify({m:String(m).replace(/\D/g,'').slice(0,3)||'0',t:Date.now()}))}catch(e){}return String(m).replace(/\D/g,'').slice(0,3)||'0';}
-  try{const x=JSON.parse(localStorage.getItem('samba_mesa'));if(x&&Date.now()-x.t<4*3600e3&&!q.get('ref'))return x.m;}catch(e){}return null;}
+  try{const x=JSON.parse(localStorage.getItem('samba_mesa'));if(x&&Date.now()-x.t<4*3600e3)return x.m;}catch(e){}return null;}
 function foraDoRestaurante(){return mesaAtual()==null;}
 const TEMAS=['samba','creme','verde','branco'],LAYOUTS=['novo'];
 let tema=TEMAS.includes(QS.get('tema'))?QS.get('tema'):CFG.tema;
@@ -657,6 +657,10 @@ function meuTopo(){const a=store.get('samba_signup'),b=store.get('samba_conta'),
     else l=t.ca.replace('{x}',d.carimbos||0);}
   const n=String((d&&d.nome)||(a&&a.name)||(b&&(b.nome||b.name))||'').trim().split(/\s+/)[0].slice(0,18);
   el.innerHTML='<span class="oa">👋</span><span class="ot"><b></b><small></small></span><span class="og">›</span>';el.querySelector('b').textContent=n?t.oi.replace('{n}',n):t.oi0;el.querySelector('small').textContent=l;}
+// convidado que esta no restaurante (escaneou o QR da mesa): avisa o servidor para liberar o brigadeiro do dia
+function mesaConv(cod){try{const m=mesaAtual();if(!LIVE||!cod||m==null||!/^\d{1,2}$/.test(m))return;const k='samba_mesac',v=cod+new Date().toDateString();if(localStorage.getItem(k)===v)return;
+  fetch(PAINEL+'/pub/rewards/mesa',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:cod,mesa:m})}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ok){localStorage.setItem(k,v);if(d.mudou){mtC='';meuTopo();}}}).catch(()=>{});}catch(e){}}
+{const a=store.get('samba_signup');if(a&&a.code)setTimeout(()=>mesaConv(a.code),900);}
 function showCode(){const s=store.get('samba_signup');if(!s)return;meuTopo();$('hello').textContent=T[lang].hello+String(s.name||'').split(' ')[0]+'!';$('code').textContent=s.code;drawQR(s.code);{const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),ok=LIVE&&!/DEMO/.test(s.code);$('addApple').href=ok?PAINEL+'/pub/wallet/'+String(s.code).replace(/^SAMBA-/i,'')+'.pkpass':'#';$('addApple').hidden=!ios;const and=GW_ON&&/Android/i.test(navigator.userAgent);$('addGoogle').href=ok?PAINEL+'/pub/gwallet/'+String(s.code).replace(/^SAMBA-/i,''):'#';$('addGoogle').hidden=!and;if(!ios&&!and)document.querySelector('#s-code .alt').open=true;}$('mylink').href=couponUrl(s.code);const d=new Date(s.until);$('valid').textContent=T[lang].valid+' '+d.toLocaleDateString(lang==='pt'?'pt-BR':lang==='es'?'es-US':'en-US',{month:'long',day:'numeric'});}
 ['en','pt','es'].forEach(l=>$('l'+l).addEventListener('click',()=>{lang=l;apply();}));
 $('yes').addEventListener('click',()=>{show(store.get('samba_signup')?'s-code':'s-form');});
@@ -688,7 +692,7 @@ $('f').addEventListener('submit',async e=>{
     try{const x=await fetch(PAINEL+'/pub/existe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cc:ccv(),phone,email})});const xd=await x.json();if(xd.existe){$('err').textContent=t.errDup;$('getbtn').disabled=false;return;}}catch(e){}
     const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref'),origem:(function(){var q=new URLSearchParams(location.search);if(q.get('src')==='email')return 'email';if(q.get('ref'))return 'convite';if(q.has('qr')||q.get('mesa')||/mesa-\d/.test(location.hash))return 'qr';return table!=null?'qr-memoria':'link';})()})});
     const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
-    store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
+    mesaConv(d.code);store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
     showCode();show('s-code');
   }catch(err){$('err').textContent=t.errNet;$('getbtn').disabled=false;}
 });
