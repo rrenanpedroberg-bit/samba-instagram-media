@@ -367,7 +367,7 @@ a.arhint.hw .cube svg{width:22px;height:22px;animation:none;margin-left:3px}
     </div>
     <div class="love">
       <b data-t="loveH"></b>
-      <a class="lv" id="revlink2" rel="noopener" target="_blank" href="https://www.google.com/maps/search/?api=1&amp;query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach"><span class="gi">★</span><span data-t="revA"></span></a>
+      <a class="lv" id="revlink2" rel="noopener" target="_blank" href="https://search.google.com/local/writereview?placeid=ChIJ3-bMr26z2YgRCZBr-AH0VOk"><span class="gi">★</span><span data-t="revA"></span></a>
       <a class="lv" rel="noopener" target="_blank" href="https://www.instagram.com/sambabrazilmb/"><span class="gi ig">◎</span><span data-t="igA"></span></a>
     </div>
     <button class="btn" id="tomenu" style="margin-top:14px" data-t="menuBtn"></button>
@@ -381,7 +381,7 @@ a.arhint.hw .cube svg{width:22px;height:22px;animation:none;margin-left:3px}
     <div class="count" id="count" hidden></div>
     <div id="menu"></div>
     <p class="empty" id="empty" hidden></p>
-    <div class="review"><div data-t="revQ"></div><p><a id="revlink" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Samba+Brazil+Restaurant+7438+Collins+Ave+Miami+Beach" data-t="revA"></a></p></div>
+    <div class="review"><div data-t="revQ"></div><p><a id="revlink" rel="noopener" href="https://search.google.com/local/writereview?placeid=ChIJ3-bMr26z2YgRCZBr-AH0VOk" data-t="revA"></a></p></div>
   </section>
 
   <p class="foot"><span data-t="foot"></span><br><a class="rl" href="/regras/" style="color:var(--gold2)" data-t="rulesA"></a></p>
@@ -692,7 +692,7 @@ $('f').addEventListener('submit',async e=>{
     try{const x=await fetch(PAINEL+'/pub/existe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cc:ccv(),phone,email})});const xd=await x.json();if(xd.existe){$('err').textContent=t.errDup;$('getbtn').disabled=false;return;}}catch(e){}
     const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref'),origem:(function(){var q=new URLSearchParams(location.search);if(q.get('src')==='email')return 'email';if(q.get('ref'))return 'convite';if(q.has('qr')||q.get('mesa')||/mesa-\d/.test(location.hash))return 'qr';return table!=null?'qr-memoria':'link';})()})});
     const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
-    mesaConv(d.code);store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
+    store.set('samba_cad',Date.now());mesaConv(d.code);store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
     showCode();show('s-code');
   }catch(err){$('err').textContent=t.errNet;$('getbtn').disabled=false;}
 });
@@ -1205,6 +1205,35 @@ new MutationObserver(()=>{if(document.body.dataset.v!=='C')posFlut();}).observe(
  if(tb==='u')document.head.insertAdjacentHTML('beforeend','<style>.tabs .pill{background:transparent!important;box-shadow:none!important;border-radius:0!important;border-bottom:3px solid var(--gold)}.tabs button.on{color:var(--gold2)!important}</style>');
  if(tb==='o')document.head.insertAdjacentHTML('beforeend','<style>.tabs .pill{background:transparent!important;border:1.5px solid var(--gold);box-shadow:none!important}.tabs button.on{color:var(--gold2)!important}</style>');
  setTimeout(()=>{barra();posFlut();},300);}}
+
+// ----- avaliacao no Google (abre direto nas estrelas) + Wi-Fi da casa -----
+const REV_URL='https://search.google.com/local/writereview?placeid=ChIJ3-bMr26z2YgRCZBr-AH0VOk';
+const WIFI={rede:'EXEMPLO-Samba-Guest',senha:'exemplo123'}; // vazio = botao escondido
+const RT={en:{h:'How’s your experience so far?',h2:'How was your visit?',p:'Please leave us a review. It takes 20 seconds and helps our family restaurant a lot.',b:'Leave a Google review',d:'Not now',j:'I already did',w:'Free Wi-Fi',n:'Network',s:'Password',c:'Copy password',ok:'Copied ✓',hw:'Copy the password, open Wi-Fi in your phone settings, pick our network and paste.'},
+pt:{h:'Está gostando do Samba?',h2:'Como foi sua visita?',p:'Deixe sua avaliação pra gente. Leva 20 segundos e ajuda muito o restaurante.',b:'Avaliar no Google',d:'Agora não',j:'Já avaliei',w:'Wi-Fi grátis',n:'Rede',s:'Senha',c:'Copiar senha',ok:'Copiada ✓',hw:'Copie a senha, abra o Wi-Fi nos ajustes do celular, escolha a nossa rede e cole.'},
+es:{h:'¿Qué tal va todo?',h2:'¿Cómo estuvo tu visita?',p:'Déjanos tu reseña. Toma 20 segundos y ayuda mucho al restaurante.',b:'Dejar reseña en Google',d:'Ahora no',j:'Ya la dejé',w:'Wi-Fi gratis',n:'Red',s:'Contraseña',c:'Copiar contraseña',ok:'Copiada ✓',hw:'Copia la contraseña, abre el Wi-Fi en los ajustes del teléfono, elige nuestra red y pégala.'}};
+const rvS=()=>store.get('samba_rev')||{n:0},rvG=x=>store.set('samba_rev',{...rvS(),...x}),rvPode=()=>{const r=rvS();return !r.ok&&r.n<3&&Date.now()-(r.t||0)>30*60e3;};
+const rvBloco=(t,h)=>'<div class="rvb"><h3>'+esc(h)+'</h3><a class="rvs" data-rv href="'+REV_URL+'" target="_blank" rel="noopener" aria-label="'+esc(t.b)+'">★★★★★</a><p class="ods">'+esc(t.p)+'</p><a class="btn" data-rv href="'+REV_URL+'" target="_blank" rel="noopener">'+esc(t.b)+'</a><div class="rvn"><button type="button" class="lnk" data-rvx>'+esc(t.d)+'</button><button type="button" class="lnk" data-rvj>'+esc(t.j)+'</button></div></div>';
+document.head.insertAdjacentHTML('beforeend','<style>.rvb{text-align:center;padding:26px 20px 4px}.rvb h3{font:700 24px "Playfair Display",serif;margin:0 0 6px}.rvs{display:block;font-size:44px;line-height:1.25;letter-spacing:5px;color:#f5b83d;text-decoration:none}.rvb .btn{display:block;text-decoration:none;text-align:center;margin-top:4px}.rvn{display:flex;justify-content:center;gap:26px;margin-top:4px}.rvn button{min-height:44px}.wfb{display:none;align-self:center;align-items:center;gap:8px;margin:12px auto 0;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}.wfb.on{display:inline-flex}.wff{padding:24px 20px 4px}.wff h3{font:700 24px "Playfair Display",serif;margin:0 0 12px}.wfl{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.wfl span{color:var(--mute)}.wfl b{font-size:18px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;text-align:right}.wff .btn{margin-top:16px}.wff .ods{margin-top:12px;font-size:14px}#wfr .rvb{border-top:1px solid var(--line);margin-top:4px;padding-top:18px}#wfr [data-rvx]{display:none}#wfr:empty{height:14px}</style>');
+document.body.insertAdjacentHTML('beforeend','<div class="opop" id="rvp" hidden><div class="obx" id="rvx" role="dialog" aria-modal="true"></div></div>');
+document.querySelector('.brand .sub').insertAdjacentHTML('afterend','<button type="button" class="wfb" id="wfb"></button>');
+function rvAbre(){const t=RT[lang]||RT.en,casa=mesaAtual()==null;rvG({n:rvS().n+1,t:Date.now()});$('rvx').innerHTML=rvBloco(t,casa?t.h2:t.h);mostra('rvp');}
+function wfAbre(){const t=RT[lang]||RT.en;$('rvx').innerHTML='<div class="wff"><button type="button" class="ocl" data-rvx aria-label="Close">×</button><h3>📶 '+esc(t.w)+'</h3><div class="wfl"><span>'+esc(t.n)+'</span><b>'+esc(WIFI.rede)+'</b></div><div class="wfl"><span>'+esc(t.s)+'</span><b id="wfs">'+esc(WIFI.senha)+'</b></div><button type="button" class="btn" id="wfc">'+esc(t.c)+'</button><p class="ods">'+esc(t.hw)+'</p></div><div id="wfr">'+(rvS().ok?'':rvBloco(t,t.h))+'</div>';if(!rvS().ok)rvG({t:Date.now()});mostra('rvp');}
+function wfBot(){const b=$('wfb');b.textContent='📶 '+(RT[lang]||RT.en).w;b.classList.toggle('on',!!WIFI.rede&&mesaAtual()!=null);}
+$('wfb').addEventListener('click',wfAbre);
+$('rvp').addEventListener('click',e=>{const t=RT[lang]||RT.en;
+  if(e.target.closest('[data-rv]')){rvG({ok:1});fecha('rvp');return;}
+  if(e.target.closest('[data-rvj]')){rvG({ok:1});fecha('rvp');return;}
+  if(e.target===$('rvp')||e.target.closest('[data-rvx]')){fecha('rvp');return;}
+  if(e.target.closest('#wfc')){const ok=()=>{$('wfc').textContent=t.ok;};
+    const sel=()=>{const r=document.createRange();r.selectNodeContents($('wfs'));const g=getSelection();g.removeAllRanges();g.addRange(r);try{document.execCommand('copy');}catch(x){}ok();};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(WIFI.senha).then(ok,sel);else sel();}});
+// pede a avaliacao: 5 min depois do cadastro ou 15 min depois de escanear a mesa; se nao avaliou, de novo depois de 30 min (no maximo 3 vezes na vida). So para cadastrado, sem atrapalhar pedido aberto
+function rvVe(){try{if(document.hidden||$('s-menu').hidden||!rvPode())return;if(!(store.get('samba_signup')||store.get('samba_conta')))return;
+  const a=Date.now(),t=+localStorage.getItem('samba_scan')||0,p=a-t,cd=+store.get('samba_cad')||0;if(!t||p>14*864e5||CART.length||(p<15*60e3&&!(cd>t&&a-cd>=5*60e3)))return;
+  if(['opop','osh','sheet','pick','filt','rvp'].some(i=>$(i)&&!$(i).hidden))return;rvAbre();}catch(e){}}
+setTimeout(rvVe,2500);setInterval(rvVe,20000);document.addEventListener('visibilitychange',()=>setTimeout(rvVe,1500));
+{const _a=apply;apply=function(){_a();wfBot();};}
 
 /*PEDIDO-FIM*/
 /*NOVO-INI*/
