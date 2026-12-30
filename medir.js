@@ -64,11 +64,28 @@
   if('IntersectionObserver' in window){var tm={},io=new IntersectionObserver(function(es){es.forEach(function(x){var id=x.target.id;if(x.isIntersecting)tm[id]=setTimeout(function(){io.unobserve(x.target);send('ViewSection',{section:id})},2000);else clearTimeout(tm[id])})},{rootMargin:'-40% 0px -40% 0px'});
     document.querySelectorAll('section[id]').forEach(function(x){io.observe(x)})}
 
+  /* 6b. horários especiais: ate = última reserva; fechado = sem reserva */
+  var ESP={'2026-12-31':{ate:'15:00'},'2027-01-01':{fechado:true}}, AVISO={ate:'2027-01-02',en:'Dec 31: open 12\u20135 PM \u00b7 Jan 1: closed \u00b7 Back to normal hours Jan 2',pt:'31/12: aberto das 12h \u00e0s 17h \u00b7 1\u00ba/1: fechado \u00b7 Dia 2 volta ao normal'};
+  function nyDia(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})}
+  function nyHora(){return new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'})}
+  if(nyDia()<AVISO.ate){var av=document.createElement('div');av.id='aviso';av.style.cssText='background:var(--gold);color:var(--on-gold);text-align:center;font-weight:700;font-size:.92rem;line-height:1.4;padding:10px 16px';
+    ['en','pt'].forEach(function(l){var x=document.createElement('span');x.lang=l;x.textContent=AVISO[l];av.appendChild(x)});var hd0=document.querySelector('header.nav');hd0.parentNode.insertBefore(av,hd0.nextSibling)}
+
   /* 7. reserva: monta a mensagem e abre o WhatsApp */
   var dg=document.getElementById('rsv');
   if(dg){
-    var f=dg.querySelector('form'),dt=f.elements.data,hj=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});dt.min=hj;dt.value=hj;
-    document.querySelectorAll('[data-reserva]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();dg.showModal()})});
+    var f=dg.querySelector('form'),dt=f.elements.data,hj=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});dt.min=hj;
+    var sel=f.elements.hora,todas=[].map.call(sel.options,function(o){return[o.value,o.text]}),msg=document.createElement('p');msg.setAttribute('role','status');msg.style.cssText='color:var(--gold);margin:-4px 0 14px;font-weight:700';msg.hidden=true;dt.closest('label').insertAdjacentElement('afterend',msg);
+    function vagas(d){var e=ESP[d]||{};if(e.fechado)return[];return todas.filter(function(o){return(!e.ate||o[0]<=e.ate)&&(d!==nyDia()||o[0]>nyHora())})}
+    function horas(){var d=dt.value,e=ESP[d]||{},v=vagas(d),old=sel.value,pt=lang()==='pt',t='';sel.innerHTML='';v.forEach(function(o){sel.add(new Option(o[1],o[0]))});
+      if(v.some(function(o){return o[0]===old}))sel.value=old;else if(v.some(function(o){return o[0]==='19:00'}))sel.value='19:00';
+      if(d&&e.fechado)t=pt?'Estamos fechados nesse dia. Escolha outra data.':'We are closed that day. Please pick another date.';
+      else if(d&&!v.length)t=pt?'N\u00e3o h\u00e1 mais hor\u00e1rios nesse dia. Escolha outra data.':'No more times that day. Please pick another date.';
+      else if(e.ate)t=pt?'Nesse dia fechamos \u00e0s 17h. \u00daltima reserva \u00e0s 15h.':'We close at 5 PM that day. Last reservation at 3 PM.';
+      msg.textContent=t;msg.hidden=!t;sel.disabled=!v.length;dt.setCustomValidity(d&&!v.length?t:'')}
+    var ini=hj;for(var k=0;k<10&&!vagas(ini).length;k++){var n0=new Date(ini+'T12:00Z');n0.setUTCDate(n0.getUTCDate()+1);ini=n0.toISOString().slice(0,10)}
+    dt.value=ini;horas();dt.addEventListener('change',horas);dt.addEventListener('input',horas);
+    document.querySelectorAll('[data-reserva]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();horas();dg.showModal()})});
     dg.addEventListener('click',function(e){if(e.target===dg||e.target.closest('[data-fecha]'))dg.close()});
     f.elements.hora.addEventListener('change',function(){this.setCustomValidity('')});dt.addEventListener('change',function(){f.elements.hora.setCustomValidity('')});
     f.addEventListener('submit',function(e){e.preventDefault();var pt=lang()==='pt',ag=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}),hd=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
