@@ -58,7 +58,7 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 #cm input{width:100%;min-height:46px;border-radius:13px;border:1px solid #33302a;background:#121212;color:#f6efe3;font:16px system-ui,sans-serif;padding:0 14px;outline-color:#d4a24c}
 #cm .ln{display:flex;gap:8px}#cm .ln button{flex:none;min-height:46px;padding:0 18px;border-radius:13px;background:#d4a24c;color:#1a1408;font-weight:800}#cm .ln button:disabled{opacity:.45}
 #cm .av2{font-size:12px;color:#9b9389;line-height:1.35}#cm .er{color:#ff9b8a;font-size:13.5px}#cm .er:empty{display:none}#cm .hp{position:absolute;left:-9999px}
-.tst{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:#000d;color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:40;white-space:nowrap}
+.tst{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:#000d;color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:40;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 </style>
 <link rel="prefetch" href="novo.html">
 </head>
@@ -981,7 +981,9 @@ function rlEnvia(p){const url=location.origin+location.pathname+'?v='+p.id;if(na
 const cm=document.getElementById('cm'),hx=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let CMK=null;
 const qd=a=>{const m=Math.floor((Date.now()-new Date(a))/6e4);return m<1?CX.now:m<60?m+'m':m<1440?Math.floor(m/60)+'h':m<10080?Math.floor(m/1440)+'d':Math.floor(m/10080)+(L==='en'?'w':'sem');};
 const ci=(c,ex)=>'<div class="ci"><div class="av">'+hx((c.nome||CX.g).charAt(0).toUpperCase())+'</div><div><b>'+hx(c.nome||CX.g)+'</b><small>'+qd(c.at)+'</small><p>'+hx(c.texto)+'</p>'+(ex?'<em>'+hx(ex)+'</em>':'')+'</div></div>';
-function cmFecha(){cm.hidden=true;CMK=null;}
+let CMT=0;/* depois de comentar fecha sozinho; se a pessoa tocar de novo na folha, continua aberta */
+function cmFecha(){clearTimeout(CMT);cm.hidden=true;CMK=null;}
+['pointerdown','input'].forEach(ev=>cm.addEventListener(ev,()=>clearTimeout(CMT)));
 function cmAbre(id){CMK=id;const p=PRATOS.find(x=>x.id===id);let nome='';try{nome=localStorage.getItem('samba_nome')||((JSON.parse(localStorage.getItem('samba_signup')||'{}').name||'').split(' ')[0])}catch(e){}
   cm.innerHTML='<div class="cx" role="dialog" aria-label="'+hx(CX.t)+'"><div class="ch"><b>'+hx(CX.t)+' · '+hx(p.nome)+'</b><button type="button" id="cmx" aria-label="×">×</button></div><div class="cl" id="cml"><div class="vz">…</div></div><form id="cmf"><div class="em">'+['❤️','🔥','😍','👏','🤤','🇧🇷'].map(x=>'<button type="button" data-em="'+x+'">'+x+'</button>').join('')+'</div><input id="cmn" maxlength="24" autocomplete="given-name" placeholder="'+hx(CX.nm)+'" aria-label="'+hx(CX.nm)+'"><input class="hp" id="cmh" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ln"><input id="cmt" maxlength="280" autocomplete="off" placeholder="'+hx(CX.ph)+'" aria-label="'+hx(CX.ph)+'"><button type="submit" id="cmb" disabled>'+hx(CX.ok)+'</button></div><div class="er" id="cme" role="alert"></div><div class="av2">'+hx(CX.av)+'</div></form></div>';
   cm.hidden=false;const T=document.getElementById('cmt'),B=document.getElementById('cmb'),E=document.getElementById('cme'),LS=document.getElementById('cml');document.getElementById('cmn').value=nome;
@@ -991,7 +993,7 @@ function cmAbre(id){CMK=id;const p=PRATOS.find(x=>x.id===id);let nome='';try{nom
   fetch(RLS+'/coment?k='+id).then(r=>r.json()).then(d=>{if(CMK!==id)return;if(!d.lista||!d.lista.length)return vz();LS.innerHTML=d.lista.map(c=>ci(c)).join('');RLN.c[id]=Math.max(d.lista.length,RLN.c[id]||0);rlNum();}).catch(()=>{if(CMK===id)vz();});
   document.getElementById('cmf').onsubmit=e=>{e.preventDefault();const t=T.value.trim(),n=document.getElementById('cmn').value.trim();if(t.length<2||B.disabled)return;B.disabled=true;E.textContent='';let mesa='';try{const m=JSON.parse(localStorage.getItem('samba_mesa')||'null');if(m&&Date.now()-m.t<4*36e5)mesa=m.m;mesa=mesa||QP.get('mesa')||'';localStorage.setItem('samba_nome',n);}catch(x){}
     rlP('/comentar',{k:id,t,nome:n,lang:L,mesa,hp:document.getElementById('cmh').value}).then(r=>{if(!r.ok){E.textContent=r.http===409?CX.e1:r.http===429?CX.e2:CX.e3;B.disabled=false;return;}
-      T.value='';if(LS.querySelector('.vz'))LS.innerHTML='';LS.insertAdjacentHTML('afterbegin',ci({nome:n,texto:t,at:Date.now()},r.status==='ok'?CX.ps:CX.pe));LS.scrollTop=0;if(r.status==='ok'){RLN.c[id]=(RLN.c[id]||0)+1;rlNum();}}).catch(()=>{E.textContent=CX.e3;B.disabled=false;});};}
+      T.value='';if(LS.querySelector('.vz'))LS.innerHTML='';LS.insertAdjacentHTML('afterbegin',ci({nome:n,texto:t,at:Date.now()},r.status==='ok'?CX.ps:CX.pe));LS.scrollTop=0;if(r.status==='ok'){RLN.c[id]=(RLN.c[id]||0)+1;rlNum();}T.blur();document.getElementById('cmn').blur();clearTimeout(CMT);CMT=setTimeout(()=>{if(CMK!==id)return;cmFecha();tst(r.status==='ok'?CX.ps:CX.pe);},1800);}).catch(()=>{E.textContent=CX.e3;B.disabled=false;});};}
 cm.addEventListener('click',e=>{if(e.target===cm)cmFecha();});
 ['touchstart','touchmove','touchend'].forEach(ev=>cm.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 
