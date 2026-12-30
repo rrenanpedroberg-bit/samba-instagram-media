@@ -41,6 +41,27 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 
 .voltar{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:11;width:38px;height:38px;border-radius:50%;background:#ffffff26;backdrop-filter:blur(8px);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 #feed{will-change:transform;touch-action:pan-y}
+
+.info{right:0;padding-right:80px}.sb{min-width:52px}.sb .ct{font-size:13px;font-weight:700;text-shadow:0 1px 3px #000a}
+.info p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#cm{position:fixed;inset:0;z-index:30;background:#0008;display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation}#cm[hidden]{display:none}
+#cm .cx{width:100%;max-width:560px;height:min(74vh,640px);background:#1c1b19;color:#f6efe3;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:cmu .25s ease-out}
+@keyframes cmu{from{transform:translateY(40px);opacity:0}}
+#cm .ch{display:flex;align-items:center;justify-content:space-between;padding:14px 8px 10px 18px;border-bottom:1px solid #33302a}#cm .ch b{font-size:17px}#cm .ch button{width:44px;height:44px;font-size:24px;color:#b9ae9c}
+#cm .cl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 18px;touch-action:pan-y}
+#cm .ci{display:flex;gap:11px;padding:12px 0}#cm .av{flex:none;width:36px;height:36px;border-radius:50%;background:#4a3a1c;color:#f0c873;display:grid;place-items:center;font-weight:700}
+#cm .ci b{font-size:14px}#cm .ci small{color:#9b9389;font-weight:400;margin-left:6px;font-size:12.5px}#cm .ci p{font-size:15px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}#cm .ci em{display:block;font-style:normal;color:#f0c873;font-size:13px;margin-top:4px;line-height:1.35}
+.gf{position:absolute;inset:0;overflow:hidden;background:#140c07;perspective:1500px;perspective-origin:50% 40%}.gf img{position:absolute;left:50%;top:41%;width:153%;max-width:none;height:auto;margin-left:-76.5%;transform:translateY(-42%);transform-origin:50% 42%;pointer-events:none;animation:gfg 4.2s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}.reel.on .gf img{animation-play-state:running}.gf:after{content:'';position:absolute;inset:0;background:linear-gradient(#0008,#0000 18%,#0000 55%,#000c)}
+@keyframes gfg{from{transform:translateY(-42%) rotateX(48deg) rotateZ(-24deg) rotateX(-48deg) scale(.95)}to{transform:translateY(-42%) rotateX(48deg) rotateZ(24deg) rotateX(-48deg) scale(1.02)}}
+.gf.pe img{animation-name:gfz}@keyframes gfz{from{transform:translateY(-42%) translateX(-2%) scale(.92)}to{transform:translateY(-42%) translateX(2%) scale(1.06)}}
+@media (min-aspect-ratio:3/4){.gf img{width:auto;height:150%;margin-left:0;left:50%;translate:-50% 0}}
+#cm .vz{color:#b9ae9c;text-align:center;padding:44px 10px;line-height:1.5}
+#cm form{border-top:1px solid #33302a;padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#cm .em{display:flex;justify-content:space-between}#cm .em button{font-size:24px;min-width:42px;height:42px}
+#cm input{width:100%;min-height:46px;border-radius:13px;border:1px solid #33302a;background:#121212;color:#f6efe3;font:16px system-ui,sans-serif;padding:0 14px;outline-color:#d4a24c}
+#cm .ln{display:flex;gap:8px}#cm .ln button{flex:none;min-height:46px;padding:0 18px;border-radius:13px;background:#d4a24c;color:#1a1408;font-weight:800}#cm .ln button:disabled{opacity:.45}
+#cm .av2{font-size:12px;color:#9b9389;line-height:1.35}#cm .er{color:#ff9b8a;font-size:13.5px}#cm .er:empty{display:none}#cm .hp{position:absolute;left:-9999px}
+.tst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#000d;color:#fff;padding:11px 18px;border-radius:99px;font-weight:600;font-size:14px;z-index:40;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 </style>
 <link rel="prefetch" href="./">
 </head>
@@ -53,6 +74,7 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 </div>
 <div id="feed"></div>
 <div id="stats"></div>
+<div id="cm" hidden></div>
 <script>
 'use strict';
 const QP=new URLSearchParams(location.search);
@@ -844,20 +866,22 @@ const TX = {
 const SITE='https://sambabrazilmiami.com',ARV='20261210c';
 const LX0={en:{mesa:'See on your table',back:'Back to video'},pt:{mesa:'Ver na sua mesa',back:'Voltar ao vídeo'},es:{mesa:'Ver en tu mesa',back:'Volver al video'}}[L];
 const PRATOS = Object.entries(TX).map(([id, t]) => { const [nome, preco, desc] = t[L] || t.en; return { id, nome, preco, desc }; });
+const REAIS=['picanha','coxinhas','moqueca','bacalhau'];
 const LS = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const likes = LS('reelsLikes'), tempo = LS('reelsTempo'), views = LS('reelsViews'), cliques = LS('reelsCliques');
 const feed = document.getElementById('feed');
 feed.innerHTML = PRATOS.map((p, i) => `
   <section class="reel" data-id="${p.id}">
-    <video src="r/${p.id}.mp4?v=8" poster="r/${p.id}.jpg?v=8" muted loop playsinline autoplay preload="${i < 3 ? 'auto' : 'none'}"></video><img class="capa" src="r/${p.id}.jpg?v=8" alt="" loading="${i < 3 ? 'eager' : 'lazy'}">
+    ${REAIS.includes(p.id)?'':`<div class="gf ${p.id==='mousse'?'pe':''}"><img src="g/${p.id}.jpg?v=2" alt="" loading="${i < 3 ? 'eager' : 'lazy'}"></div><video muted playsinline preload="none" hidden></video>`}${!REAIS.includes(p.id)?'':`<video src="r/${p.id}.mp4?v=8" poster="r/${p.id}.jpg?v=8" muted loop playsinline autoplay preload="${i < 3 ? 'auto' : 'none'}"></video><img class="capa" src="r/${p.id}.jpg?v=8" alt="" loading="${i < 3 ? 'eager' : 'lazy'}">`}
     
     ${i === 0 ? '<div class="dica" id="dica">Toque 2 vezes para curtir ❤️<br>Arraste para cima ↑</div>' : ''}
-    <div class="info"><h2>${p.nome}</h2><div class="pr">${p.preco}</div><p>${p.desc}</p>
-      <div class="bts"><a class="mesa" rel="ar" data-mesa="${p.id}" href="${SITE}/ar/${p.id}.usdz?v=${ARV}#callToAction=${encodeURIComponent(LX0.mesa)}&checkoutTitle=${encodeURIComponent(p.nome)}&checkoutSubtitle=${encodeURIComponent(p.preco)}" data-glb="${SITE}/ar/${p.id}.glb?v=${ARV}" data-t="${p.nome}"><img src="r/${p.id}.jpg?v=8" alt="" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><span>Ver na sua mesa</span></a>
+    <div class="info"><h2>${p.nome}</h2><p>${p.desc}</p>
+      <div class="bts"><a class="mesa" rel="ar" data-mesa="${p.id}" href="${SITE}/ar/${p.id}.usdz?v=${ARV}#callToAction=${encodeURIComponent(LX0.mesa)}&checkoutTitle=${encodeURIComponent(p.nome)}" data-glb="${SITE}/ar/${p.id}.glb?v=${ARV}" data-t="${p.nome}"><img src="r/${p.id}.jpg?v=8" alt="" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><span>Ver na sua mesa</span></a>
       <a class="ver" data-ver="${p.id}" href="./">Ver no cardápio ›</a></div></div>
     <div class="side">
-      <button class="sb ${likes[p.id] ? 'liked' : ''}" data-like="${p.id}"><span class="ic">${likes[p.id] ? '❤️' : '🤍'}</span><span>${likes[p.id] ? 'Curtido' : 'Curtir'}</span></button>
+      <button class="sb ${likes[p.id] ? 'liked' : ''}" data-like="${p.id}" aria-label="Like"><span class="ic">${likes[p.id] ? '❤️' : '🤍'}</span><span class="ct" data-nl="${p.id}"></span></button>
+      <button class="sb" data-com="${p.id}" aria-label="Comments"><svg class="ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5c5 0 9 3.4 9 7.8s-4 7.8-9 7.8c-1 0-2-.1-2.900-.4L4.500 21l1-3.800C3.900 15.700 3 13.600 3 11.300 3 6.900 7 3.500 12 3.500z"/></svg><span class="ct" data-nc="${p.id}"></span></button>
       <button class="sb" data-share="${p.id}"><svg class="ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M21.5 3 9.6 13.1"/><path d="M21.5 3 14.6 21l-5-7.9-7.1-4.4z"/></svg><span>Enviar</span></button>
     </div>
   </section>`).join('');
@@ -866,7 +890,7 @@ feed.innerHTML = PRATOS.map((p, i) => `
 const LX={en:{m:'📋 Menu',v:'🎬 Videos',ver:'Menu ›',cur:'Like',cud:'Liked',env:'Share',dica:'Double-tap to like ❤️<br>Swipe up ↑'},pt:{m:'📋 Cardápio',v:'🎬 Vídeos',ver:'Cardápio ›',cur:'Curtir',cud:'Curtido',env:'Enviar',dica:'Toque 2 vezes para curtir ❤️<br>Arraste para cima ↑'},es:{m:'📋 Menú',v:'🎬 Videos',ver:'Menú ›',cur:'Me gusta',cud:'Te gusta',env:'Enviar',dica:'Toca 2 veces para dar me gusta ❤️<br>Desliza hacia arriba ↑'}}[L];
 document.getElementById('tMenu').textContent=LX.m;document.getElementById('tVid').textContent=LX.v;
 document.querySelectorAll('[data-ver]').forEach(a=>a.textContent=LX.ver);document.querySelectorAll('[data-mesa] span').forEach(a=>a.textContent=LX0.mesa);
-document.querySelectorAll('[data-like] span:last-child').forEach(s=>{s.textContent=s.textContent==='Curtido'?LX.cud:LX.cur;});
+
 document.querySelectorAll('[data-share] span:last-child').forEach(s=>s.textContent=LX.env);
 {const d=document.getElementById('dica');if(d)d.innerHTML=LX.dica;}
 {const v=QP.get('v');const el=v&&document.querySelector('.reel[data-id="'+v+'"]');if(el)requestAnimationFrame(()=>el.scrollIntoView());}
@@ -884,6 +908,7 @@ function trocar(sec) {
   const agora = Date.now();
   if (atual) { tempo[atual.dataset.id] = (tempo[atual.dataset.id] || 0) + (agora - desde); save('reelsTempo', tempo); if (atual !== sec) MEV('rt', atual.dataset.id, agora - desde); }
   atual = sec; desde = agora;
+  document.querySelectorAll('.reel.on').forEach(r=>r.classList.remove('on'));if(sec)sec.classList.add('on');
   if (sec) { const v = sec.querySelector('video'); const tocar = () => v.play().catch(() => setTimeout(() => v.play().catch(() => {}), 400)); if (v.readyState < 2) { v.preload = 'auto'; v.load(); v.addEventListener('canplay', tocar, { once: true }); } tocar();
     for (let n = sec.nextElementSibling, k = 0; n && k < 2; n = n.nextElementSibling, k++) { const pv = n.querySelector('video'); if (pv && pv.preload !== 'auto') { pv.preload = 'auto'; pv.load(); } } views[sec.dataset.id] = (views[sec.dataset.id] || 0) + 1; save('reelsViews', views); MEV('rv', sec.dataset.id); }
 }
@@ -894,9 +919,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) troca
 /* curtir: botão ou dois toques */
 function curtir(id, forcar, x, y) {
   if (forcar && likes[id]) { coracao(x, y); return; }
-  likes[id] = forcar ? true : !likes[id]; save('reelsLikes', likes); MEV('rl', id, likes[id] ? 1 : 0);
+  likes[id] = forcar ? true : !likes[id]; save('reelsLikes', likes); rlCurte(id);
   const b = document.querySelector(`[data-like="${id}"]`); b.classList.toggle('liked', !!likes[id]);
-  b.querySelector('.ic').textContent = likes[id] ? '❤️' : '🤍'; b.querySelector('span:last-child').textContent = likes[id] ? 'Curtido' : 'Curtir';
+  b.querySelector('.ic').textContent = likes[id] ? '❤️' : '🤍'; 
   if (likes[id]) coracao(x, y);
 }
 function coracao(x, y) {
@@ -906,8 +931,9 @@ function coracao(x, y) {
 }
 let ultimoToque = 0;
 feed.addEventListener('click', e => {
+  const cb = e.target.closest('[data-com]'); if (cb) { cmAbre(cb.dataset.com); return; }
   const like = e.target.closest('[data-like]'); if (like) { curtir(like.dataset.like, false); return; }
-  const share = e.target.closest('[data-share]'); if (share) { const p = PRATOS.find(x => x.id === share.dataset.share); if (navigator.share) navigator.share({ title: p.nome + ' · Samba Brazil', url: 'https://sambabrazilmiami.com/menu/' }).catch(() => {}); return; }
+  const share = e.target.closest('[data-share]'); if (share) { const p = PRATOS.find(x => x.id === share.dataset.share); if (navigator.share) rlEnvia(p); else rlEnvia(p); return; }
   const ver = e.target.closest('[data-ver]'); if (ver) { cliques[ver.dataset.ver] = (cliques[ver.dataset.ver] || 0) + 1; save('reelsCliques', cliques); MEV('rmenu', ver.dataset.ver); return; }
   if (toqueTela) return; /* no celular o toque duplo é tratado no touchend */
   const sec = e.target.closest('.reel'); if (!sec) return;
@@ -944,6 +970,37 @@ setTimeout(() => { const d = document.getElementById('dica'); if (d) d.style.opa
  const fim=()=>{if(x0==null)return;x0=null;if(horiz&&(dx>60||(dx>25&&Date.now()-tIni<250))){sair();return;}horiz=null;dx=0;feedEl.style.transition='transform .2s ease-out';feedEl.style.transform='';};
  document.addEventListener('touchend',fim,{passive:true});document.addEventListener('touchcancel',fim,{passive:true});
  addEventListener('pageshow',()=>{saindo=false;window.SAINDO=false;feedEl.style.transition='none';feedEl.style.transform='';if(atual){const v=atual.querySelector('video');v.play().catch(()=>{});}});}
+
+
+/* ===== curtidas e comentários de verdade (servidor do Samba) ===== */
+const RLS='https://samba-painel.rrenanpedroberg.workers.dev/pub/reels';let RLN={l:{},c:{}},RLV=false;
+const CX={en:{t:'Comments',v:'No comments yet.<br>Tried this dish? Be the first to tell us!',ph:'Add a comment…',nm:'Your first name (optional)',ok:'Post',g:'Guest',av:'Comments are selected by Samba Brazil. Please don’t include personal details.',pe:'Thank you! We sent it to the restaurant team.',ps:'Posted ❤️',e1:'You already sent this comment.',e2:'Too many comments. Try again later.',e3:'Could not send. Check your connection.',cp:'Link copied',now:'now'},
+pt:{t:'Comentários',v:'Nenhum comentário ainda.<br>Já provou esse prato? Conte pra gente!',ph:'Adicione um comentário…',nm:'Seu primeiro nome (opcional)',ok:'Enviar',g:'Cliente',av:'Comentários selecionados pelo Samba Brazil. Não coloque dados pessoais.',pe:'Obrigado! Enviamos para a equipe do restaurante.',ps:'Publicado ❤️',e1:'Você já enviou esse comentário.',e2:'Muitos comentários. Tente mais tarde.',e3:'Não deu para enviar. Confira a internet.',cp:'Link copiado',now:'agora'},
+es:{t:'Comentarios',v:'Aún no hay comentarios.<br>¿Probaste este plato? ¡Cuéntanos!',ph:'Agrega un comentario…',nm:'Tu primer nombre (opcional)',ok:'Enviar',g:'Cliente',av:'Comentarios seleccionados por Samba Brazil. No incluyas datos personales.',pe:'¡Gracias! Lo enviamos al equipo del restaurante.',ps:'Publicado ❤️',e1:'Ya enviaste este comentario.',e2:'Demasiados comentarios. Intenta más tarde.',e3:'No se pudo enviar. Revisa tu conexión.',cp:'Enlace copiado',now:'ahora'}}[L];
+const rlP=(p,b)=>fetch(RLS+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({d:MEVD},b))}).then(async r=>Object.assign({http:r.status},await r.json().catch(()=>({}))));
+function rlNum(){document.querySelectorAll('[data-nl]').forEach(e=>e.textContent=Math.max(RLN.l[TX[e.dataset.nl].en[0]]||0,likes[e.dataset.nl]?1:0));document.querySelectorAll('[data-nc]').forEach(e=>e.textContent=RLN.c[e.dataset.nc]||0);}
+function rlCurte(id){const n=TX[id].en[0],on=!!likes[id];RLN.l[n]=Math.max(0,(RLN.l[n]||0)+(on?1:-1));rlNum();rlP('/curtir',{k:id,n,on}).then(r=>{if(r.ok&&!!likes[id]===on){RLN.l[n]=r.n;rlNum();}}).catch(()=>{});}
+rlNum();fetch(RLS).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.l)return;RLN=d;RLV=true;rlNum();}).catch(()=>{});
+function tst(t){document.querySelectorAll('.tst').forEach(x=>x.remove());const e=document.createElement('div');e.className='tst';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600);}
+function rlEnvia(p){const url=location.origin+location.pathname+'?v='+p.id;if(navigator.share)navigator.share({title:p.nome+' · Samba Brazil',url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>tst(CX.cp)).catch(()=>{});}
+const cm=document.getElementById('cm'),hx=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let CMK=null;
+const qd=a=>{const m=Math.floor((Date.now()-new Date(a))/6e4);return m<1?CX.now:m<60?m+'m':m<1440?Math.floor(m/60)+'h':m<10080?Math.floor(m/1440)+'d':Math.floor(m/10080)+(L==='en'?'w':'sem');};
+const ci=(c,ex)=>'<div class="ci"><div class="av">'+hx((c.nome||CX.g).charAt(0).toUpperCase())+'</div><div><b>'+hx(c.nome||CX.g)+'</b><small>'+qd(c.at)+'</small><p>'+hx(c.texto)+'</p>'+(ex?'<em>'+hx(ex)+'</em>':'')+'</div></div>';
+let CMT=0;/* depois de comentar fecha sozinho; se a pessoa tocar de novo na folha, continua aberta */
+function cmFecha(){clearTimeout(CMT);cm.hidden=true;CMK=null;}
+['pointerdown','input'].forEach(ev=>cm.addEventListener(ev,()=>clearTimeout(CMT)));
+function cmAbre(id){CMK=id;const p=PRATOS.find(x=>x.id===id);let nome='';try{nome=localStorage.getItem('samba_nome')||((JSON.parse(localStorage.getItem('samba_signup')||'{}').name||'').split(' ')[0])}catch(e){}
+  cm.innerHTML='<div class="cx" role="dialog" aria-label="'+hx(CX.t)+'"><div class="ch"><b>'+hx(CX.t)+' · '+hx(p.nome)+'</b><button type="button" id="cmx" aria-label="×">×</button></div><div class="cl" id="cml"><div class="vz">…</div></div><form id="cmf"><div class="em">'+['❤️','🔥','😍','👏','🤤','🇧🇷'].map(x=>'<button type="button" data-em="'+x+'">'+x+'</button>').join('')+'</div><input id="cmn" maxlength="24" autocomplete="given-name" placeholder="'+hx(CX.nm)+'" aria-label="'+hx(CX.nm)+'"><input class="hp" id="cmh" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="ln"><input id="cmt" maxlength="280" autocomplete="off" placeholder="'+hx(CX.ph)+'" aria-label="'+hx(CX.ph)+'"><button type="submit" id="cmb" disabled>'+hx(CX.ok)+'</button></div><div class="er" id="cme" role="alert"></div><div class="av2">'+hx(CX.av)+'</div></form></div>';
+  cm.hidden=false;const T=document.getElementById('cmt'),B=document.getElementById('cmb'),E=document.getElementById('cme'),LS=document.getElementById('cml');document.getElementById('cmn').value=nome;
+  const vz=()=>{LS.innerHTML='<div class="vz">'+CX.v+'</div>';};
+  document.getElementById('cmx').onclick=cmFecha;T.oninput=()=>{B.disabled=T.value.trim().length<2;};
+  cm.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{T.value+=b.dataset.em;T.oninput();});
+  fetch(RLS+'/coment?k='+id).then(r=>r.json()).then(d=>{if(CMK!==id)return;if(!d.lista||!d.lista.length)return vz();LS.innerHTML=d.lista.map(c=>ci(c)).join('');RLN.c[id]=Math.max(d.lista.length,RLN.c[id]||0);rlNum();}).catch(()=>{if(CMK===id)vz();});
+  document.getElementById('cmf').onsubmit=e=>{e.preventDefault();const t=T.value.trim(),n=document.getElementById('cmn').value.trim();if(t.length<2||B.disabled)return;B.disabled=true;E.textContent='';let mesa='';try{const m=JSON.parse(localStorage.getItem('samba_mesa')||'null');if(m&&Date.now()-m.t<4*36e5)mesa=m.m;mesa=mesa||QP.get('mesa')||'';localStorage.setItem('samba_nome',n);}catch(x){}
+    rlP('/comentar',{k:id,t,nome:n,lang:L,mesa,hp:document.getElementById('cmh').value}).then(r=>{if(!r.ok){E.textContent=r.http===409?CX.e1:r.http===429?CX.e2:CX.e3;B.disabled=false;return;}
+      T.value='';if(LS.querySelector('.vz'))LS.innerHTML='';LS.insertAdjacentHTML('afterbegin',ci({nome:n,texto:t,at:Date.now()},r.status==='ok'?CX.ps:CX.pe));LS.scrollTop=0;if(r.status==='ok'){RLN.c[id]=(RLN.c[id]||0)+1;rlNum();}T.blur();document.getElementById('cmn').blur();clearTimeout(CMT);CMT=setTimeout(()=>{if(CMK!==id)return;cmFecha();tst(r.status==='ok'?CX.ps:CX.pe);},1800);}).catch(()=>{E.textContent=CX.e3;B.disabled=false;});};}
+cm.addEventListener('click',e=>{if(e.target===cm)cmFecha();});
+['touchstart','touchmove','touchend'].forEach(ev=>cm.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 
 /* painel de teste: o que o sistema guardaria */
 document.getElementById('bStats').onclick = () => {
