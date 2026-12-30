@@ -1154,7 +1154,7 @@ const WIFI={rede:'',senha:''}; // vazio = botao escondido
 const RT={en:{h:'How’s your experience so far?',h2:'How was your visit?',p:'Please leave us a review. It takes 20 seconds and helps our family restaurant a lot.',b:'Leave a Google review',d:'Not now',j:'I already did',w:'Free Wi-Fi',n:'Network',s:'Password',c:'Copy password',ok:'Copied ✓',hw:'Copy the password, open Wi-Fi in your phone settings, pick our network and paste.'},
 pt:{h:'Está gostando do Samba?',h2:'Como foi sua visita?',p:'Deixe sua avaliação pra gente. Leva 20 segundos e ajuda muito o restaurante.',b:'Avaliar no Google',d:'Agora não',j:'Já avaliei',w:'Wi-Fi grátis',n:'Rede',s:'Senha',c:'Copiar senha',ok:'Copiada ✓',hw:'Copie a senha, abra o Wi-Fi nos ajustes do celular, escolha a nossa rede e cole.'},
 es:{h:'¿Qué tal va todo?',h2:'¿Cómo estuvo tu visita?',p:'Déjanos tu reseña. Toma 20 segundos y ayuda mucho al restaurante.',b:'Dejar reseña en Google',d:'Ahora no',j:'Ya la dejé',w:'Wi-Fi gratis',n:'Red',s:'Contraseña',c:'Copiar contraseña',ok:'Copiada ✓',hw:'Copia la contraseña, abre el Wi-Fi en los ajustes del teléfono, elige nuestra red y pégala.'}};
-const rvS=()=>store.get('samba_rev')||{n:0},rvG=x=>store.set('samba_rev',{...rvS(),...x}),rvPode=()=>{const r=rvS();return !r.ok&&r.n<3&&Date.now()-(r.t||0)>30*60e3;};
+const rvS=()=>store.get('samba_rev')||{n:0},rvG=x=>store.set('samba_rev',{...rvS(),...x}),rvPode=()=>{const r=rvS();return !r.ok&&r.n<3&&Date.now()-(r.t||0)>15*60e3;};
 const rvBloco=(t,h)=>'<div class="rvb"><h3>'+esc(h)+'</h3><a class="rvs" data-rv href="'+REV_URL+'" target="_blank" rel="noopener" aria-label="'+esc(t.b)+'">★★★★★</a><p class="ods">'+esc(t.p)+'</p><a class="btn" data-rv href="'+REV_URL+'" target="_blank" rel="noopener">'+esc(t.b)+'</a><div class="rvn"><button type="button" class="lnk" data-rvx>'+esc(t.d)+'</button><button type="button" class="lnk" data-rvj>'+esc(t.j)+'</button></div></div>';
 document.head.insertAdjacentHTML('beforeend','<style>.rvb{text-align:center;padding:26px 20px 4px}.rvb h3{font:700 24px "Playfair Display",serif;margin:0 0 6px}.rvs{display:block;font-size:44px;line-height:1.25;letter-spacing:5px;color:#f5b83d;text-decoration:none}.rvb .btn{display:block;text-decoration:none;text-align:center;margin-top:4px}.rvn{display:flex;justify-content:center;gap:26px;margin-top:4px}.rvn button{min-height:44px}.wfb{display:none;align-self:center;align-items:center;gap:8px;margin:12px auto 0;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}.wfb.on{display:inline-flex}.wff{padding:24px 20px 4px}.wff h3{font:700 24px "Playfair Display",serif;margin:0 0 12px}.wfl{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.wfl span{color:var(--mute)}.wfl b{font-size:18px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;text-align:right}.wff .btn{margin-top:16px}.wff .ods{margin-top:12px;font-size:14px}#wfr .rvb{border-top:1px solid var(--line);margin-top:4px;padding-top:18px}#wfr [data-rvx]{display:none}#wfr:empty{height:14px}</style>');
 document.body.insertAdjacentHTML('beforeend','<div class="opop" id="rvp" hidden><div class="obx" id="rvx" role="dialog" aria-modal="true"></div></div>');
@@ -1170,11 +1170,20 @@ $('rvp').addEventListener('click',e=>{const t=RT[lang]||RT.en;
   if(e.target.closest('#wfc')){const ok=()=>{$('wfc').textContent=t.ok;};
     const sel=()=>{const r=document.createRange();r.selectNodeContents($('wfs'));const g=getSelection();g.removeAllRanges();g.addRange(r);try{document.execCommand('copy');}catch(x){}ok();};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(WIFI.senha).then(ok,sel);else sel();}});
-// pede a avaliacao: 5 min depois do cadastro ou 15 min depois de escanear a mesa; se nao avaliou, de novo depois de 30 min (no maximo 3 vezes na vida). So para cadastrado, sem atrapalhar pedido aberto
-function rvVe(){try{if(document.hidden||$('s-menu').hidden||!rvPode())return;if(!(store.get('samba_signup')||store.get('samba_conta')))return;
-  const a=Date.now(),t=+localStorage.getItem('samba_scan')||0,p=a-t,cd=+store.get('samba_cad')||0;if(!t||p>14*864e5||CART.length||(p<15*60e3&&!(cd>t&&a-cd>=5*60e3)))return;
-  if(['opop','osh','sheet','pick','filt','rvp'].some(i=>$(i)&&!$(i).hidden))return;rvAbre();}catch(e){}}
-setTimeout(rvVe,2500);setInterval(rvVe,20000);document.addEventListener('visibilitychange',()=>setTimeout(rvVe,1500));
+// pede a avaliacao: 45 s depois do cadastro; quem nao se cadastrou (ou ja era cadastrado), 10 min depois de escanear a mesa.
+// se nao avaliou, de novo depois de 15 min (no maximo 3 vezes). Nunca com pedido aberto no carrinho
+let rvAC=null;
+const rvLib=()=>{try{rvAC=rvAC||new (window.AudioContext||window.webkitAudioContext)();if(rvAC.state!=='running')rvAC.resume();}catch(e){}};
+['touchend','click'].forEach(k=>document.addEventListener(k,rvLib,{passive:true}));
+function rvSom(){try{if(navigator.vibrate)navigator.vibrate([90,60,90]);}catch(e){}
+  try{if(!rvAC)return;const toca=()=>{const t0=rvAC.currentTime+.03;[[784,0],[1047,.16],[1319,.32]].forEach(([hz,d])=>{const o=rvAC.createOscillator(),g=rvAC.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.28,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.75);o.connect(g).connect(rvAC.destination);o.start(t0+d);o.stop(t0+d+.8);});window.__rvSom=(window.__rvSom||0)+1;};
+    if(rvAC.state==='running')toca();else rvAC.resume().then(toca).catch(()=>{});}catch(e){}}
+function rvVe(){try{if(document.hidden||!rvPode()||CART.length)return;const a=Date.now(),cd=+store.get('samba_cad')||0,novo=cd&&a-cd>=45e3&&a-cd<3600e3;
+  if($('s-menu').hidden&&!(novo&&!$('s-code').hidden))return;
+  const t=+localStorage.getItem('samba_scan')||0,p=a-t;if(!t||p>14*864e5)return;if(p<10*60e3&&!(novo&&cd>t))return;
+  if(cd&&a-cd<45e3)return;
+  if(['opop','osh','sheet','pick','filt','rvp'].some(i=>$(i)&&!$(i).hidden))return;rvAbre();rvSom();}catch(e){}}
+setTimeout(rvVe,2500);setInterval(rvVe,5000);document.addEventListener('visibilitychange',()=>setTimeout(rvVe,1500));
 {const _a=apply;apply=function(){_a();wfBot();};}
 
 /*PEDIDO-FIM*/
