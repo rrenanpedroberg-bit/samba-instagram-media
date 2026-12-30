@@ -691,7 +691,7 @@ $('f').addEventListener('submit',async e=>{
     try{const x=await fetch(PAINEL+'/pub/existe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cc:ccv(),phone,email})});const xd=await x.json();if(xd.existe){$('err').textContent=t.errDup;$('getbtn').disabled=false;return;}}catch(e){}
     const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,cc:ccv(),email,bday:$('bday').value,consent:true,table,lang,ref:new URLSearchParams(location.search).get('ref'),origem:(function(){var q=new URLSearchParams(location.search);if(q.get('src')==='email')return 'email';if(q.get('ref'))return 'convite';if(q.has('qr')||q.get('mesa')||/mesa-\d/.test(location.hash))return 'qr';return table!=null?'qr-memoria':'link';})()})});
     const d=await r.json();if(!r.ok||!d.code)throw new Error(d.error||'err');
-    store.set('samba_cad',Date.now());mesaConv(d.code);store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
+    store.set('samba_cad',Date.now());store.set('samba_rev',{n:0});mesaConv(d.code);store.set('samba_signup',{name,code:d.code,from:d.valid_from?new Date(d.valid_from).getTime():null,until:new Date(d.expires_at).getTime(),status:d.status});
     showCode();show('s-code');
   }catch(err){$('err').textContent=t.errNet;$('getbtn').disabled=false;}
 });
@@ -1278,9 +1278,10 @@ function nBloco(l,ks){const tp=l[0];
   if(tp==='b'||tp==='f'||tp==='c')return h;
   return '<div class="'+({s:'g g2',t3:'g g3',t2:'g g2',r:'bxl',l:'bxl'}[tp])+'">'+h+'</div>';}
 const nTit=c=>{const w=c.split(' ');if(w.length<2)return esc(c);const u=w.pop();return esc(w.join(' '))+' <em>'+esc(u)+'</em>';};
+const RVD=['picanha','coxinhas','moqueca','bacalhau'];/* tem video de verdade: capa do video; os outros: foto do prato */
 const RD=['picanha','coxinhas','moqueca','bacalhau','churrasco','feijoada','torresmo','fraldinha'];
 function nReels(){const e=$('rs')||(()=>{const x=document.createElement('section');x.id='rs';$('menu').parentNode.insertBefore(x,$('menu'));return x;})();const t=nv();
-  e.innerHTML='<div class="hd"><div><h2>'+esc(t.h[0])+' <em>'+esc(t.h[1])+'</em></h2><p>'+esc(t.p)+'</p></div><a class="all hw" href="videos.html?l='+lang+'">'+esc(t.all)+' ›</a></div><div class="fx1">'+RD.map(v=>{const m=M.find(x=>VID(x)===v);if(!m)return '';const l=RLN.l[m[1]],c=RLN.c[v];return '<a class="r" href="videos.html?v='+v+'&l='+lang+'"><img src="r/'+v+'.jpg?v=8" alt="" loading="lazy"><i>'+PLAY.replace('<svg','<svg width="18" height="18"')+'</i><span>'+esc(m[1])+(l||c?'<small>'+(l?'❤️ '+l:'')+(c?'  💬 '+c:'')+'</small>':'')+'</span></a>';}).join('')+'</div>';
+  e.innerHTML='<div class="hd"><div><h2>'+esc(t.h[0])+' <em>'+esc(t.h[1])+'</em></h2><p>'+esc(t.p)+'</p></div><a class="all hw" href="videos.html?l='+lang+'">'+esc(t.all)+' ›</a></div><div class="fx1">'+RD.map(v=>{const m=M.find(x=>VID(x)===v);if(!m)return '';const l=RLN.l[m[1]],c=RLN.c[v];return '<a class="r" href="videos.html?v='+v+'&l='+lang+'"><img src="'+(RVD.includes(v)?'r/'+v+'.jpg?v=8':dish(m).img)+'"'+(v==='fraldinha'?' style="object-position:38% 50%"':'')+' alt="" loading="lazy"><i>'+PLAY.replace('<svg','<svg width="18" height="18"')+'</i><span>'+esc(m[1])+(l||c?'<small>'+(l?'❤️ '+l:'')+(c?'  💬 '+c:'')+'</small>':'')+'</span></a>';}).join('')+'</div>';
   e.hidden=!!$('q').value.trim();}
 renderMenu=function(){
   const t=T[lang];document.documentElement.dataset.tema=tema;$('menu').className='novo';$('q').placeholder=t.search;
@@ -1300,7 +1301,10 @@ document.addEventListener('click',e=>{
     if(x[3]){const nm=nome+'·'+x[0];P[nm]=it(x[1],x[2],P0.tp,x[3]);if(oIx(nm)<0)M.push([13,nm,'','','','']);abreOpc(nm);return;}
     poe({nome:x[0],id:x[1],c:x[2],tp:P0.tp,mods:[],q:1});c.classList.add('ok1');setTimeout(()=>c.classList.remove('ok1'),900);}
 },true);
-fetch(RLS).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.l){RLN=d;if($('rs'))nReels();}}).catch(()=>{});
+// curtidas e comentarios da previa: ao abrir, ao voltar dos videos e a cada 30 s com a tela aberta
+function rlAtu(){if(document.hidden)return;fetch(RLS,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.l||JSON.stringify(d)===JSON.stringify(RLN))return;RLN=d;if(!$('rs'))return;const x=(document.querySelector('#rs .fx1')||{}).scrollLeft||0;nReels();const n=document.querySelector('#rs .fx1');if(n)n.scrollLeft=x;}).catch(()=>{});}
+rlAtu();setInterval(rlAtu,30000);const rlVolta=()=>{rlAtu();setTimeout(rlAtu,1500);};
+window.addEventListener('pageshow',e=>{if(e.persisted)rlVolta();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)rlVolta();});
 
 // ===== quem ja se cadastrou neste celular: barra com o cartao no lugar do convite =====
 /*NOVO-FIM*/
