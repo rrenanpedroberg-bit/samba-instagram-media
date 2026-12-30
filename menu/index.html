@@ -163,6 +163,7 @@ h2{font-family:'Playfair Display',serif;font-size:26px;margin:26px 0 4px}
 .lv{display:flex;align-items:center;gap:10px;justify-content:center;height:48px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;margin-top:8px}
 .lv .gi{color:#fbbc04;font-size:18px}.lv .ig{color:#e1306c}
 .brand{position:relative;padding-top:52px}
+.brand:has(.meu.oi){padding-top:10px;display:flex;flex-direction:column}.meu.oi{position:static!important;order:-1;margin-bottom:12px;border-color:var(--gold);border-radius:16px;padding:9px 14px;gap:11px;min-height:56px;text-align:left}.meu .oa{font-size:22px;flex:none}.meu .ot{min-width:0}.meu .ot b{display:block;color:var(--ink);font-size:15.5px;line-height:1.25}.meu .ot small{display:block;font-size:13px;font-weight:500;line-height:1.3;margin-top:1px}.meu .og{margin-left:auto;font-size:21px}
 .meu{position:absolute;top:10px;right:0;display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--gold2);font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.screen{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
@@ -573,14 +574,32 @@ function apply(){
   const t=T[lang];document.documentElement.lang=lang==='pt'?'pt-BR':lang;
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t[el.dataset.t]});if(new URLSearchParams(location.search).get('ref')){const de=(new URLSearchParams(location.search).get('de')||'').replace(/[^\p{L}\p{M}' -]/gu,'').trim().slice(0,20);document.querySelector('.offer .tag').textContent=de?t.invTagN.replace('{nome}',de):t.invTag;document.querySelector('.offer h1').textContent=t.invH;}
   if(foraDoRestaurante()){const h=document.querySelector('#s-code [data-t=brigH]'),p=document.querySelector('#s-code [data-t=brigP]');if(h){h.textContent=t.cardH;p.textContent=t.cardP;}}
-  ['en','pt','es'].forEach(l=>$('l'+l).setAttribute('aria-pressed',l===lang));document.querySelectorAll('a.rl').forEach(a=>a.href='/regras/?l='+lang);{const sg=store.get('samba_signup')||store.get('samba_conta');$('meu').textContent=sg?t.meuIn:t.meuOut;$('meu').href='/conta/?'+(sg&&sg.code?String(sg.code).replace(/^SAMBA-/i,'')+'&':'')+'l='+lang;}
+  ['en','pt','es'].forEach(l=>$('l'+l).setAttribute('aria-pressed',l===lang));document.querySelectorAll('a.rl').forEach(a=>a.href='/regras/?l='+lang);meuTopo();
   renderMenu();showCode();if(typeof giftBar==='function')giftBar();if(typeof gate==='function')try{gate()}catch(e){}
 }
 let qrLib=null;
 function loadQR(){if(!qrLib)qrLib=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';x.onload=ok;x.onerror=no;document.head.appendChild(x);});return qrLib;}
 function couponUrl(c){return 'https://sambabrazilmiami.com/c/?'+String(c).replace(/^SAMBA-/i,'');}
 function drawQR(c){loadQR().then(()=>{const q=qrcode(0,'M');q.addData(couponUrl(c));q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}).catch(()=>{});}
-function showCode(){const s=store.get('samba_signup');if(!s)return;$('meu').textContent=T[lang].meuIn;$('meu').href='/conta/?'+String(s.code).replace(/^SAMBA-/i,'')+'&l='+lang;$('hello').textContent=T[lang].hello+String(s.name||'').split(' ')[0]+'!';$('code').textContent=s.code;drawQR(s.code);{const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),ok=LIVE&&!/DEMO/.test(s.code);$('addApple').href=ok?PAINEL+'/pub/wallet/'+String(s.code).replace(/^SAMBA-/i,'')+'.pkpass':'#';$('addApple').hidden=!ios;const and=GW_ON&&/Android/i.test(navigator.userAgent);$('addGoogle').href=ok?PAINEL+'/pub/gwallet/'+String(s.code).replace(/^SAMBA-/i,''):'#';$('addGoogle').hidden=!and;if(!ios&&!and)document.querySelector('#s-code .alt').open=true;}$('mylink').href=couponUrl(s.code);const d=new Date(s.until);$('valid').textContent=T[lang].valid+' '+d.toLocaleDateString(lang==='pt'?'pt-BR':lang==='es'?'es-US':'en-US',{month:'long',day:'numeric'});}
+// ----- quem ja se cadastrou: "Oi, Renan!" no topo, com o presente que tem agora. Fica salvo no celular -----
+var MT={en:{oi:'Hi, {n}!',oi0:'Hi!',ab:'Open my Samba card',br:'🍫 Your free brigadeiro is today',am:'🎁 Free appetizer from tomorrow, valid {d} days',va:'🎁 Free appetizer: {d} days left',ul:'🎁 Free appetizer: last day today!',ou:'🎁 You have a gift waiting',ca:'{x} of 10 stamps'},
+pt:{oi:'Oi, {n}!',oi0:'Oi!',ab:'Abrir meu cartão Samba',br:'🍫 Seu brigadeiro grátis é hoje',am:'🎁 Entrada grátis a partir de amanhã, vale {d} dias',va:'🎁 Entrada grátis: faltam {d} dias',ul:'🎁 Entrada grátis: último dia hoje!',ou:'🎁 Você tem um presente esperando',ca:'{x} de 10 carimbos'},
+es:{oi:'¡Hola, {n}!',oi0:'¡Hola!',ab:'Abrir mi tarjeta Samba',br:'🍫 Tu brigadeiro gratis es hoy',am:'🎁 Entrada gratis desde mañana, válida {d} días',va:'🎁 Entrada gratis: quedan {d} días',ul:'🎁 Entrada gratis: ¡último día hoy!',ou:'🎁 Tienes un regalo esperando',ca:'{x} de 10 sellos'}};
+var mtD=null,mtC='';
+function meuTopo(){const a=store.get('samba_signup'),b=store.get('samba_conta'),cod=String((a&&a.code)||(b&&b.code)||'').replace(/^SAMBA-/i,''),el=$('meu');
+  el.classList.toggle('oi',!!cod);if(!cod){el.textContent=T[lang].meuOut;el.href='/conta/?l='+lang;return;}
+  el.href='/conta/?c='+encodeURIComponent(cod)+'&l='+lang;
+  if(mtC!==cod){mtC=cod;mtD=null;if(LIVE&&cod!=='DEMO')fetch(PAINEL+'/pub/conta?c='+encodeURIComponent(cod)).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.code){mtD=d;meuTopo();}}).catch(()=>{});}
+  const t=MT[lang]||MT.en,d=mtD,dia=x=>Math.round(Date.parse(new Date(x).toLocaleDateString('en-CA',{timeZone:'America/New_York'})+'T12:00:00Z')/864e5);
+  let l=t.ab;if(d){const fim=dia(new Date(d.expires_at).getTime()-1);
+    if((d.premios||[]).some(p=>/brigadeiro/i.test(p.label)))l=t.br;
+    else if(d.status==='valid'){const n=fim-dia(Date.now())+1;l=n<=1?t.ul:t.va.replace('{d}',n);}
+    else if((d.premios||[]).length)l=t.ou;
+    else if(d.status==='not_yet')l=t.am.replace('{d}',fim-dia(d.valid_from)+1);
+    else l=t.ca.replace('{x}',d.carimbos||0);}
+  const n=String((d&&d.nome)||(a&&a.name)||(b&&(b.nome||b.name))||'').trim().split(/\s+/)[0].slice(0,18);
+  el.innerHTML='<span class="oa">👋</span><span class="ot"><b></b><small></small></span><span class="og">›</span>';el.querySelector('b').textContent=n?t.oi.replace('{n}',n):t.oi0;el.querySelector('small').textContent=l;}
+function showCode(){const s=store.get('samba_signup');if(!s)return;meuTopo();$('hello').textContent=T[lang].hello+String(s.name||'').split(' ')[0]+'!';$('code').textContent=s.code;drawQR(s.code);{const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),ok=LIVE&&!/DEMO/.test(s.code);$('addApple').href=ok?PAINEL+'/pub/wallet/'+String(s.code).replace(/^SAMBA-/i,'')+'.pkpass':'#';$('addApple').hidden=!ios;const and=GW_ON&&/Android/i.test(navigator.userAgent);$('addGoogle').href=ok?PAINEL+'/pub/gwallet/'+String(s.code).replace(/^SAMBA-/i,''):'#';$('addGoogle').hidden=!and;if(!ios&&!and)document.querySelector('#s-code .alt').open=true;}$('mylink').href=couponUrl(s.code);const d=new Date(s.until);$('valid').textContent=T[lang].valid+' '+d.toLocaleDateString(lang==='pt'?'pt-BR':lang==='es'?'es-US':'en-US',{month:'long',day:'numeric'});}
 ['en','pt','es'].forEach(l=>$('l'+l).addEventListener('click',()=>{lang=l;apply();}));
 $('yes').addEventListener('click',()=>{show(store.get('samba_signup')?'s-code':'s-form');});
 $('skip').addEventListener('click',()=>show('s-menu'));

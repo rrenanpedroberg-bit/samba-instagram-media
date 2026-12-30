@@ -52,6 +52,10 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 #cm .cl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 18px;touch-action:pan-y}
 #cm .ci{display:flex;gap:11px;padding:12px 0}#cm .av{flex:none;width:36px;height:36px;border-radius:50%;background:#4a3a1c;color:#f0c873;display:grid;place-items:center;font-weight:700}
 #cm .ci b{font-size:14px}#cm .ci small{color:#9b9389;font-weight:400;margin-left:6px;font-size:12.5px}#cm .ci p{font-size:15px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}#cm .ci em{display:block;font-style:normal;color:#f0c873;font-size:13px;margin-top:4px;line-height:1.35}
+.gf{position:absolute;inset:0;overflow:hidden;background:#140c07;perspective:1500px;perspective-origin:50% 40%}.gf img{position:absolute;left:50%;top:41%;width:153%;max-width:none;height:auto;margin-left:-76.5%;transform:translateY(-42%);transform-origin:50% 42%;pointer-events:none;animation:gfg 11s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}.reel.on .gf img{animation-play-state:running}.gf:after{content:'';position:absolute;inset:0;background:linear-gradient(#0008,#0000 18%,#0000 55%,#000c)}
+@keyframes gfg{from{transform:translateY(-42%) rotateX(48deg) rotateZ(-13deg) rotateX(-48deg) scale(.93)}to{transform:translateY(-42%) rotateX(48deg) rotateZ(13deg) rotateX(-48deg) scale(1.04)}}
+.gf.pe img{animation-name:gfz}@keyframes gfz{from{transform:translateY(-42%) translateX(-2%) scale(.92)}to{transform:translateY(-42%) translateX(2%) scale(1.06)}}
+@media (min-aspect-ratio:3/4){.gf img{width:auto;height:150%;margin-left:0;left:50%;translate:-50% 0}}
 #cm .vz{color:#b9ae9c;text-align:center;padding:44px 10px;line-height:1.5}
 #cm form{border-top:1px solid #33302a;padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
 #cm .em{display:flex;justify-content:space-between}#cm .em button{font-size:24px;min-width:42px;height:42px}
@@ -863,13 +867,14 @@ const TX = {
 const SITE='https://sambabrazilmiami.com',ARV='20261210c';
 const LX0={en:{mesa:'See on your table',back:'Back to video'},pt:{mesa:'Ver na sua mesa',back:'Voltar ao vídeo'},es:{mesa:'Ver en tu mesa',back:'Volver al video'}}[L];
 const PRATOS = Object.entries(TX).map(([id, t]) => { const [nome, preco, desc] = t[L] || t.en; return { id, nome, preco, desc }; });
+const REAIS=['picanha','coxinhas','moqueca','bacalhau'];
 const LS = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const likes = LS('reelsLikes'), tempo = LS('reelsTempo'), views = LS('reelsViews'), cliques = LS('reelsCliques');
 const feed = document.getElementById('feed');
 feed.innerHTML = PRATOS.map((p, i) => `
   <section class="reel" data-id="${p.id}">
-    <video src="r/${p.id}.mp4?v=8" poster="r/${p.id}.jpg?v=8" muted loop playsinline autoplay preload="${i < 3 ? 'auto' : 'none'}"></video><img class="capa" src="r/${p.id}.jpg?v=8" alt="" loading="${i < 3 ? 'eager' : 'lazy'}">
+    ${REAIS.includes(p.id)?'':`<div class="gf ${p.id==='mousse'?'pe':''}"><img src="g/${p.id}.jpg?v=2" alt="" loading="${i < 3 ? 'eager' : 'lazy'}"></div><video muted playsinline preload="none" hidden></video>`}${!REAIS.includes(p.id)?'':`<video src="r/${p.id}.mp4?v=8" poster="r/${p.id}.jpg?v=8" muted loop playsinline autoplay preload="${i < 3 ? 'auto' : 'none'}"></video><img class="capa" src="r/${p.id}.jpg?v=8" alt="" loading="${i < 3 ? 'eager' : 'lazy'}">`}
     
     ${i === 0 ? '<div class="dica" id="dica">Toque 2 vezes para curtir ❤️<br>Arraste para cima ↑</div>' : ''}
     <div class="info"><h2>${p.nome}</h2><p>${p.desc}</p>
@@ -904,6 +909,7 @@ function trocar(sec) {
   const agora = Date.now();
   if (atual) { tempo[atual.dataset.id] = (tempo[atual.dataset.id] || 0) + (agora - desde); save('reelsTempo', tempo); if (atual !== sec) MEV('rt', atual.dataset.id, agora - desde); }
   atual = sec; desde = agora;
+  document.querySelectorAll('.reel.on').forEach(r=>r.classList.remove('on'));if(sec)sec.classList.add('on');
   if (sec) { const v = sec.querySelector('video'); const tocar = () => v.play().catch(() => setTimeout(() => v.play().catch(() => {}), 400)); if (v.readyState < 2) { v.preload = 'auto'; v.load(); v.addEventListener('canplay', tocar, { once: true }); } tocar();
     for (let n = sec.nextElementSibling, k = 0; n && k < 2; n = n.nextElementSibling, k++) { const pv = n.querySelector('video'); if (pv && pv.preload !== 'auto') { pv.preload = 'auto'; pv.load(); } } views[sec.dataset.id] = (views[sec.dataset.id] || 0) + 1; save('reelsViews', views); MEV('rv', sec.dataset.id); }
 }
